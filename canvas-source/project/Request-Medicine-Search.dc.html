@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="hi">
+<head>
+  <meta charset="utf-8">
+  <title>औषधि और स्वास्थ्य का अनुरोध</title>
+  <script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+  <style>
+    body { margin: 0; }
+    a { color: inherit; text-decoration: none; }
+    .lbl { font-size: 13px; font-weight: 600; color: #5f6670; margin: 0 0 4px; }
+    .fld { border: 1px solid #cfccc2; background: #fff; border-radius: 12px; min-height: 48px; padding: 10px 12px; font-family: inherit; font-size: 15px; box-sizing: border-box; width: 100%; color: #1d2b3a; }
+    .hint { font-size: 12px; color: #5f6670; margin: 4px 0 0; }
+    .tab { text-align: center; padding: 12px 0 4px; font-size: 13px; font-weight: 600; color: #5f6670; }
+    .tab.on { color: #2d5a3d; }
+    @import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Noto+Sans+Devanagari:wght@400;600;700&display=swap");
+  </style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; overflow: hidden; background: #ffffff; color: #1d2b3a; font-family: 'Noto Sans Devanagari', Inter, system-ui, sans-serif; display: flex; flex-direction: column">
+  <header style="background: #2d5a3d; color: #fff; padding: 14px 16px; font-size: 16px; font-weight: 700; display: flex; justify-content: space-between; align-items: center"><a href="Main.dc.html" style="color: #fff; font-size: 15px; font-weight: 600">← वापस</a><span>औषधि और स्वास्थ्य</span></header>
+  <main style="flex: 1; padding: 14px 16px 0; overflow: hidden; display: flex; flex-direction: column; gap: 14px">
+    <div>
+      <div style="{{ lockStyle }}">
+        <span>आचार्य श्री समयसागर जी महाराज</span>
+        <button onClick="{{ unlock }}" style="border: none; background: none; color: #2d5a3d; font-family: inherit; font-size: 13px; font-weight: 600; cursor: pointer; padding: 0">बदलें</button>
+      </div>
+      <div style="{{ openStyle }}">
+        <input class="fld" style="padding-right: 44px" aria-label="साधु का नाम खोजें" value="{{ sadhuQ }}" onInput="{{ sadhuInput }}" onFocus="{{ sadhuFocus }}" autocomplete="off" placeholder="साधु का नाम लिखकर खोजें"><button aria-label="साफ़ करें" onClick="{{ sadhuClear }}" style="{{ sadhuClearStyle }}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+        <div style="{{ listStyle }}"><button onClick="{{ sp0 }}" style="{{ ss0 }}"><span style="width: 40px; height: 40px; border-radius: 50%; background: #e4eee6; overflow: hidden; display: grid; place-items: center; flex: none"><img src="{{ si0 }}" alt="" style="{{ sim0 }}"><span style="{{ sid0 }}">{{ sin0 }}</span></span><span style="display: grid; gap: 2px; min-width: 0"><span style="font-weight: 600">{{ sn0 }}</span><span style="font-size: 12px; color: #5f6670">{{ sd0 }}</span></span></button><button onClick="{{ sp1 }}" style="{{ ss1 }}"><span style="width: 40px; height: 40px; border-radius: 50%; background: #e4eee6; overflow: hidden; display: grid; place-items: center; flex: none"><img src="{{ si1 }}" alt="" style="{{ sim1 }}"><span style="{{ sid1 }}">{{ sin1 }}</span></span><span style="display: grid; gap: 2px; min-width: 0"><span style="font-weight: 600">{{ sn1 }}</span><span style="font-size: 12px; color: #5f6670">{{ sd1 }}</span></span></button><button onClick="{{ sp2 }}" style="{{ ss2 }}"><span style="width: 40px; height: 40px; border-radius: 50%; background: #e4eee6; overflow: hidden; display: grid; place-items: center; flex: none"><img src="{{ si2 }}" alt="" style="{{ sim2 }}"><span style="{{ sid2 }}">{{ sin2 }}</span></span><span style="display: grid; gap: 2px; min-width: 0"><span style="font-weight: 600">{{ sn2 }}</span><span style="font-size: 12px; color: #5f6670">{{ sd2 }}</span></span></button><button onClick="{{ sp3 }}" style="{{ ss3 }}"><span style="width: 40px; height: 40px; border-radius: 50%; background: #e4eee6; overflow: hidden; display: grid; place-items: center; flex: none"><img src="{{ si3 }}" alt="" style="{{ sim3 }}"><span style="{{ sid3 }}">{{ sin3 }}</span></span><span style="display: grid; gap: 2px; min-width: 0"><span style="font-weight: 600">{{ sn3 }}</span><span style="font-size: 12px; color: #5f6670">{{ sd3 }}</span></span></button><button onClick="{{ sp4 }}" style="{{ ss4 }}"><span style="width: 40px; height: 40px; border-radius: 50%; background: #e4eee6; overflow: hidden; display: grid; place-items: center; flex: none"><img src="{{ si4 }}" alt="" style="{{ sim4 }}"><span style="{{ sid4 }}">{{ sin4 }}</span></span><span style="display: grid; gap: 2px; min-width: 0"><span style="font-weight: 600">{{ sn4 }}</span><span style="font-size: 12px; color: #5f6670">{{ sd4 }}</span></span></button><button onClick="{{ sp5 }}" style="{{ ss5 }}"><span style="width: 40px; height: 40px; border-radius: 50%; background: #e4eee6; overflow: hidden; display: grid; place-items: center; flex: none"><img src="{{ si5 }}" alt="" style="{{ sim5 }}"><span style="{{ sid5 }}">{{ sin5 }}</span></span><span style="display: grid; gap: 2px; min-width: 0"><span style="font-weight: 600">{{ sn5 }}</span><span style="font-size: 12px; color: #5f6670">{{ sd5 }}</span></span></button><button onClick="{{ sp6 }}" style="{{ ss6 }}"><span style="width: 40px; height: 40px; border-radius: 50%; background: #e4eee6; overflow: hidden; display: grid; place-items: center; flex: none"><img src="{{ si6 }}" alt="" style="{{ sim6 }}"><span style="{{ sid6 }}">{{ sin6 }}</span></span><span style="display: grid; gap: 2px; min-width: 0"><span style="font-weight: 600">{{ sn6 }}</span><span style="font-size: 12px; color: #5f6670">{{ sd6 }}</span></span></button><button onClick="{{ sp7 }}" style="{{ ss7 }}"><span style="width: 40px; height: 40px; border-radius: 50%; background: #e4eee6; overflow: hidden; display: grid; place-items: center; flex: none"><img src="{{ si7 }}" alt="" style="{{ sim7 }}"><span style="{{ sid7 }}">{{ sin7 }}</span></span><span style="display: grid; gap: 2px; min-width: 0"><span style="font-weight: 600">{{ sn7 }}</span><span style="font-size: 12px; color: #5f6670">{{ sd7 }}</span></span></button><button onClick="{{ sp8 }}" style="{{ ss8 }}"><span style="width: 40px; height: 40px; border-radius: 50%; background: #e4eee6; overflow: hidden; display: grid; place-items: center; flex: none"><img src="{{ si8 }}" alt="" style="{{ sim8 }}"><span style="{{ sid8 }}">{{ sin8 }}</span></span><span style="display: grid; gap: 2px; min-width: 0"><span style="font-weight: 600">{{ sn8 }}</span><span style="font-size: 12px; color: #5f6670">{{ sd8 }}</span></span></button><button onClick="{{ sp9 }}" style="{{ ss9 }}"><span style="width: 40px; height: 40px; border-radius: 50%; background: #e4eee6; overflow: hidden; display: grid; place-items: center; flex: none"><img src="{{ si9 }}" alt="" style="{{ sim9 }}"><span style="{{ sid9 }}">{{ sin9 }}</span></span><span style="display: grid; gap: 2px; min-width: 0"><span style="font-weight: 600">{{ sn9 }}</span><span style="font-size: 12px; color: #5f6670">{{ sd9 }}</span></span></button><button onClick="{{ sp10 }}" style="{{ ss10 }}"><span style="width: 40px; height: 40px; border-radius: 50%; background: #e4eee6; overflow: hidden; display: grid; place-items: center; flex: none"><img src="{{ si10 }}" alt="" style="{{ sim10 }}"><span style="{{ sid10 }}">{{ sin10 }}</span></span><span style="display: grid; gap: 2px; min-width: 0"><span style="font-weight: 600">{{ sn10 }}</span><span style="font-size: 12px; color: #5f6670">{{ sd10 }}</span></span></button><button onClick="{{ sp11 }}" style="{{ ss11 }}"><span style="width: 40px; height: 40px; border-radius: 50%; background: #e4eee6; overflow: hidden; display: grid; place-items: center; flex: none"><img src="{{ si11 }}" alt="" style="{{ sim11 }}"><span style="{{ sid11 }}">{{ sin11 }}</span></span><span style="display: grid; gap: 2px; min-width: 0"><span style="font-weight: 600">{{ sn11 }}</span><span style="font-size: 12px; color: #5f6670">{{ sd11 }}</span></span></button><button onClick="{{ sp12 }}" style="{{ ss12 }}"><span style="width: 40px; height: 40px; border-radius: 50%; background: #e4eee6; overflow: hidden; display: grid; place-items: center; flex: none"><img src="{{ si12 }}" alt="" style="{{ sim12 }}"><span style="{{ sid12 }}">{{ sin12 }}</span></span><span style="display: grid; gap: 2px; min-width: 0"><span style="font-weight: 600">{{ sn12 }}</span><span style="font-size: 12px; color: #5f6670">{{ sd12 }}</span></span></button><button onClick="{{ sp13 }}" style="{{ ss13 }}"><span style="width: 40px; height: 40px; border-radius: 50%; background: #e4eee6; overflow: hidden; display: grid; place-items: center; flex: none"><img src="{{ si13 }}" alt="" style="{{ sim13 }}"><span style="{{ sid13 }}">{{ sin13 }}</span></span><span style="display: grid; gap: 2px; min-width: 0"><span style="font-weight: 600">{{ sn13 }}</span><span style="font-size: 12px; color: #5f6670">{{ sd13 }}</span></span></button><button onClick="{{ sp14 }}" style="{{ ss14 }}"><span style="width: 40px; height: 40px; border-radius: 50%; background: #e4eee6; overflow: hidden; display: grid; place-items: center; flex: none"><img src="{{ si14 }}" alt="" style="{{ sim14 }}"><span style="{{ sid14 }}">{{ sin14 }}</span></span><span style="display: grid; gap: 2px; min-width: 0"><span style="font-weight: 600">{{ sn14 }}</span><span style="font-size: 12px; color: #5f6670">{{ sd14 }}</span></span></button><button onClick="{{ sp15 }}" style="{{ ss15 }}"><span style="width: 40px; height: 40px; border-radius: 50%; background: #e4eee6; overflow: hidden; display: grid; place-items: center; flex: none"><img src="{{ si15 }}" alt="" style="{{ sim15 }}"><span style="{{ sid15 }}">{{ sin15 }}</span></span><span style="display: grid; gap: 2px; min-width: 0"><span style="font-weight: 600">{{ sn15 }}</span><span style="font-size: 12px; color: #5f6670">{{ sd15 }}</span></span></button><button onClick="{{ sp16 }}" style="{{ ss16 }}"><span style="width: 40px; height: 40px; border-radius: 50%; background: #e4eee6; overflow: hidden; display: grid; place-items: center; flex: none"><img src="{{ si16 }}" alt="" style="{{ sim16 }}"><span style="{{ sid16 }}">{{ sin16 }}</span></span><span style="display: grid; gap: 2px; min-width: 0"><span style="font-weight: 600">{{ sn16 }}</span><span style="font-size: 12px; color: #5f6670">{{ sd16 }}</span></span></button><button onClick="{{ sp17 }}" style="{{ ss17 }}"><span style="width: 40px; height: 40px; border-radius: 50%; background: #e4eee6; overflow: hidden; display: grid; place-items: center; flex: none"><img src="{{ si17 }}" alt="" style="{{ sim17 }}"><span style="{{ sid17 }}">{{ sin17 }}</span></span><span style="display: grid; gap: 2px; min-width: 0"><span style="font-weight: 600">{{ sn17 }}</span><span style="font-size: 12px; color: #5f6670">{{ sd17 }}</span></span></button><button onClick="{{ sp18 }}" style="{{ ss18 }}"><span style="width: 40px; height: 40px; border-radius: 50%; background: #e4eee6; overflow: hidden; display: grid; place-items: center; flex: none"><img src="{{ si18 }}" alt="" style="{{ sim18 }}"><span style="{{ sid18 }}">{{ sin18 }}</span></span><span style="display: grid; gap: 2px; min-width: 0"><span style="font-weight: 600">{{ sn18 }}</span><span style="font-size: 12px; color: #5f6670">{{ sd18 }}</span></span></button><button onClick="{{ sp19 }}" style="{{ ss19 }}"><span style="width: 40px; height: 40px; border-radius: 50%; background: #e4eee6; overflow: hidden; display: grid; place-items: center; flex: none"><img src="{{ si19 }}" alt="" style="{{ sim19 }}"><span style="{{ sid19 }}">{{ sin19 }}</span></span><span style="display: grid; gap: 2px; min-width: 0"><span style="font-weight: 600">{{ sn19 }}</span><span style="font-size: 12px; color: #5f6670">{{ sd19 }}</span></span></button><button onClick="{{ sp20 }}" style="{{ ss20 }}"><span style="width: 40px; height: 40px; border-radius: 50%; background: #e4eee6; overflow: hidden; display: grid; place-items: center; flex: none"><img src="{{ si20 }}" alt="" style="{{ sim20 }}"><span style="{{ sid20 }}">{{ sin20 }}</span></span><span style="display: grid; gap: 2px; min-width: 0"><span style="font-weight: 600">{{ sn20 }}</span><span style="font-size: 12px; color: #5f6670">{{ sd20 }}</span></span></button><button onClick="{{ sp21 }}" style="{{ ss21 }}"><span style="width: 40px; height: 40px; border-radius: 50%; background: #e4eee6; overflow: hidden; display: grid; place-items: center; flex: none"><img src="{{ si21 }}" alt="" style="{{ sim21 }}"><span style="{{ sid21 }}">{{ sin21 }}</span></span><span style="display: grid; gap: 2px; min-width: 0"><span style="font-weight: 600">{{ sn21 }}</span><span style="font-size: 12px; color: #5f6670">{{ sd21 }}</span></span></button></div>
+      </div>
+    </div>
+        <div>
+      <div style="position: relative">
+        <input class="fld" style="padding-right: 44px" aria-label="दवा या वस्तु का नाम" value="{{ medQ }}" onInput="{{ medInput }}" onFocus="{{ medFocus }}" autocomplete="off" placeholder="दवा या वस्तु का नाम *"><button aria-label="साफ़ करें" onClick="{{ medClear }}" style="{{ medClearStyle }}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+        <div style="{{ medListStyle }}">
+          <button onClick="{{ mp0 }}" style="{{ ms0 }}">{{ mn0 }}</button><button onClick="{{ mp1 }}" style="{{ ms1 }}">{{ mn1 }}</button><button onClick="{{ mp2 }}" style="{{ ms2 }}">{{ mn2 }}</button><button onClick="{{ mp3 }}" style="{{ ms3 }}">{{ mn3 }}</button><button onClick="{{ mp4 }}" style="{{ ms4 }}">{{ mn4 }}</button><button onClick="{{ mp5 }}" style="{{ ms5 }}">{{ mn5 }}</button><button onClick="{{ mp6 }}" style="{{ ms6 }}">{{ mn6 }}</button><button onClick="{{ mp7 }}" style="{{ ms7 }}">{{ mn7 }}</button><button onClick="{{ mp8 }}" style="{{ ms8 }}">{{ mn8 }}</button><button onClick="{{ mp9 }}" style="{{ ms9 }}">{{ mn9 }}</button>
+        </div>
+      </div>
+      
+    </div>
+    <div>
+      <input class="fld" aria-label="मात्रा" value="{{ qtyVal }}" placeholder="मात्रा (वैकल्पिक)"><div style="display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; margin-top: 6px"><button onClick="{{ qp0 }}" style="{{ qs0 }}">50 gms</button><button onClick="{{ qp1 }}" style="{{ qs1 }}">100 gms</button><button onClick="{{ qp2 }}" style="{{ qs2 }}">200 gms</button><button onClick="{{ qp3 }}" style="{{ qs3 }}">250 gms</button><button onClick="{{ qp4 }}" style="{{ qs4 }}">500 gms</button><button onClick="{{ qp5 }}" style="{{ qs5 }}">1 kg</button></div>
+      
+    </div>
+    <div>
+      <input class="fld" aria-label="पहुँचाने का स्थान" value="DJCHC - सरोवर जिनालय, मदीनागुड़ा, हैदराबाद">
+    </div>
+    <div>
+      <input class="fld" aria-label="आपका नाम" value="{{ nameVal }}" placeholder="{{ namePh }}">
+    </div>
+    <div>
+      <input class="fld" aria-label="आपका मोबाइल नंबर" type="tel" value="{{ mobVal }}" placeholder="{{ mobPh }}">
+    </div>
+    <button onClick="{{ toggle }}" style="{{ swStyle }}"><span>किसी और की ओर से अनुरोध कर रहा हूँ</span><span style="{{ trackStyle }}"><span style="width: 18px; height: 18px; border-radius: 50%; background: #fff; display: block"></span></span></button>
+    <a href="Track-Medicine.dc.html" onClick="{{ submitReq }}" style="margin-top: auto; margin-bottom: 12px; background: #2d5a3d; color: #fff; border-radius: 12px; min-height: 50px; display: grid; place-items: center; font-size: 17px; font-weight: 600">अनुरोध भेजें</a>
+  </main>
+  <nav style="position: relative; display: grid; grid-template-columns: repeat(5, 1fr); background: #fff; border-top: 1px solid #e3e1da; padding-bottom: 8px">
+    <a class="tab" href="Main.dc.html"><span style="display: block; line-height: 0; margin-bottom: 2px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg></span>होम</a>
+    <a class="tab" href="Directory.dc.html"><span style="display: block; line-height: 0; margin-bottom: 2px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.4 3.2-5.5 6.5-5.5s5.9 2.1 6.5 5.5"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14.5c2.6.1 4.5 1.9 5 4.5"/></svg></span>साधु</a>
+    <a class="tab on" href="Request.dc.html"><span style="display: block; line-height: 0; margin-bottom: 2px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg></span>अनुरोध</a>
+    <a class="tab" href="Join.dc.html"><span style="display: block; line-height: 0; margin-bottom: 2px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10" cy="8" r="4"/><path d="M2.5 20c.6-3.6 3.6-6 7.5-6s6.9 2.4 7.5 6"/><path d="M19 8v6M16 11h6"/></svg></span>जुड़ें</a>
+  <button onClick="{{ toggleMenu }}" aria-label="प्रोफ़ाइल मेनू" class="tab" style="background: none; border: none; font-family: inherit; cursor: pointer; width: 100%"><span style="display: block; line-height: 0; margin-bottom: 2px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c.8-4 4-6 8-6s7.2 2 8 6"/></svg></span>प्रोफ़ाइल</button><div style="{{ menuStyle }}"><a href="My-Requests.dc.html" style="display: block; padding: 12px 16px; font-size: 15px; font-weight: 600; color: #1d2b3a">मेरे अनुरोध</a></div>
+  </nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const START_LOCKED = false;
+    const OWN_NAME = "रमेश जैन";
+    const OWN_MOBILE = "+91 98210 45367";
+    const other = !!(this.state && this.state.other);
+    const locked = this.state && this.state.locked !== undefined ? !!this.state.locked : START_LOCKED;
+    const lockOn = "display: flex; align-items: center; justify-content: space-between; border: 1px solid #cfccc2; background: #f5f4ef; border-radius: 12px; min-height: 44px; padding: 10px 12px; font-size: 15px; box-sizing: border-box";
+    const UNITS = ["50 gms", "100 gms", "200 gms", "250 gms", "500 gms", "1 kg"];
+    const qty = this.state && this.state.qty !== undefined ? this.state.qty : "";
+    const chip = "border: 1px solid #cfccc2; background: #fff; color: #1d2b3a; border-radius: 10px; min-height: 36px; padding: 6px 2px; font-family: inherit; font-size: 12px; font-weight: 600; cursor: pointer";
+    const chipOn = "border: 2px solid #2d5a3d; background: #e4eee6; color: #2d5a3d; border-radius: 10px; min-height: 36px; padding: 6px 2px; font-family: inherit; font-size: 12px; font-weight: 600; cursor: pointer";
+    const qtyParts = {};
+    UNITS.forEach((u, i) => {
+      qtyParts["qs" + i] = u === qty ? chipOn : chip;
+      qtyParts["qp" + i] = () => this.setState({ qty: u });
+    });
+    const menuOpen = !!(this.state && this.state.menu);
+    // Sadhu search: every sadhu, Sadhus (आचार्य/मुनि) first, each with photo or initial
+    const SADHUS = ["आचार्य श्री समयसागर जी महाराज", "मुनि श्री योगसागर जी महाराज", "मुनि श्री नियमसागर जी महाराज", "मुनि श्री गुप्तिसागर जी महाराज", "आचार्य श्री प्रमुख सागर जी महाराज", "आर्यिका श्री गुरुमती माताजी", "आर्यिका श्री मृदुमती माताजी", "आर्यिका श्री परीक्षा माताजी", "आर्यिका श्री प्रेक्षा माताजी", "मुनि श्री चेतनसागर जी महाराज", "मुनि श्री ओमसागर जी महाराज", "मुनि श्री संयमसागर जी महाराज", "मुनि श्री सुधासागर जी महाराज", "मुनि श्री प्रमाणसागर जी महाराज", "आर्यिका श्री दृढ़मती माताजी", "आर्यिका श्री ऋजुमती माताजी", "आर्यिका श्री तपोमती माताजी", "आर्यिका श्री सत्यमती माताजी", "आर्यिका श्री गुणमती माताजी", "आर्यिका श्री जिनमती माताजी", "आर्यिका श्री निर्णयमती माताजी", "आर्यिका श्री उज्ज्वलमती माताजी"];
+    const SPHOTOS = ["photos/s1.png", "photos/s2.png", "photos/s3.png", "photos/s7.png", "photos/s23.webp", "photos/s11.png", "photos/s13.png", "photos/s21.webp", "photos/s22.png", "", "", "", "", "", "", "", "", "", "", "", "", ""];
+    const sq = this.state && this.state.sq !== undefined ? this.state.sq : "";
+    const sOpen = !!(this.state && this.state.sOpen);
+    const sPick = this.state && this.state.pick ? this.state.pick : null;
+    const sMatches = SADHUS.filter((n) => n.indexOf(sq.trim()) >= 0);
+    const sRow = "display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; border: none; border-bottom: 1px solid #e3e1da; background: #fff; padding: 10px 12px; font-family: inherit; font-size: 15px; color: #1d2b3a; cursor: pointer";
+    const photoSrc = (p) => (p && window.SS_PHOTOS && window.SS_PHOTOS[p]) || p || "";
+    const sParts = {};
+    SADHUS.forEach((n, i) => {
+      const pic = SPHOTOS[i];
+      const initial = Array.from(n.split(" श्री ")[1] || n)[0] || "";
+      sParts["sn" + i] = n;
+      sParts["sd" + i] = n.split(" श्री")[0];
+      sParts["ss" + i] = sMatches.indexOf(n) >= 0 ? sRow : "display: none";
+      sParts["si" + i] = photoSrc(pic);
+      sParts["sim" + i] = pic ? "width: 40px; height: 40px; object-fit: cover; display: block" : "display: none";
+      sParts["sin" + i] = initial;
+      sParts["sid" + i] = pic ? "display: none" : "font-weight: 700; font-size: 16px; color: #2d5a3d";
+      sParts["sp" + i] = () => this.setState({ pick: n, sq: n, sOpen: false });
+    });
+    // Medicine search: same on-page list pattern as the sadhu search
+    const MEDS = ["अर्जुन की छाल", "त्रिफला चूर्ण", "आँवला चूर्ण", "अश्वगंधा चूर्ण", "तुलसी (पत्ती या अर्क)", "हल्दी चूर्ण", "गिलोय (अर्क)", "सौंफ", "अजवाइन", "अन्य (खुद लिखें)"];
+    const medQ = this.state && this.state.medQ !== undefined ? this.state.medQ : "";
+    const medOpen = !!(this.state && this.state.medOpen);
+    const medMatches = MEDS.filter((n) => n.indexOf(medQ.trim()) >= 0);
+    const medParts = {};
+    MEDS.forEach((n, i) => {
+      medParts["mn" + i] = n;
+      medParts["ms" + i] = medMatches.indexOf(n) >= 0 ? sRow : "display: none";
+      // "अन्य (खुद लिखें)" means "type your own", so it clears the field instead of filling it
+      medParts["mp" + i] = () => this.setState(n.indexOf("अन्य") === 0 ? { medQ: "", medOpen: false } : { medQ: n, medOpen: false });
+    });
+    const CLEAR_BTN = "position: absolute; right: 8px; top: 50%; transform: translateY(-50%); width: 28px; height: 28px; border-radius: 50%; border: none; background: #e4eee6; color: #2d5a3d; display: grid; place-items: center; padding: 0; cursor: pointer";
+    return {
+      ...sParts,
+      ...medParts,
+      medQ: medQ,
+      medClear: () => this.setState({ medQ: "", medOpen: true }),
+      medClearStyle: medQ ? CLEAR_BTN : "display: none",
+      medInput: (e) => this.setState({ medQ: e.target.value, medOpen: true }),
+      medFocus: () => this.setState({ medOpen: true }),
+      medListStyle: medOpen && medMatches.length ? "position: absolute; top: 100%; left: 0; right: 0; margin-top: 4px; background: #fff; border: 1px solid #cfccc2; border-radius: 12px; box-shadow: 0 6px 18px rgba(0,0,0,0.12); max-height: 240px; overflow-y: auto; z-index: 6" : "display: none",
+      sadhuQ: sq,
+      sadhuClear: () => this.setState({ sq: "", pick: null, sOpen: true }),
+      sadhuClearStyle: sq ? CLEAR_BTN : "display: none",
+      sadhuInput: (e) => this.setState({ sq: e.target.value, pick: null, sOpen: true }),
+      sadhuFocus: () => this.setState({ sOpen: true }),
+      listStyle: sOpen && sMatches.length ? "position: absolute; top: 100%; left: 0; right: 0; margin-top: 4px; background: #fff; border: 1px solid #cfccc2; border-radius: 12px; box-shadow: 0 6px 18px rgba(0,0,0,0.12); max-height: 340px; overflow-y: auto; z-index: 6" : "display: none",
+      submitReq: () => {
+      const val = (label) => { const el = document.querySelector('[aria-label="' + label + '"]'); return el ? el.value : ''; };
+      const qty = val("मात्रा");
+      const data = {
+        id: "SS-2026-" + String(Math.floor(1000 + Math.random() * 9000)),
+        sadhu: locked ? "आचार्य श्री समयसागर जी महाराज" : (sPick || sq.trim() || "साधु चुना नहीं गया"),
+        med: medQ.trim() + (qty ? ", " + qty : ""),
+        place: val("पहुँचाने का स्थान"),
+        name: val("आपका नाम"),
+        sent: new Date().toLocaleString("hi-IN", { day: "numeric", month: "long", hour: "numeric", minute: "2-digit" }),
+      };
+      try { localStorage.setItem("sadhuSevaRequest", JSON.stringify(data)); } catch (e) {}
+    },
+    
+      menuStyle: menuOpen ? "position: absolute; bottom: 100%; right: 8px; margin-bottom: 8px; background: #fff; border: 1px solid #e3e1da; border-radius: 12px; box-shadow: 0 6px 18px rgba(0,0,0,0.12); min-width: 170px; overflow: hidden; z-index: 5" : "display: none",
+      toggleMenu: () => this.setState({ menu: !menuOpen }),
+
+      ...qtyParts,
+      qtyVal: qty,
+      lockStyle: locked ? lockOn : "display: none",
+      openStyle: locked ? "display: none" : "display: block; position: relative",
+      unlock: () => this.setState({ locked: false }),
+      nameVal: other ? "" : OWN_NAME,
+      mobVal: other ? "" : OWN_MOBILE,
+      namePh: other ? "जिनकी ओर से अनुरोध है, उनका नाम" : "",
+      mobPh: other ? "उनका मोबाइल नंबर" : "",
+      swStyle: "display: flex; align-items: center; justify-content: space-between; width: 100%; border: 1px solid #cfccc2; background: #fff; color: #1d2b3a; border-radius: 12px; min-height: 44px; padding: 10px 12px; font-family: inherit; font-size: 14px; font-weight: 600; cursor: pointer; text-align: left; box-sizing: border-box",
+      trackStyle: "display: flex; align-items: center; width: 40px; height: 22px; border-radius: 11px; padding: 2px; box-sizing: border-box; flex: none; " + (other ? "justify-content: flex-end; background: #2d5a3d" : "justify-content: flex-start; background: #cfccc2"),
+      toggle: () => this.setState({ other: !other }),
+    };
+  }
+}
+</script>
+</body>
+</html>

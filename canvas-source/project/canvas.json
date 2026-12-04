@@ -1,0 +1,332 @@
+{
+  "v": 3,
+  "createdOnFiles": {
+    "v": 1,
+    "at": "2026-12-04T10:00:00Z"
+  },
+  "title": "Sadhu Seva Design Canvas",
+  "launch": {
+    "view": "canvas"
+  },
+  "pages": [],
+  "boards": {
+    "Main.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "Home",
+      "is_interactive": true
+    },
+    "Directory.dc.html": {
+      "x": 470,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "Sadhu list",
+      "is_interactive": true
+    },
+    "Request.dc.html": {
+      "x": 1410,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "Request support",
+      "is_interactive": true
+    },
+    "Join.dc.html": {
+      "x": 1880,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "Join",
+      "is_interactive": true
+    },
+    "Done.dc.html": {
+      "x": 2350,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "Confirmation",
+      "is_interactive": true
+    },
+    "Profile-s1.dc.html": {
+      "x": 2820,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "Profile s1",
+      "is_interactive": true
+    },
+    "Profile-s2.dc.html": {
+      "x": 3290,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "Profile s2",
+      "is_interactive": true
+    },
+    "Profile-s3.dc.html": {
+      "x": 3760,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "Profile s3",
+      "is_interactive": true
+    },
+    "Profile-s4.dc.html": {
+      "x": 4230,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "Profile s4",
+      "is_interactive": true
+    },
+    "Profile-s5.dc.html": {
+      "x": 4700,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "Profile s5",
+      "is_interactive": true
+    },
+    "Profile-s7.dc.html": {
+      "x": 5170,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "Profile s7",
+      "is_interactive": true
+    },
+    "Profile-s8.dc.html": {
+      "x": 5640,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "Profile s8",
+      "is_interactive": true
+    },
+    "Profile-s9.dc.html": {
+      "x": 6110,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "Profile s9",
+      "is_interactive": true
+    },
+    "Profile-s10.dc.html": {
+      "x": 6580,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "Profile s10",
+      "is_interactive": true
+    },
+    "Profile-s11.dc.html": {
+      "x": 7050,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "Profile s11",
+      "is_interactive": true
+    },
+    "Profile-s12.dc.html": {
+      "x": 7520,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "Profile s12",
+      "is_interactive": true
+    },
+    "Profile-s13.dc.html": {
+      "x": 7990,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "Profile s13",
+      "is_interactive": true
+    },
+    "Profile-s14.dc.html": {
+      "x": 8460,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "Profile s14",
+      "is_interactive": true
+    },
+    "Profile-s15.dc.html": {
+      "x": 8930,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "Profile s15",
+      "is_interactive": true
+    },
+    "Profile-s16.dc.html": {
+      "x": 9400,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "Profile s16",
+      "is_interactive": true
+    },
+    "Profile-s17.dc.html": {
+      "x": 9870,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "Profile s17",
+      "is_interactive": true
+    },
+    "Profile-s18.dc.html": {
+      "x": 10340,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "Profile s18",
+      "is_interactive": true
+    },
+    "Profile-s19.dc.html": {
+      "x": 10810,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "Profile s19",
+      "is_interactive": true
+    },
+    "Profile-s20.dc.html": {
+      "x": 11280,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "Profile s20",
+      "is_interactive": true
+    },
+    "Profile-s21.dc.html": {
+      "x": 11750,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "Profile s21",
+      "is_interactive": true
+    },
+    "Profile-s22.dc.html": {
+      "x": 12220,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "Profile s22",
+      "is_interactive": true
+    },
+    "Profile-s23.dc.html": {
+      "x": 12690,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "Profile s23",
+      "is_interactive": true
+    },
+    "Request-Medicine.dc.html": {
+      "x": 13160,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "Request: औषधि (साधु चुना हुआ)",
+      "is_interactive": true
+    },
+    "Request-Medicine-Search.dc.html": {
+      "x": 13630,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "Request: औषधि (खोज)",
+      "is_interactive": true
+    },
+    "Track-Medicine.dc.html": {
+      "x": 14100,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "Track: औषधि अनुरोध",
+      "is_interactive": true
+    },
+    "My-Requests.dc.html": {
+      "x": 14570,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "मेरे अनुरोध",
+      "is_interactive": true
+    },
+    "Track-0388.dc.html": {
+      "x": 15040,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "Track: त्रिफला (SS-2026-0388)",
+      "is_interactive": true
+    },
+    "Track-0371.dc.html": {
+      "x": 15510,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "Track: अश्वगंधा (SS-2026-0371)",
+      "is_interactive": true
+    },
+    "Track-0412.dc.html": {
+      "x": 15980,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "Track: SS-2026-0412",
+      "is_interactive": true
+    }
+  },
+  "order": [
+    "Main.dc.html",
+    "Directory.dc.html",
+    "Request.dc.html",
+    "Request-Medicine.dc.html",
+    "Request-Medicine-Search.dc.html",
+    "Track-Medicine.dc.html",
+    "My-Requests.dc.html",
+    "Track-0412.dc.html",
+    "Track-0388.dc.html",
+    "Track-0371.dc.html",
+    "Join.dc.html",
+    "Done.dc.html",
+    "Profile-s1.dc.html",
+    "Profile-s2.dc.html",
+    "Profile-s3.dc.html",
+    "Profile-s4.dc.html",
+    "Profile-s5.dc.html",
+    "Profile-s7.dc.html",
+    "Profile-s8.dc.html",
+    "Profile-s9.dc.html",
+    "Profile-s10.dc.html",
+    "Profile-s11.dc.html",
+    "Profile-s12.dc.html",
+    "Profile-s13.dc.html",
+    "Profile-s14.dc.html",
+    "Profile-s15.dc.html",
+    "Profile-s16.dc.html",
+    "Profile-s17.dc.html",
+    "Profile-s18.dc.html",
+    "Profile-s19.dc.html",
+    "Profile-s20.dc.html",
+    "Profile-s21.dc.html",
+    "Profile-s22.dc.html",
+    "Profile-s23.dc.html"
+  ],
+  "notes": {
+    "t1": {
+      "x": 0,
+      "y": -260,
+      "text": "साधु सेवा: मोबाइल स्क्रीन (टैप करके घूमें)",
+      "kind": "title1",
+      "maxW": 1800
+    }
+  },
+  "designSystems": []
+}
