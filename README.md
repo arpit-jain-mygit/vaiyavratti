@@ -19,6 +19,20 @@ python3 tools/build_single.py app index.html
 
 The output is one HTML file (about 3.7 MB) with all screens, the runtime and the photos inside. Upload it to any static host as `index.html`.
 
+## 3D and animation libraries
+
+`canvas-source/project/vendor/` has Three.js 0.187.0 (bundled into one ES module) and GSAP 3.15.1 with ScrollTrigger. To use them in a screen:
+
+```html
+<script src="./vendor/gsap.min.js"></script>
+<script type="module">
+  import * as THREE from "./vendor/three.module.min.js";
+  gsap.from(".card", { y: 20, opacity: 0, stagger: 0.05 });
+</script>
+```
+
+The build inlines a library only if some screen references `./vendor/<file>`, so screens that don't use them add nothing to `index.html`. Three.js adds about 1 MB to the built file.
+
 ## Notes
 
 - Photos and the runtime are not in this repo. Add them to `app/` before building.
