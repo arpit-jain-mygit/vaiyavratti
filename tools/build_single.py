@@ -47,10 +47,24 @@ for name in screens:
     assert html.count(SUPPORT_TAG) == 1, "unexpected support.js include in " + name
     screen_map[name] = base64.b64encode(html.encode("utf-8")).decode("ascii")
 
+# Third-party libraries in vendor/ (Three.js, GSAP). A screen uses one by
+# referencing "./vendor/<file>"; only libraries some screen uses are inlined.
+vendor_dir = os.path.join(SRC, "vendor")
+vendor = {}
+if os.path.isdir(vendor_dir):
+    all_html = "".join(read_text(os.path.join(SRC, n)) for n in screens)
+    for name in sorted(os.listdir(vendor_dir)):
+        if not name.endswith(".js") or ("./vendor/" + name) not in all_html:
+            continue
+        code = read_text(os.path.join(vendor_dir, name))
+        assert "</script" not in code.lower(), "vendor file would break inline script: " + name
+        vendor["./vendor/" + name] = base64.b64encode(code.encode("utf-8")).decode("ascii")
+
 screens_js = json.dumps(screen_map, ensure_ascii=False)
 names_js = json.dumps(screens)
 runtime_js = json.dumps(base64.b64encode(runtime.encode("utf-8")).decode("ascii"))
 photos_js = json.dumps(photos)
+vendor_js = json.dumps(vendor)
 
 PAGE = """<!doctype html>
 <html lang="hi">
@@ -91,10 +105,18 @@ PAGE = """<!doctype html>
   var RUNTIME_URL = URL.createObjectURL(new Blob([RUNTIME], { type: "text/javascript" }));
   var PHOTOS = __PHOTOS__;
   var SUPPORT_TAG = '<script src="./support.js"><\\/script>';
+  var VENDOR = __VENDOR__;
+  var VENDOR_URLS = {};
+  Object.keys(VENDOR).forEach(function (path) {
+    VENDOR_URLS[path] = URL.createObjectURL(new Blob([decode(VENDOR[path])], { type: "text/javascript" }));
+  });
 
   function buildDoc(name) {
     var html = decode(SCREENS[name]);
     html = html.split(SUPPORT_TAG).join('<script src="' + RUNTIME_URL + '"><\\/script>');
+    Object.keys(VENDOR_URLS).forEach(function (path) {
+      html = html.split(path).join(VENDOR_URLS[path]);
+    });
     // Screens are authored at 390x844; let the root fill whatever size the frame has
     html = html.split("width: 390px; height: 844px;").join("width: 100%; height: 100dvh;");
     // Screens that show photos read them from window.SS_PHOTOS (set before their scripts run)
@@ -168,7 +190,7 @@ PAGE = """<!doctype html>
 </html>
 """
 
-out = PAGE.replace("__SCREENS__", screens_js).replace("__NAMES__", names_js).replace("__RUNTIME__", runtime_js).replace("__PHOTOS__", photos_js)
+out = PAGE.replace("__SCREENS__", screens_js).replace("__NAMES__", names_js).replace("__RUNTIME__", runtime_js).replace("__PHOTOS__", photos_js).replace("__VENDOR__", vendor_js)
 with open(OUT, "w", encoding="utf-8") as f:
     f.write(out)
-print("wrote", OUT, "bytes:", os.path.getsize(OUT), "screens:", len(screens), "photos:", len(photos))
+print("wrote", OUT, "bytes:", os.path.getsize(OUT), "screens:", len(screens), "photos:", len(photos), "vendor:", sorted(vendor))
