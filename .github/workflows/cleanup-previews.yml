@@ -36,7 +36,7 @@ jobs:
           # Live branch names, turned into folder names the same way preview.yml does
           gh api --paginate "repos/$GITHUB_REPOSITORY/branches" --jq '.[].name' \
             | while read -r name; do
-                echo "$name" | tr '[:upper:]/_.' '[:lower:]---' | tr -cd 'a-z0-9-' | cut -c1-60
+                echo "$name" | tr '[:upper:]/_.' '[:lower:]---' | tr -cd 'a-z0-9\n-' | cut -c1-60
               done > live-slugs.txt
 
           # Safety: an empty list would delete everything, so stop instead
@@ -70,7 +70,7 @@ jobs:
           # Names in use by live branches: the first 45 characters of each slug (see preview.yml)
           gh api --paginate "repos/$GITHUB_REPOSITORY/branches" --jq '.[].name' \
             | while read -r name; do
-                echo "$name" | tr '[:upper:]/_.' '[:lower:]---' | tr -cd 'a-z0-9-' | cut -c1-60 | cut -c1-45
+                echo "$name" | tr '[:upper:]/_.' '[:lower:]---' | tr -cd 'a-z0-9\n-' | cut -c1-60 | cut -c1-45
               done > live-short.txt
 
           # Safety: an empty list would delete every preview API, so stop instead
@@ -88,13 +88,20 @@ jobs:
           [ "$FUNCS" = "None" ] && FUNCS=""
           [ "$TABLES" = "None" ] && TABLES=""
 
-          for name in $FUNCS $TABLES; do
+          # One line per name (a Lambda and its table share a name), no blanks, no repeats
+          NAMES=$(printf '%s\n' $FUNCS $TABLES | grep . | sort -u || true)
+          for name in $NAMES; do
             short="${name#vaiyavratti-prev-}"
             if grep -qx "$short" live-short.txt; then
               echo "Keep   $name (branch exists)"
               continue
             fi
             echo "Delete $name (branch gone)"
-            case " $FUNCS " in *" $name "*) aws lambda delete-function --function-name "$name" ;; esac
-            case " $TABLES " in *" $name "*) aws dynamodb delete-table --table-name "$name" ;; esac
+            # The CLI separates names with tabs, so match one name per line
+            if printf '%s\n' $FUNCS | grep -qx "$name"; then
+              aws lambda delete-function --function-name "$name"
+            fi
+            if printf '%s\n' $TABLES | grep -qx "$name"; then
+              aws dynamodb delete-table --table-name "$name"
+            fi
           done
