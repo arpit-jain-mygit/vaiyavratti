@@ -5,7 +5,10 @@ import { LoginComponent } from './login.component';
 
 // The API is stubbed at fetch, so the real auth-store code runs too
 function apiAnswers(status: number) {
-  const fetchMock = vi.fn().mockResolvedValue({ status } as Response);
+  const fetchMock = vi.fn().mockResolvedValue({
+    status,
+    json: async () => ({ verified: true, token: 'test-token' }),
+  } as unknown as Response);
   vi.stubGlobal('fetch', fetchMock);
   return fetchMock;
 }

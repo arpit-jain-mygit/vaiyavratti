@@ -6,7 +6,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.config import settings
 from app.db import get_table
-from app.auth_api import router as auth_router
+from app.auth_api import router as auth_router, session_router
 from app.requests_api import router as requests_router
 
 app = FastAPI(title="Vaiyavratti API", version="0.1.0")
@@ -18,6 +18,7 @@ app.add_middleware(CORSMiddleware, allow_origins=allowed_origins, allow_methods=
 
 app.include_router(requests_router)
 app.include_router(auth_router)
+app.include_router(session_router)
 
 
 @app.get("/health")

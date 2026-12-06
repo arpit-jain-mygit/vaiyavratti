@@ -1,4 +1,4 @@
-// Email login codes through the backend API. The screen decides what each answer means.
+// Email login codes and sign-in sessions through the backend API. The screen decides what each answer means.
 import { environment } from '../../environments/environment';
 
 // Asks the API to email a 6-digit code. Resolves with the HTTP status (202 = sent).
@@ -11,26 +11,49 @@ export async function requestCode(email: string): Promise<number> {
   return res.status;
 }
 
-// Checks the code the user typed. Resolves with the HTTP status (200 = right code).
-export async function verifyCode(email: string, code: string): Promise<number> {
+// Checks the code the user typed. Resolves with the HTTP status (200 = right code)
+// and, when right, the sign-in token for this browser.
+export async function verifyCode(email: string, code: string): Promise<{ status: number; token?: string }> {
   const res = await fetch(`${environment.apiBase}/auth/otp/verify`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ email, code }),
   });
-  return res.status;
+  if (res.status !== 200) return { status: res.status };
+  const body = (await res.json()) as { token?: string };
+  return { status: 200, token: body.token };
 }
 
-// Remembers on this browser that the email was verified. This is a prototype gate only:
-// the flag lives in the browser, so it is not real security. A session token comes later.
-const SIGNED_IN_KEY = 'vaiyavratti.signedIn';
+// The sign-in token is kept in this browser's storage and sent back on requests.
+// Only the server knows what it is worth: the server checks it, the browser just keeps it.
+const TOKEN_KEY = 'vaiyavratti.session';
 
-// True when this browser has verified an email code before
+// True when this browser holds a sign-in token. The server still checks the token itself.
 export function isSignedIn(): boolean {
-  return localStorage.getItem(SIGNED_IN_KEY) === 'true';
+  return !!localStorage.getItem(TOKEN_KEY);
 }
 
-// Sets the flag after a successful code check
-export function markSignedIn(): void {
-  localStorage.setItem(SIGNED_IN_KEY, 'true');
+// The stored sign-in token, or an empty string
+export function sessionToken(): string {
+  return localStorage.getItem(TOKEN_KEY) ?? '';
+}
+
+// Keeps the token after a correct code
+export function markSignedIn(token: string): void {
+  localStorage.setItem(TOKEN_KEY, token);
+}
+
+// Ends the session on the server, then forgets the token in this browser
+export async function signOut(): Promise<void> {
+  const token = sessionToken();
+  try {
+    if (token) {
+      await fetch(`${environment.apiBase}/auth/logout`, {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${token}` },
+      });
+    }
+  } finally {
+    localStorage.removeItem(TOKEN_KEY);
+  }
 }

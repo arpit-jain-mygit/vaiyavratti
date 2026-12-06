@@ -54,7 +54,9 @@ def test_right_code_verifies(mailer):
     _request(client)
     response = _verify(client, "ravi@example.com", mailer.last_code())
     assert response.status_code == 200
-    assert response.json() == {"verified": True}
+    body = response.json()
+    assert body["verified"] is True
+    assert isinstance(body["token"], str) and len(body["token"]) > 30
 
 
 def test_code_can_be_used_only_once(mailer):

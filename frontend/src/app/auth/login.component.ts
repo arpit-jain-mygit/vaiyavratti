@@ -136,9 +136,9 @@ export class LoginComponent {
     }
     this.busy.set(true);
     try {
-      const status = await verifyCode(this.email().trim(), this.code());
-      if (status === 200) {
-        markSignedIn();
+      const { status, token } = await verifyCode(this.email().trim(), this.code());
+      if (status === 200 && token) {
+        markSignedIn(token);
         this.step.set('done');
         this.show('', false);
       } else if (status === 423) {

@@ -9,7 +9,7 @@ describe('App', () => {
   beforeEach(async () => {
     // Screens need a verified email first, so these tests sign in
     localStorage.clear();
-    markSignedIn();
+    markSignedIn('test-token');
     await TestBed.configureTestingModule({
       imports: [App],
       providers: [provideRouter(routes)],

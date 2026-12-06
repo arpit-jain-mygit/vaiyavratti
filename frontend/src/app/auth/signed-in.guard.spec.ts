@@ -21,7 +21,7 @@ describe('signedInGuard', () => {
   });
 
   it('lets a visitor through after a verified sign-in', () => {
-    markSignedIn();
+    markSignedIn('test-token');
     const result = TestBed.runInInjectionContext(() => signedInGuard({} as never, {} as never));
     expect(result).toBe(true);
   });
