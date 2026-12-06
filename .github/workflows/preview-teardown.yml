@@ -1,0 +1,72 @@
+name: Tear down merged branch
+
+# Runs when a pull request is closed. Only acts when it was merged.
+# 1. Deletes the branch's preview folder in the preview bucket
+#    (https://d1czak5guu5d54.cloudfront.net/<branch-slug>/).
+# 2. Deletes the merged feature branch on GitHub.
+# main is never touched. Closed-without-merge PRs are ignored.
+# The daily cleanup-previews workflow stays as a backstop.
+on:
+  pull_request:
+    types: [closed]
+
+permissions:
+  contents: write
+  id-token: write
+
+env:
+  AWS_REGION: ap-south-1
+  PREVIEW_BUCKET: vaiyavratti-preview-552808407801-ap-south-1
+  GH_TOKEN: ${{ github.token }}
+  HEAD_REF: ${{ github.event.pull_request.head.ref }}
+
+jobs:
+  teardown:
+    name: Delete preview folder and branch
+    # Only for merged PRs opened from a branch in this repository (not forks)
+    if: >-
+      github.event.pull_request.merged == true &&
+      github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    steps:
+      - name: Get AWS credentials from GitHub OIDC
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_PREVIEW_CLEANUP_ROLE_ARN }}
+          role-session-name: teardown-${{ github.run_id }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Delete the preview folder for this branch
+        run: |
+          set -euo pipefail
+
+          if [ "$HEAD_REF" = "main" ]; then
+            echo "Refusing to touch main."
+            exit 1
+          fi
+
+          # Same slug rule as preview.yml: lowercase, / _ . become -, only a-z0-9-, max 60
+          SLUG=$(echo "$HEAD_REF" | tr '[:upper:]/_.' '[:lower:]---' | tr -cd 'a-z0-9-' | cut -c1-60)
+          if [ -z "$SLUG" ]; then
+            echo "Empty slug. Stopping so nothing is deleted by mistake."
+            exit 1
+          fi
+
+          echo "Deleting s3://$PREVIEW_BUCKET/$SLUG/"
+          aws s3 rm "s3://$PREVIEW_BUCKET/$SLUG/" --recursive --only-show-errors
+          echo "Preview folder removed: https://d1czak5guu5d54.cloudfront.net/$SLUG/"
+
+      - name: Delete the merged branch on GitHub
+        run: |
+          set -euo pipefail
+
+          if [ "$HEAD_REF" = "main" ]; then
+            echo "Refusing to delete main."
+            exit 1
+          fi
+
+          if gh api -X DELETE "repos/$GITHUB_REPOSITORY/git/refs/heads/$HEAD_REF"; then
+            echo "Deleted branch $HEAD_REF"
+          else
+            echo "Branch $HEAD_REF was already gone. Nothing to do."
+          fi
