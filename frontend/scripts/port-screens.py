@@ -54,6 +54,8 @@ HAND_WRITTEN = {
 # Medicine request screens also send the request to the API, through requests/request-store.ts.
 # The prototype keeps its localStorage save (Track-Medicine reads it), and the API call is added after it.
 REQUEST_SCREENS = ("Request-Medicine", "Request-Medicine-Search")
+# Screens with a logout item: they import signOut from the auth store
+AUTH_SCREENS = ("Main",)
 SAVE_LOCAL = 'try { localStorage.setItem("sadhuSevaRequest", JSON.stringify(data)); } catch (e) {}'
 SAVE_API = "saveRequest(data).catch((e) => console.error(e));"
 
@@ -220,6 +222,7 @@ def write_component(name, body, styles, render, did_mount, font_urls):
         + "import { RouterLink } from '@angular/router';\n"
         + "import { loadFonts } from './load-fonts';\n"
         + ("import { saveRequest } from '../requests/request-store';\n" if name in REQUEST_SCREENS else "")
+        + ("import { signOut } from '../auth/auth-store';\n" if name in AUTH_SCREENS else "")
         + "\n"
         + "@Component({\n"
         + "  selector: 'app-screen-%s',\n" % slug

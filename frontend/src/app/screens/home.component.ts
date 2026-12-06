@@ -5,13 +5,14 @@ import { AfterViewInit } from '@angular/core';
 import { Component, computed, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { loadFonts } from './load-fonts';
+import { signOut } from '../auth/auth-store';
 
 @Component({
   selector: 'app-screen-home',
   imports: [RouterLink],
   template: `
 <div style="width: 390px; height: 844px; box-sizing: border-box; overflow: hidden; background: #ffffff; color: #1d2b3a; font-family: 'Noto Sans Devanagari', system-ui, sans-serif; display: flex; flex-direction: column; position: relative">
-  <div style="{{ vm().menuStyle }}"><a routerLink="/my-requests" style="display: block; padding: 12px 16px; font-size: 15px; font-weight: 600; color: #1d2b3a">मेरे अनुरोध</a></div>
+  <div style="{{ vm().menuStyle }}"><a routerLink="/my-requests" style="display: block; padding: 12px 16px; font-size: 15px; font-weight: 600; color: #1d2b3a">मेरे अनुरोध</a><button (click)="vm().signOut($event)" style="display: block; width: 100%; text-align: left; background: none; border: none; border-top: 1px solid #e3e1da; padding: 12px 16px; font-size: 15px; font-weight: 600; color: #9b2c22; font-family: inherit; cursor: pointer">लॉग आउट</button></div>
   <main style="flex: 1; overflow-y: auto; overflow-x: hidden; padding-bottom: 16px">
     <section class="hero">
       <div class="halo" data-a="halo"></div>
@@ -205,6 +206,11 @@ export class ScreenHome implements AfterViewInit {
     return {
       menuStyle: open ? "position: absolute; bottom: 70px; right: 8px; background: #fff; border: 1px solid #e3e1da; border-radius: 12px; box-shadow: 0 6px 18px rgba(0,0,0,0.12); min-width: 170px; overflow: hidden; z-index: 5" : "display: none",
       toggleMenu: () => this.setState({ menu: !open }),
+      // Ends the sign-in session, then goes to the login screen
+      signOut: () => {
+        if (typeof signOut === 'function') { signOut().then(() => { location.href = 'login'; }); }
+        else { location.href = 'login'; }
+      },
     };
     }
 
