@@ -36,7 +36,7 @@ jobs:
           # Live branch names, turned into folder names the same way preview.yml does
           gh api --paginate "repos/$GITHUB_REPOSITORY/branches" --jq '.[].name' \
             | while read -r name; do
-                echo "$name" | tr '[:upper:]/_.' '[:lower:]---' | tr -cd 'a-z0-9-' | cut -c1-60
+                echo "$name" | tr '[:upper:]/_.' '[:lower:]---' | tr -cd 'a-z0-9\n-' | cut -c1-60
               done > live-slugs.txt
 
           # Safety: an empty list would delete everything, so stop instead
@@ -60,5 +60,48 @@ jobs:
             else
               echo "Delete $slug (branch gone)"
               aws s3 rm "s3://$PREVIEW_BUCKET/$prefix" --recursive --only-show-errors
+            fi
+          done
+
+      - name: Delete API Lambdas and tables for removed branches
+        run: |
+          set -euo pipefail
+
+          # Names in use by live branches: the first 45 characters of each slug (see preview.yml)
+          gh api --paginate "repos/$GITHUB_REPOSITORY/branches" --jq '.[].name' \
+            | while read -r name; do
+                echo "$name" | tr '[:upper:]/_.' '[:lower:]---' | tr -cd 'a-z0-9\n-' | cut -c1-60 | cut -c1-45
+              done > live-short.txt
+
+          # Safety: an empty list would delete every preview API, so stop instead
+          if [ ! -s live-short.txt ]; then
+            echo "No branches found. Stopping so no preview APIs are deleted by mistake."
+            exit 1
+          fi
+
+          # Lambdas and tables named vaiyavratti-prev-<short>
+          FUNCS=$(aws lambda list-functions \
+            --query "Functions[?starts_with(FunctionName, 'vaiyavratti-prev-')].FunctionName" --output text)
+          TABLES=$(aws dynamodb list-tables \
+            --query "TableNames[?starts_with(@, 'vaiyavratti-prev-')]" --output text)
+          # The CLI prints "None" when nothing matches
+          [ "$FUNCS" = "None" ] && FUNCS=""
+          [ "$TABLES" = "None" ] && TABLES=""
+
+          # One line per name (a Lambda and its table share a name), no blanks, no repeats
+          NAMES=$(printf '%s\n' $FUNCS $TABLES | grep . | sort -u || true)
+          for name in $NAMES; do
+            short="${name#vaiyavratti-prev-}"
+            if grep -qx "$short" live-short.txt; then
+              echo "Keep   $name (branch exists)"
+              continue
+            fi
+            echo "Delete $name (branch gone)"
+            # The CLI separates names with tabs, so match one name per line
+            if printf '%s\n' $FUNCS | grep -qx "$name"; then
+              aws lambda delete-function --function-name "$name"
+            fi
+            if printf '%s\n' $TABLES | grep -qx "$name"; then
+              aws dynamodb delete-table --table-name "$name"
             fi
           done
