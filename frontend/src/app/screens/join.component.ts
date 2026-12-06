@@ -1,0 +1,57 @@
+// @ts-nocheck
+// GENERATED from canvas-source/project/Join.dc.html by frontend/scripts/port-screens.py.
+// Do not edit by hand: change the prototype and run the script again.
+import { Component, computed, signal } from '@angular/core';
+import { RouterLink } from '@angular/router';
+
+@Component({
+  selector: 'app-screen-join',
+  imports: [RouterLink],
+  template: `
+<div style="width: 390px; height: 844px; box-sizing: border-box; overflow: hidden; background: #ffffff; color: #1d2b3a; font-family: 'Noto Sans Devanagari', Inter, system-ui, sans-serif; display: flex; flex-direction: column">
+  <header style="background: #2d5a3d; color: #fff; padding: 14px 16px; font-size: 18px; font-weight: 700">इस अभियान से जुड़ें</header>
+  <main style="flex: 1; padding: 16px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px">
+    <p style="margin: 0; color: #5f6670; font-size: 14px">चार जानकारी दें। कोई शुल्क नहीं।</p>
+    <div style="font-size: 14px; font-weight: 600">पूरा नाम</div>
+    <input aria-label="पूरा नाम" style="border: 1px solid #cfccc2; background: #fff; border-radius: 12px; min-height: 48px; padding: 10px 12px; font-family: inherit; font-size: 15px; box-sizing: border-box; width: 100%">
+    <div style="font-size: 14px; font-weight: 600">शहर</div>
+    <input aria-label="शहर" style="border: 1px solid #cfccc2; background: #fff; border-radius: 12px; min-height: 48px; padding: 10px 12px; font-family: inherit; font-size: 15px; box-sizing: border-box; width: 100%">
+    <div style="font-size: 14px; font-weight: 600">मोबाइल नंबर</div>
+    <input aria-label="मोबाइल नंबर" type="tel" style="border: 1px solid #cfccc2; background: #fff; border-radius: 12px; min-height: 48px; padding: 10px 12px; font-family: inherit; font-size: 15px; box-sizing: border-box; width: 100%">
+    <div style="font-size: 14px; font-weight: 600">ईमेल</div>
+    <input aria-label="ईमेल" type="email" style="border: 1px solid #cfccc2; background: #fff; border-radius: 12px; min-height: 48px; padding: 10px 12px; font-family: inherit; font-size: 15px; box-sizing: border-box; width: 100%">
+    <a routerLink="/done" style="margin-top: auto; background: #2d5a3d; color: #fff; border-radius: 12px; min-height: 52px; display: grid; place-items: center; font-size: 17px; font-weight: 600">पंजीकरण करें</a>
+  </main>
+  <nav style="position: relative; display: grid; grid-template-columns: repeat(5, 1fr); background: #fff; border-top: 1px solid #e3e1da; padding-bottom: 8px">
+    <a class="tab" routerLink="/home"><span style="display: block; line-height: 0; margin-bottom: 2px"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg></span>होम</a>
+    <a class="tab" routerLink="/directory"><span style="display: block; line-height: 0; margin-bottom: 2px"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.4 3.2-5.5 6.5-5.5s5.9 2.1 6.5 5.5"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14.5c2.6.1 4.5 1.9 5 4.5"/></svg></span>साधु</a>
+    <a class="tab " routerLink="/request"><span style="display: block; line-height: 0; margin-bottom: 2px"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg></span>अनुरोध</a>
+    <a class="tab on" routerLink="/join"><span style="display: block; line-height: 0; margin-bottom: 2px"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10" cy="8" r="4"/><path d="M2.5 20c.6-3.6 3.6-6 7.5-6s6.9 2.4 7.5 6"/><path d="M19 8v6M16 11h6"/></svg></span>जुड़ें</a>
+  <button (click)="vm().toggleMenu($event)" aria-label="प्रोफ़ाइल मेनू" class="tab" style="background: none; border: none; font-family: inherit; cursor: pointer; width: 100%"><span style="display: block; line-height: 0; margin-bottom: 2px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c.8-4 4-6 8-6s7.2 2 8 6"/></svg></span>प्रोफ़ाइल</button><div style="{{ vm().menuStyle }}"><a routerLink="/my-requests" style="display: block; padding: 12px 16px; font-size: 15px; font-weight: 600; color: #1d2b3a">मेरे अनुरोध</a></div>
+  </nav>
+</div>
+`,
+  styles: [`
+body { margin: 0; }
+    a { color: inherit; text-decoration: none; }
+    .tab { text-align: center; padding: 12px 0 4px; font-size: 13px; font-weight: 600; color: #5f6670; }
+    .tab.on { color: #2d5a3d; }
+`],
+})
+export class ScreenJoin {
+  // Screen state, same as the prototype's setState / this.state
+  private readonly _state = signal<any>({});
+  get state(): any { return this._state(); }
+  setState(patch: any): void { this._state.update((s) => ({ ...s, ...patch })); }
+
+  // Prototype logic: returns the values and handlers the template uses
+  renderVals(): any {
+    const menuOpen = !!(this.state && this.state.menu);
+    return {
+      menuStyle: menuOpen ? "position: absolute; bottom: 100%; right: 8px; margin-bottom: 8px; background: #fff; border: 1px solid #e3e1da; border-radius: 12px; box-shadow: 0 6px 18px rgba(0,0,0,0.12); min-width: 170px; overflow: hidden; z-index: 5" : "display: none",
+      toggleMenu: () => this.setState({ menu: !menuOpen }),
+    };
+    }
+
+  readonly vm = computed(() => this.renderVals());
+}
