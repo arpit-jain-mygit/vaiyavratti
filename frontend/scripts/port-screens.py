@@ -251,8 +251,37 @@ def write_routes():
     return path
 
 
+def runtime_css():
+    """Global CSS that support.js injects into every prototype screen (reset, placeholders, utility classes)."""
+    text = open(os.path.join(SRC, "support.js"), encoding="utf-8").read()
+    parts = []
+    for name in ("rn", "Xe", "So"):
+        m = re.search(r"[,;\s]" + name + r"\s*=\s*([`\"'])", text)
+        if not m:
+            raise ValueError("runtime CSS %s not found in support.js" % name)
+        quote = m.group(1)
+        i = m.end()
+        j = i
+        while True:
+            j = text.index(quote, j)
+            if text[j - 1] != "\\":
+                break
+            j += 1
+        value = text[i:j]
+        if "\\" in value:
+            raise ValueError("escapes in runtime CSS %s; decode before use" % name)
+        parts.append(value)
+    path = os.path.join(APP_ROOT, "src", "dc-runtime.css")
+    with open(path, "w", encoding="utf-8") as f:
+        f.write("/* GENERATED from canvas-source/project/support.js by frontend/scripts/port-screens.py. */\n")
+        f.write("/* Global styles the prototype runtime adds to every screen. */\n")
+        f.write("\n".join(parts) + "\n")
+    return path
+
+
 def main():
     os.makedirs(OUT, exist_ok=True)
+    runtime_css()
     # Remove screens from earlier runs so renamed or removed prototypes do not linger
     for old in os.listdir(OUT):
         if old.endswith(".component.ts"):

@@ -25,6 +25,7 @@
               }
             ],
             "styles": [
+              "src/dc-runtime.css",
               "src/styles.css"
             ]
           },
