@@ -115,8 +115,11 @@ def extract_parts(html, name):
         style_m = re.search(r"<style>(.*?)</style>", h.group(1), re.S)
         styles = style_m.group(1) if style_m else ""
         body = body.replace(h.group(0), "")
-    # Font imports: each screen loads its own fonts in the prototype, so each screen keeps its list
-    font_urls = re.findall(r'@import url\("([^"]+)"\);?', styles)
+    # Font imports: browsers only honour @import rules that come before every other rule.
+    # A prototype screen with an @import after its other rules (Join) renders with the
+    # system fonts, so only the leading @imports are loaded. Any other @import is dropped.
+    leading = re.match(r'\s*((?:@import url\("[^"]+"\);\s*)*)', styles)
+    font_urls = re.findall(r'@import url\("([^"]+)"\)', leading.group(1)) if leading else []
     styles = re.sub(r'@import url\("[^"]+"\);?', "", styles)
 
     render = method_body(script, "renderVals")

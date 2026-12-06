@@ -65,7 +65,7 @@ export class ScreenDone {
     }
 
   // Fonts this screen uses in the prototype (its own @import list)
-  readonly fontUrls: string[] = ["https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Noto+Sans+Devanagari:wght@400;600;700&display=swap"];
+  readonly fontUrls: string[] = [];
   constructor() { loadFonts(this.fontUrls); }
 
   readonly vm = computed(() => this.renderVals());
