@@ -27,12 +27,18 @@ export async function saveRequest(request: NewRequest): Promise<void> {
   }
 }
 
-// Newest first. The API sorts the list, so the screen shows it as it comes.
-export async function listRequests(): Promise<SavedRequest[]> {
-  const res = await fetch(`${environment.apiBase}/requests`);
+// One page of requests. nextCursor is null on the last page; pass it back to get the next page.
+export interface RequestPage {
+  items: SavedRequest[];
+  nextCursor: string | null;
+}
+
+// Newest first. The API sorts the list and pages it, so the screen shows each page as it comes.
+export async function listRequests(cursor?: string): Promise<RequestPage> {
+  const query = cursor ? `?cursor=${encodeURIComponent(cursor)}` : '';
+  const res = await fetch(`${environment.apiBase}/requests${query}`);
   if (!res.ok) {
     throw new Error(`Loading requests failed: HTTP ${res.status}`);
   }
-  const body = (await res.json()) as { items: SavedRequest[] };
-  return body.items;
+  return (await res.json()) as RequestPage;
 }

@@ -10,7 +10,7 @@ import { SavedRequest, listRequests } from './request-store';
   template: `
 <div style="width: 390px; height: 844px; box-sizing: border-box; overflow: hidden; background: #ffffff; color: #1d2b3a; font-family: 'Noto Sans Devanagari', Inter, system-ui, sans-serif; display: flex; flex-direction: column">
   <header style="background: #2d5a3d; color: #fff; padding: 14px 16px; font-size: 16px; font-weight: 700; display: flex; justify-content: space-between; align-items: center"><a routerLink="/home" style="color: #fff; font-size: 15px; font-weight: 600">← होम</a><span>मेरे अनुरोध</span></header>
-  <main style="flex: 1; padding: 14px 16px 0; overflow: hidden; display: flex; flex-direction: column; gap: 10px">
+  <main style="flex: 1; min-height: 0; padding: 14px 16px 0; overflow-y: auto; display: flex; flex-direction: column; gap: 10px">
     @for (r of saved(); track r.id) {
     <a class="card" routerLink="/track/medicine">
       <div style="display: flex; justify-content: space-between; align-items: center"><span class="k">{{ r.id }}</span><span class="chip" style="background: #f7eedb; color: #a8741c">जाँच</span></div>
@@ -18,6 +18,9 @@ import { SavedRequest, listRequests } from './request-store';
       <div style="font-size: 14px; margin-top: 2px">{{ r.med }}</div>
       <div class="k" style="margin-top: 6px">{{ r.sent }}</div>
     </a>
+    }
+    @if (nextCursor()) {
+    <button class="more" (click)="loadMore()" [disabled]="loading()">{{ loading() ? 'लोड हो रहा है…' : 'और अनुरोध देखें' }}</button>
     }
     <a class="card" routerLink="/track/0412">
       <div style="display: flex; justify-content: space-between; align-items: center"><span class="k">SS-2026-0412</span><span class="chip" style="background: #f7eedb; color: #a8741c">जाँच</span></div>
@@ -55,11 +58,17 @@ body { margin: 0; }
     .chip { display: inline-block; border-radius: 8px; padding: 4px 8px; font-size: 12px; font-weight: 700; }
     .tab { text-align: center; padding: 12px 0 4px; font-size: 13px; font-weight: 600; color: #5f6670; }
     .tab.on { color: #2d5a3d; }
+    .more { align-self: center; border: 1px solid #2d5a3d; background: #fff; color: #2d5a3d; border-radius: 12px; padding: 10px 18px; font-family: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
+    .more:disabled { opacity: 0.6; cursor: default; }
 `],
 })
 export class MyRequestsListComponent implements OnInit {
   // Requests from the API, newest first. Empty until the list loads.
   readonly saved = signal<SavedRequest[]>([]);
+  // Where the next page starts; null when every page is loaded
+  readonly nextCursor = signal<string | null>(null);
+  // True while a page is being fetched (stops double taps on Load more)
+  readonly loading = signal(false);
   // Profile menu open or closed
   readonly menuOpen = signal(false);
   readonly menuStyle = computed(() =>
@@ -67,9 +76,27 @@ export class MyRequestsListComponent implements OnInit {
   );
 
   ngOnInit(): void {
-    listRequests()
-      .then((items) => this.saved.set(items))
-      .catch((err) => console.error(err));
+    this.fetchPage(undefined, true);
+  }
+
+  // Adds the next page under the items already shown
+  loadMore(): void {
+    const cursor = this.nextCursor();
+    if (!cursor || this.loading()) {
+      return;
+    }
+    this.fetchPage(cursor, false);
+  }
+
+  private fetchPage(cursor: string | undefined, first: boolean): void {
+    this.loading.set(true);
+    listRequests(cursor)
+      .then((page) => {
+        this.saved.update((list) => (first ? page.items : [...list, ...page.items]));
+        this.nextCursor.set(page.nextCursor);
+      })
+      .catch((err) => console.error(err))
+      .finally(() => this.loading.set(false));
   }
 
   toggleMenu(): void {
