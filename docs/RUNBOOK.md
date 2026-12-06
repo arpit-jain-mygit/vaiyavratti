@@ -145,7 +145,7 @@ Humans sign in with IAM Identity Center (region `ap-south-1`). No long-lived acc
 
 ## 13. Preview folders and branch cleanup
 
-- Every feature branch push builds a preview at `https://d1czak5guu5d54.cloudfront.net/<branch-slug>/` (workflow `preview`).
+- Every feature branch push builds a preview at `https://d1czak5guu5d54.cloudfront.net/<branch-slug>/index.html` (workflow `preview`). The URL must end in `index.html`. A folder URL ending in `/` returns 403.
 - When a PR is **merged**, workflow `preview-teardown` deletes that branch's preview folder and the merged branch on GitHub. Closed-without-merge PRs are not touched.
 - `cleanup-previews` runs daily as a backstop. It deletes any preview folder whose branch no longer exists.
 - Both teardown paths use the role `vaiyavratti-preview-cleanup`. Its trust allows `main` and the `pull_request` event of `arpit-jain-mygit/vaiyavratti`. Keep the trust list to these two.
