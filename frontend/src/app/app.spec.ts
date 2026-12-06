@@ -1,6 +1,6 @@
-// Checks the Hindi title, the three tabs, and that each tab shows its heading
+// Checks that the app loads the ported screens and the old paths still land on home
 import { TestBed } from '@angular/core/testing';
-import { Router, provideRouter, withComponentInputBinding } from '@angular/router';
+import { Router, provideRouter } from '@angular/router';
 import { App } from './app';
 import { routes } from './app.routes';
 
@@ -8,32 +8,32 @@ describe('App', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [App],
-      providers: [provideRouter(routes, withComponentInputBinding())],
+      providers: [provideRouter(routes)],
     }).compileComponents();
   });
 
-  it('shows the Hindi title', async () => {
+  it('creates the frame', () => {
     const fixture = TestBed.createComponent(App);
-    await fixture.whenStable();
-    const h1 = (fixture.nativeElement as HTMLElement).querySelector('h1');
-    expect(h1?.textContent).toContain('वैयावृत्य');
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('.frame')).toBeTruthy();
   });
 
-  it('shows the three tabs', async () => {
-    const fixture = TestBed.createComponent(App);
-    await fixture.whenStable();
-    const tabs = Array.from((fixture.nativeElement as HTMLElement).querySelectorAll('.app-tabs a'))
-      .map((a) => a.textContent?.trim());
-    expect(tabs).toEqual(['होम', 'साधु', 'अनुरोध']);
-  });
-
-  it('shows the page heading for a tab', async () => {
+  it('empty path opens home (Main screen)', async () => {
     const router = TestBed.inject(Router);
     const fixture = TestBed.createComponent(App);
-    await router.navigateByUrl('/sadhus');
+    await router.navigateByUrl('/');
     fixture.detectChanges();
     await fixture.whenStable();
-    const h2 = (fixture.nativeElement as HTMLElement).querySelector('h2');
-    expect(h2?.textContent).toContain('साधु');
+    expect(router.url).toBe('/home');
+    expect(fixture.nativeElement.querySelector('app-screen-home')).toBeTruthy();
+  });
+
+  it('profile screens use clean URLs', async () => {
+    const router = TestBed.inject(Router);
+    const fixture = TestBed.createComponent(App);
+    await router.navigateByUrl('/profile/1');
+    fixture.detectChanges();
+    await fixture.whenStable();
+    expect(fixture.nativeElement.querySelector('app-screen-profile-1')).toBeTruthy();
   });
 });
