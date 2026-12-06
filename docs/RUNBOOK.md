@@ -118,16 +118,21 @@ There are no release tags yet. Adding a tag on each release is recommended, so r
 
 ## 10. AWS access
 
-- Profile `vaiyavratti`, IAM user `vaiyavratti-cli`, region `ap-south-1`.
+Humans sign in with IAM Identity Center (region `ap-south-1`). No long-lived access keys are used by people.
+
+- Access portal (CLI start URL): `https://d-9f675ad2b7.awsapps.com/start`
+- Account `552808407801`. Permission sets: `AdministratorAccess` for the owner (Arpit), `ReadOnlyAccess` for reviewers (Apoorv).
+- CLI setup on each Mac: `aws configure sso` with the start URL above, region `ap-south-1`, profile name `vaiyavratti`. Then `aws sso login --profile vaiyavratti`.
 - Check identity: `aws sts get-caller-identity --profile vaiyavratti`.
-- GitHub Actions does not use access keys. It assumes the role `vaiyavratti-deploy` through the existing OIDC provider for `token.actions.githubusercontent.com`.
-- The role trust allows `main` and the `demo`/`prod` environments of `arpit-jain-mygit/vaiyavratti`.
+- GitHub Actions does not use access keys. It assumes the role `vaiyavratti-deploy` through the OIDC provider for `token.actions.githubusercontent.com`.
+- The role trust matches the immutable subject that GitHub sends for this repo (`repo:arpit-jain-mygit@<owner-id>/vaiyavratti@<repo-id>:ref:refs/heads/main`, plus the `demo`/`prod` environment subjects). If the deploy fails with `Not authorized to perform sts:AssumeRoleWithWebIdentity`, compare the trust policy against the repo's OIDC subject setting (`gh api repos/arpit-jain-mygit/vaiyavratti/actions/oidc/customization/sub`).
 - The GitHub repository variable `AWS_DEPLOY_ROLE_ARN` holds the role ARN.
-- **Never paste access keys into chat, issues, or the repo.** If a key leaks, deactivate it in IAM first, then rotate it.
+- **Never paste access keys or passwords into chat, issues, or the repo.** If a key leaks, deactivate it in IAM first, then rotate it.
 
 ## 11. Admin items (need the AWS admin or repo owner)
 
-- Delete the `vaiyavratti-cli` access key once OIDC deploys are confirmed working on dev.
+- Confirm `vaiyavratti-cli` and any old `apoorv` IAM access keys are deleted. Both are replaced by Identity Center.
+- Keep root for account-level work only (billing settings, account email). Use the Identity Center admin user for everything else.
 - Decide repo visibility. It is currently public.
 - Decide whether `prod` goes to a separate AWS account.
 - Make the smoke tests a required check, after they have been stable for a few runs.
