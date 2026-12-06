@@ -46,6 +46,17 @@ for n in range(1, 24):
 # Event attributes in the prototype and the Angular event binding they become
 EVENTS = {"onClick": "click", "onInput": "input", "onFocus": "focus"}
 
+# Screens written by hand instead of generated. Each maps to its own file and class.
+HAND_WRITTEN = {
+    "My-Requests": ("../requests/my-requests-list.component", "MyRequestsListComponent"),
+}
+
+# Medicine request screens also send the request to the API, through requests/request-store.ts.
+# The prototype keeps its localStorage save (Track-Medicine reads it), and the API call is added after it.
+REQUEST_SCREENS = ("Request-Medicine", "Request-Medicine-Search")
+SAVE_LOCAL = 'try { localStorage.setItem("sadhuSevaRequest", JSON.stringify(data)); } catch (e) {}'
+SAVE_API = "saveRequest(data).catch((e) => console.error(e));"
+
 BINDING = re.compile(r"\{\{\s*(.*?)\s*\}\}", re.S)
 IDENT = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*$")
 GENERATED_NOTE = (
@@ -207,7 +218,9 @@ def write_component(name, body, styles, render, did_mount, font_urls):
         + imports_hook
         + "import { Component, computed, signal } from '@angular/core';\n"
         + "import { RouterLink } from '@angular/router';\n"
-        + "import { loadFonts } from './load-fonts';\n\n"
+        + "import { loadFonts } from './load-fonts';\n"
+        + ("import { saveRequest } from '../requests/request-store';\n" if name in REQUEST_SCREENS else "")
+        + "\n"
         + "@Component({\n"
         + "  selector: 'app-screen-%s',\n" % slug
         + "  imports: [RouterLink],\n"
@@ -244,6 +257,12 @@ def write_routes():
     ]
     for name in ROUTES:
         slug = slug_of(name)
+        if name in HAND_WRITTEN:
+            module, cls = HAND_WRITTEN[name]
+            lines.append(
+                "  { path: '%s', loadComponent: () => import('%s').then((m) => m.%s) }," % (ROUTES[name], module, cls)
+            )
+            continue
         lines.append(
             "  { path: '%s', loadComponent: () => import('./%s.component').then((m) => m.%s) },"
             % (ROUTES[name], slug, pascal_of(name))
@@ -319,8 +338,13 @@ def main():
         if not os.path.exists(src_path):
             print("missing prototype screen: %s" % src_path, file=sys.stderr)
             return 1
+        if name in HAND_WRITTEN:
+            continue
         html = open(src_path, encoding="utf-8").read()
         body, styles, render, did_mount, font_urls = extract_parts(html, name)
+        if name in REQUEST_SCREENS:
+            assert render.count(SAVE_LOCAL) == 1, "save line changed in " + name
+            render = render.replace(SAVE_LOCAL, SAVE_LOCAL + "\n      " + SAVE_API, 1)
         write_component(name, body, styles, render, did_mount, font_urls)
         count += 1
 

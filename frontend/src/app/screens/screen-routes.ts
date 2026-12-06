@@ -7,7 +7,7 @@ export const screenRoutes: Routes = [
   { path: 'directory', loadComponent: () => import('./directory.component').then((m) => m.ScreenDirectory) },
   { path: 'join', loadComponent: () => import('./join.component').then((m) => m.ScreenJoin) },
   { path: 'done', loadComponent: () => import('./done.component').then((m) => m.ScreenDone) },
-  { path: 'my-requests', loadComponent: () => import('./my-requests.component').then((m) => m.ScreenMyRequests) },
+  { path: 'my-requests', loadComponent: () => import('../requests/my-requests-list.component').then((m) => m.MyRequestsListComponent) },
   { path: 'request', loadComponent: () => import('./request.component').then((m) => m.ScreenRequest) },
   { path: 'request-medicine', loadComponent: () => import('./request-medicine.component').then((m) => m.ScreenRequestMedicine) },
   { path: 'request-medicine-search', loadComponent: () => import('./request-medicine-search.component').then((m) => m.ScreenRequestMedicineSearch) },

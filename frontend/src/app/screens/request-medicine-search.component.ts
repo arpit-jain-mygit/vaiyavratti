@@ -4,6 +4,7 @@
 import { Component, computed, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { loadFonts } from './load-fonts';
+import { saveRequest } from '../requests/request-store';
 
 @Component({
   selector: 'app-screen-request-medicine-search',
@@ -152,6 +153,7 @@ export class ScreenRequestMedicineSearch {
         sent: new Date().toLocaleString("hi-IN", { day: "numeric", month: "long", hour: "numeric", minute: "2-digit" }),
       };
       try { localStorage.setItem("sadhuSevaRequest", JSON.stringify(data)); } catch (e) {}
+      saveRequest(data).catch((e) => console.error(e));
     },
     
       menuStyle: menuOpen ? "position: absolute; bottom: 100%; right: 8px; margin-bottom: 8px; background: #fff; border: 1px solid #e3e1da; border-radius: 12px; box-shadow: 0 6px 18px rgba(0,0,0,0.12); min-width: 170px; overflow: hidden; z-index: 5" : "display: none",
