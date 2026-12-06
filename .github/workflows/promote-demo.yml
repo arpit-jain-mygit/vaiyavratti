@@ -1,0 +1,56 @@
+name: Promote to demo
+
+# Manual only. Copies the committed index.html from main to the demo site.
+# The `demo` GitHub environment requires a reviewer to approve each run,
+# so nothing reaches demo without a person clicking approve.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write   # lets this job ask AWS for a short-lived role (no keys)
+
+concurrency:
+  group: promote-demo
+  cancel-in-progress: false
+
+env:
+  AWS_REGION: ap-south-1
+  DEMO_BUCKET: vaiyavratti-demo-552808407801-ap-south-1
+  DEMO_DISTRIBUTION_ID: E2OVT0AOR23U3A
+  DEMO_URL: https://d21xxeaocxhwnh.cloudfront.net/
+
+jobs:
+  promote:
+    name: Upload index.html to demo
+    runs-on: ubuntu-latest
+    environment: demo   # reviewer approval happens here
+    steps:
+      - name: Check out code
+        uses: actions/checkout@v4
+
+      - name: Get AWS credentials from GitHub OIDC
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
+          role-session-name: promote-demo-${{ github.run_id }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Upload index.html
+        run: |
+          aws s3 cp index.html "s3://$DEMO_BUCKET/index.html" \
+            --content-type "text/html; charset=utf-8" \
+            --cache-control "public, max-age=300" \
+            --only-show-errors
+
+      - name: Clear CloudFront cache
+        run: |
+          aws cloudfront create-invalidation \
+            --distribution-id "$DEMO_DISTRIBUTION_ID" \
+            --paths "/*"
+
+      - name: Smoke test the demo site
+        run: |
+          curl -fsS "$DEMO_URL" -o demo.html
+          grep -q "वैयावृत्य" demo.html
+          echo "Demo site responds with the app."
