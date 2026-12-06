@@ -96,5 +96,5 @@ jobs:
             fi
             echo "Delete $name (branch gone)"
             case " $FUNCS " in *" $name "*) aws lambda delete-function --function-name "$name" ;; esac
-            case " $TABLES " in *" $name "*) aws dynamodb delete-table --table-name "$name" --only-show-errors ;; esac
+            case " $TABLES " in *" $name "*) aws dynamodb delete-table --table-name "$name" ;; esac
           done

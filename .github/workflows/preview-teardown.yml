@@ -63,7 +63,7 @@ jobs:
           fi
 
           if aws dynamodb describe-table --table-name "$NAME" >/dev/null 2>&1; then
-            aws dynamodb delete-table --table-name "$NAME" --only-show-errors
+            aws dynamodb delete-table --table-name "$NAME"
             echo "Deleted table $NAME"
           else
             echo "Table $NAME already gone"
