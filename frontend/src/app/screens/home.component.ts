@@ -12,7 +12,7 @@ import { signOut } from '../auth/auth-store';
   imports: [RouterLink],
   template: `
 <div style="width: 390px; height: 844px; box-sizing: border-box; overflow: hidden; background: #ffffff; color: #1d2b3a; font-family: 'Noto Sans Devanagari', system-ui, sans-serif; display: flex; flex-direction: column; position: relative">
-  <div style="{{ vm().menuStyle }}"><div style="{{ vm().roleStyle }}">{{ vm().roleLabel }}</div><a routerLink="/my-requests" style="display: block; padding: 12px 16px; font-size: 15px; font-weight: 600; color: #1d2b3a">मेरे अनुरोध</a><button (click)="vm().signOut($event)" style="display: block; width: 100%; text-align: left; background: none; border: none; border-top: 1px solid #e3e1da; padding: 12px 16px; font-size: 15px; font-weight: 600; color: #9b2c22; font-family: inherit; cursor: pointer">लॉग आउट</button></div>
+  <div style="{{ vm().menuStyle }}"><div style="{{ vm().roleStyle }}">{{ vm().roleLabel }}</div><a routerLink="/my-requests" style="display: block; padding: 12px 16px; font-size: 15px; font-weight: 600; color: #1d2b3a">मेरे अनुरोध</a><a routerLink="/aushadhi" style="{{ vm().aushadhiStyle }}">औषधि अनुरोध (एडमिन)</a><button (click)="vm().signOut($event)" style="display: block; width: 100%; text-align: left; background: none; border: none; border-top: 1px solid #e3e1da; padding: 12px 16px; font-size: 15px; font-weight: 600; color: #9b2c22; font-family: inherit; cursor: pointer">लॉग आउट</button></div>
   <main style="flex: 1; overflow-y: auto; overflow-x: hidden; padding-bottom: 16px">
     <section class="hero">
       <div class="halo" data-a="halo"></div>
@@ -215,6 +215,12 @@ export class ScreenHome implements AfterViewInit {
       roleStyle: (() => {
         const saved = (typeof localStorage !== 'undefined' && localStorage.getItem('vaiyavratti.role')) || '';
         return saved ? 'padding: 10px 16px 6px; font-size: 12px; color: #5f6670; border-bottom: 1px solid #e3e1da' : 'display: none';
+      })(),
+      // The Aushadhi admin screen: shown only to the roles allowed to open it
+      aushadhiStyle: (() => {
+        const saved = (typeof localStorage !== 'undefined' && localStorage.getItem('vaiyavratti.role')) || '';
+        const allowed = saved === 'aushadhi_admin' || saved === 'platform_admin';
+        return allowed ? 'display: block; padding: 12px 16px; font-size: 15px; font-weight: 600; color: #2d5a3d' : 'display: none';
       })(),
       // Ends the sign-in session, then goes to the login screen
       signOut: () => {
