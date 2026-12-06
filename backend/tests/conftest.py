@@ -8,6 +8,8 @@ from moto import mock_aws
 os.environ.setdefault("AWS_ACCESS_KEY_ID", "testing")
 os.environ.setdefault("AWS_SECRET_ACCESS_KEY", "testing")
 os.environ.setdefault("AWS_DEFAULT_REGION", "ap-south-1")
+# Login codes are hashed with this key. A test value only; real runs read OTP_SECRET.
+os.environ.setdefault("OTP_SECRET", "test-only-otp-secret")
 
 
 @pytest.fixture
