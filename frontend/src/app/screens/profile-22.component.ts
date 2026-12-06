@@ -3,6 +3,7 @@
 // Do not edit by hand: change the prototype and run the script again.
 import { Component, computed, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { loadFonts } from './load-fonts';
 
 @Component({
   selector: 'app-screen-profile-22',
@@ -76,6 +77,10 @@ export class ScreenProfile22 {
       toggle: () => this.setState({ open: !open }),
     };
     }
+
+  // Fonts this screen uses in the prototype (its own @import list)
+  readonly fontUrls: string[] = ["https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Noto+Sans+Devanagari:wght@400;600;700&display=swap"];
+  constructor() { loadFonts(this.fontUrls); }
 
   readonly vm = computed(() => this.renderVals());
 }

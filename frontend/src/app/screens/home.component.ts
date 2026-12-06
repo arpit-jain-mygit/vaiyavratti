@@ -4,6 +4,7 @@
 import { AfterViewInit } from '@angular/core';
 import { Component, computed, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { loadFonts } from './load-fonts';
 
 @Component({
   selector: 'app-screen-home',
@@ -146,6 +147,10 @@ export class ScreenHome implements AfterViewInit {
       toggleMenu: () => this.setState({ menu: !open }),
     };
     }
+
+  // Fonts this screen uses in the prototype (its own @import list)
+  readonly fontUrls: string[] = ["https://fonts.googleapis.com/css2?family=Tiro+Devanagari+Hindi&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap"];
+  constructor() { loadFonts(this.fontUrls); }
 
   readonly vm = computed(() => this.renderVals());
 
