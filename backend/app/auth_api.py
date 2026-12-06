@@ -5,6 +5,7 @@ from pydantic import BaseModel, EmailStr, Field
 
 from app.mailer import Mailer, get_mailer
 from app.otp import OtpError, normalise_email, request_code, verify_code
+from app.roles import get_role
 from app.session import create_session, email_for_token, end_session
 
 router = APIRouter(prefix="/auth/otp", tags=["auth"])
@@ -58,7 +59,7 @@ def who_is_signed_in(authorization: str | None = Header(default=None)):
     email = email_for_token(_token_from(authorization))
     if not email:
         return JSONResponse(status_code=401, content={"detail": "Not signed in."})
-    return {"email": email}
+    return {"email": email, "role": get_role(email)}
 
 
 @session_router.post("/logout")

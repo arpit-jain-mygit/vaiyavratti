@@ -52,7 +52,7 @@ def test_token_opens_the_session(client):
     token = _sign_in(c, fake, "Ravi@Example.com")
     res = c.get("/auth/session", headers=_bearer(token))
     assert res.status_code == 200
-    assert res.json() == {"email": "ravi@example.com"}
+    assert res.json() == {"email": "ravi@example.com", "role": None}
 
 
 def test_no_token_or_wrong_token_is_not_signed_in(client):
