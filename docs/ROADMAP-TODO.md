@@ -16,7 +16,8 @@ From the roadmap meeting. The transcript was garbled, so items marked **(decide)
 - [ ] Email OTP login through Amazon SES, to any email address (WhatsApp is not enabled yet) (partly done: the backend codes and endpoints are built and tested, and the login screen is built; the sign-in session is not yet)
   - TODO: the sender is a personal Gmail address for testing. Change it to a sender on a domain we own (verify the domain in SES, then set SES_FROM_EMAIL on every environment)
   - TODO: the preview deploy workflow replaces all Lambda environment variables on each push, which would remove OTP_SECRET, MAIL_MODE and SES_FROM_EMAIL. Read them from GitHub secrets in the workflow
-- [ ] Roles: platform admin (full access) and Sadhu Pratinidhi (limited policy); home tiles change by role
+- [ ] Roles: platform admin (full access), Sadhu Pratinidhi (limited policy) and Aushadhi Admin (reviews all medicine requests and updates their status); home tiles change by role
+  - TODO: write down exactly what each role can see and do (the Sadhu Pratinidhi limits and the Aushadhi Admin scope are not yet defined)
 - [ ] Bulk Excel upload for sadhus and pratinidhis, with download, edit and re-upload for admins
 - [ ] Import the sadhu directory PDF into the Excel template (fix the watermark problem first)
 - [ ] Store data as JSON files in S3
