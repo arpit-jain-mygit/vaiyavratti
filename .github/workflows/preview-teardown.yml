@@ -2,7 +2,7 @@ name: Tear down merged branch
 
 # Runs when a pull request is closed. Only acts when it was merged.
 # 1. Deletes the branch's preview folder in the preview bucket
-#    (https://d1czak5guu5d54.cloudfront.net/<branch-slug>/).
+#    (https://d1czak5guu5d54.cloudfront.net/<branch-slug>/index.html).
 # 2. Deletes the merged feature branch on GitHub.
 # main is never touched. Closed-without-merge PRs are ignored.
 # The daily cleanup-previews workflow stays as a backstop.

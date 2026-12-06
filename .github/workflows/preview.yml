@@ -32,7 +32,7 @@ jobs:
         run: |
           SLUG=$(echo "$GITHUB_REF_NAME" | tr '[:upper:]/_.' '[:lower:]---' | tr -cd 'a-z0-9-' | cut -c1-60)
           echo "SLUG=$SLUG" >> "$GITHUB_ENV"
-          echo "PREVIEW_URL=$PREVIEW_BASE_URL/$SLUG/" >> "$GITHUB_ENV"
+          echo "PREVIEW_URL=$PREVIEW_BASE_URL/$SLUG/index.html" >> "$GITHUB_ENV"
 
       - name: Get AWS credentials from GitHub OIDC
         uses: aws-actions/configure-aws-credentials@v4
