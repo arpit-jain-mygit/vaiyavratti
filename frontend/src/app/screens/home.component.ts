@@ -38,7 +38,7 @@ import { loadFonts } from './load-fonts';
       <div style="position: relative">
         <div data-a="rise" style="font-size: 13px; color: #f4d79a; font-weight: 600">जय जिनेन्द्र</div>
         <h1 class="brand" data-a="rise">वैयावृत्य</h1>
-        <p class="org" data-a="rise">अहिंसा संस्कार साधु सेवा समिति</p>
+        <p class="org" data-a="rise">वैयावृत्ति</p>
         <p data-a="rise" style="margin: 14px 0 0; font-size: 16px; line-height: 1.5; max-width: 270px">साधु-साध्वियों की सेवा में सहयोग करें, या इस अभियान से जुड़ें।</p>
         <div class="quote" data-a="rise">
           <div style="font-family: 'Tiro Devanagari Hindi', serif; font-size: 17px">परस्परोपग्रहो जीवानाम्</div>
