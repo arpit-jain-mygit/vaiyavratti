@@ -14,7 +14,7 @@ test.beforeEach(async ({ page }) => {
 test("home screen shows the heading, four tiles and the bottom bar", async ({ page }) => {
   await page.goto("index.html#Main.dc.html");
   const f = screen(page);
-  await expect(f.locator("h1")).toHaveText("वैयावृत्य");
+  await expect(f.locator("h1")).toHaveText("वैयावृत्ति");
   for (const tile of ["आहार और विहार", "औषधि और स्वास्थ्य", "शास्त्र और सामग्री", "अन्य वैयावृत्य"]) {
     await expect(f.getByText(tile, { exact: true })).toBeVisible();
   }
