@@ -19,9 +19,6 @@ import { SavedRequest, listRequests } from './request-store';
       <div class="k" style="margin-top: 6px">{{ r.sent }}</div>
     </a>
     }
-    @if (nextCursor()) {
-    <button class="more" (click)="loadMore()" [disabled]="loading()">{{ loading() ? 'लोड हो रहा है…' : 'और अनुरोध देखें' }}</button>
-    }
     <a class="card" routerLink="/track/0412">
       <div style="display: flex; justify-content: space-between; align-items: center"><span class="k">SS-2026-0412</span><span class="chip" style="background: #f7eedb; color: #a8741c">जाँच</span></div>
       <div style="font-size: 16px; font-weight: 700; margin-top: 6px">आचार्य श्री समयसागर जी महाराज</div>
@@ -41,6 +38,11 @@ import { SavedRequest, listRequests } from './request-store';
       <div class="k" style="margin-top: 6px">25 नवंबर, दोपहर 2:15</div>
     </a>
   </main>
+  @if (nextCursor()) {
+  <div style="padding: 10px 16px 6px; background: #fff; display: flex; justify-content: center">
+    <button class="more" (click)="loadMore()" [disabled]="loading()">{{ loading() ? 'लोड हो रहा है…' : 'और अनुरोध देखें' }}</button>
+  </div>
+  }
   <nav style="position: relative; display: grid; grid-template-columns: repeat(5, 1fr); background: #fff; border-top: 1px solid #e3e1da; padding-bottom: 8px">
     <a class="tab" routerLink="/home"><span style="display: block; line-height: 0; margin-bottom: 2px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg></span>होम</a>
     <a class="tab" routerLink="/directory"><span style="display: block; line-height: 0; margin-bottom: 2px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.4 3.2-5.5 6.5-5.5s5.9 2.1 6.5 5.5"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14.5c2.6.1 4.5 1.9 5 4.5"/></svg></span>साधु</a>
