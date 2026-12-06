@@ -1,0 +1,64 @@
+name: Clean up preview folders
+
+# Runs daily on main and on demand. Deletes a branch's preview folder once the
+# branch no longer exists on GitHub (merged and auto-deleted, or deleted).
+# Uses its own role, trusted only for main, with delete rights on the preview bucket.
+on:
+  schedule:
+    - cron: "0 3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+env:
+  AWS_REGION: ap-south-1
+  PREVIEW_BUCKET: vaiyavratti-preview-552808407801-ap-south-1
+  GH_TOKEN: ${{ github.token }}
+
+jobs:
+  cleanup:
+    name: Delete previews for removed branches
+    runs-on: ubuntu-latest
+    steps:
+      - name: Get AWS credentials from GitHub OIDC
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_PREVIEW_CLEANUP_ROLE_ARN }}
+          role-session-name: cleanup-previews-${{ github.run_id }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Delete folders for branches that no longer exist
+        run: |
+          set -euo pipefail
+
+          # Live branch names, turned into folder names the same way preview.yml does
+          gh api --paginate "repos/$GITHUB_REPOSITORY/branches" --jq '.[].name' \
+            | while read -r name; do
+                echo "$name" | tr '[:upper:]/_.' '[:lower:]---' | tr -cd 'a-z0-9-' | cut -c1-60
+              done > live-slugs.txt
+
+          # Safety: an empty list would delete everything, so stop instead
+          if [ ! -s live-slugs.txt ]; then
+            echo "No branches found. Stopping so no previews are deleted by mistake."
+            exit 1
+          fi
+
+          # Every preview folder in the bucket
+          PREFIXES=$(aws s3api list-objects-v2 --bucket "$PREVIEW_BUCKET" \
+            --delimiter / --query 'CommonPrefixes[].Prefix' --output text)
+          if [ "$PREFIXES" = "None" ] || [ -z "$PREFIXES" ]; then
+            echo "No preview folders to check."
+            exit 0
+          fi
+
+          for prefix in $PREFIXES; do
+            slug="${prefix%/}"
+            if grep -qx "$slug" live-slugs.txt; then
+              echo "Keep   $slug (branch exists)"
+            else
+              echo "Delete $slug (branch gone)"
+              aws s3 rm "s3://$PREVIEW_BUCKET/$prefix" --recursive --only-show-errors
+            fi
+          done
