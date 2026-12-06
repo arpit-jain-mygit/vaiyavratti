@@ -1,6 +1,7 @@
 // Saves and lists sadhu-seva requests through the backend API.
 // Local runs call the API on localhost (environment.ts). Deployed builds use environment.prod.ts.
 import { environment } from '../../environments/environment';
+import { sessionToken } from '../auth/auth-store';
 
 // One saved request, as the API returns it
 export interface SavedRequest {
@@ -10,11 +11,15 @@ export interface SavedRequest {
   place: string;
   name: string;
   sent: string;
+  status: RequestStatus;
   created_at: string;
 }
 
+// Where a request is in the aushadhi flow. The Aushadhi admin sets it.
+export type RequestStatus = 'review' | 'arranged' | 'delivered';
+
 // What the browser sends. The id is made in the browser, the same way the prototype does.
-export type NewRequest = Omit<SavedRequest, 'created_at'>;
+export type NewRequest = Omit<SavedRequest, 'created_at' | 'status'>;
 
 export async function saveRequest(request: NewRequest): Promise<void> {
   const res = await fetch(`${environment.apiBase}/requests`, {
@@ -41,4 +46,18 @@ export async function listRequests(cursor?: string): Promise<RequestPage> {
     throw new Error(`Loading requests failed: HTTP ${res.status}`);
   }
   return (await res.json()) as RequestPage;
+}
+
+// Moves a request to another status. Only the Aushadhi admin (or platform admin) can do this.
+// Rejects with the HTTP status in the message, so the screen can say why (401 not signed in, 403 not allowed).
+export async function updateRequestStatus(id: string, status: RequestStatus): Promise<SavedRequest> {
+  const res = await fetch(`${environment.apiBase}/requests/${encodeURIComponent(id)}/status`, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${sessionToken()}` },
+    body: JSON.stringify({ status }),
+  });
+  if (!res.ok) {
+    throw new Error(`Updating the status failed: HTTP ${res.status}`);
+  }
+  return (await res.json()) as SavedRequest;
 }

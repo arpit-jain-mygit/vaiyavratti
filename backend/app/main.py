@@ -14,7 +14,7 @@ app = FastAPI(title="Vaiyavratti API", version="0.1.0")
 # Browser origins allowed to call the API. Comma-separated in ALLOWED_ORIGINS.
 # Default is the local Angular dev server.
 allowed_origins = [o.strip() for o in os.getenv("ALLOWED_ORIGINS", "http://localhost:4200").split(",") if o.strip()]
-app.add_middleware(CORSMiddleware, allow_origins=allowed_origins, allow_methods=["GET", "POST", "PUT", "DELETE"], allow_headers=["*"])
+app.add_middleware(CORSMiddleware, allow_origins=allowed_origins, allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE"], allow_headers=["*"])
 
 app.include_router(requests_router)
 app.include_router(auth_router)

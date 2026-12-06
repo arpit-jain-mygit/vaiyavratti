@@ -43,6 +43,33 @@ export function markSignedIn(token: string): void {
   localStorage.setItem(TOKEN_KEY, token);
 }
 
+// The role the server gives this person (for example "aushadhi_admin"), or null if none
+const ROLE_KEY = 'vaiyavratti.role';
+
+// Asks the server for this token's role. Resolves to null if the server does not answer.
+export async function fetchRole(token: string): Promise<string | null> {
+  try {
+    const res = await fetch(`${environment.apiBase}/auth/session`, {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    if (res.status !== 200) return null;
+    const body = (await res.json()) as { role?: string | null };
+    return body.role ?? null;
+  } catch {
+    return null;
+  }
+}
+
+// Keeps the role for the menu. An empty string means no role.
+export function saveRole(role: string): void {
+  localStorage.setItem(ROLE_KEY, role);
+}
+
+// The role saved at sign-in, or an empty string. The server checks the role again on every change.
+export function savedRole(): string {
+  return localStorage.getItem(ROLE_KEY) ?? '';
+}
+
 // Ends the session on the server, then forgets the token in this browser
 export async function signOut(): Promise<void> {
   const token = sessionToken();
@@ -55,5 +82,6 @@ export async function signOut(): Promise<void> {
     }
   } finally {
     localStorage.removeItem(TOKEN_KEY);
+    localStorage.removeItem(ROLE_KEY);
   }
 }
