@@ -13,7 +13,9 @@ From the roadmap meeting. The transcript was garbled, so items marked **(decide)
 - [ ] **Gate:** a fresh AWS account can be set up from the script (not met yet: the fresh-account test is skipped for now)
 
 ## Phase 1: Core app (current focus)
-- [ ] Email OTP login through Gmail SMTP (WhatsApp is not enabled yet) (partly done: the backend codes and endpoints are built and tested; the login screen, the sign-in session, and the Gmail app password in SSM are not yet)
+- [ ] Email OTP login through Amazon SES, to any email address (WhatsApp is not enabled yet) (partly done: the backend codes and endpoints are built and tested, and the login screen is built; the sign-in session is not yet)
+  - TODO: the sender is a personal Gmail address for testing. Change it to a sender on a domain we own (verify the domain in SES, then set SES_FROM_EMAIL on every environment)
+  - TODO: the preview deploy workflow replaces all Lambda environment variables on each push, which would remove OTP_SECRET, MAIL_MODE and SES_FROM_EMAIL. Read them from GitHub secrets in the workflow
 - [ ] Roles: platform admin (full access) and Sadhu Pratinidhi (limited policy); home tiles change by role
 - [ ] Bulk Excel upload for sadhus and pratinidhis, with download, edit and re-upload for admins
 - [ ] Import the sadhu directory PDF into the Excel template (fix the watermark problem first)
