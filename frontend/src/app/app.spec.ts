@@ -3,9 +3,13 @@ import { TestBed } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
 import { App } from './app';
 import { routes } from './app.routes';
+import { markSignedIn } from './auth/auth-store';
 
 describe('App', () => {
   beforeEach(async () => {
+    // Screens need a verified email first, so these tests sign in
+    localStorage.clear();
+    markSignedIn();
     await TestBed.configureTestingModule({
       imports: [App],
       providers: [provideRouter(routes)],

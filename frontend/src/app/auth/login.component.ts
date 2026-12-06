@@ -1,7 +1,7 @@
 // Hand-written: the login screen. Two steps: type your email, then type the 6-digit code from the email.
 import { Component, computed, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { requestCode, verifyCode } from './auth-store';
+import { markSignedIn, requestCode, verifyCode } from './auth-store';
 
 // Messages shown to the user, by the API's answer
 const MSG = {
@@ -138,6 +138,7 @@ export class LoginComponent {
     try {
       const status = await verifyCode(this.email().trim(), this.code());
       if (status === 200) {
+        markSignedIn();
         this.step.set('done');
         this.show('', false);
       } else if (status === 423) {

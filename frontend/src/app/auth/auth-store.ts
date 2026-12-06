@@ -20,3 +20,17 @@ export async function verifyCode(email: string, code: string): Promise<number> {
   });
   return res.status;
 }
+
+// Remembers on this browser that the email was verified. This is a prototype gate only:
+// the flag lives in the browser, so it is not real security. A session token comes later.
+const SIGNED_IN_KEY = 'vaiyavratti.signedIn';
+
+// True when this browser has verified an email code before
+export function isSignedIn(): boolean {
+  return localStorage.getItem(SIGNED_IN_KEY) === 'true';
+}
+
+// Sets the flag after a successful code check
+export function markSignedIn(): void {
+  localStorage.setItem(SIGNED_IN_KEY, 'true');
+}
