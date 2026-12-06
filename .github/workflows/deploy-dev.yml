@@ -24,7 +24,6 @@ jobs:
   deploy:
     name: Deploy index.html to dev
     runs-on: ubuntu-latest
-    environment: dev
     steps:
       - name: Check out code
         uses: actions/checkout@v4
