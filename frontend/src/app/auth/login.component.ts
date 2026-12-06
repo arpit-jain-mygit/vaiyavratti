@@ -29,9 +29,7 @@ const CODE_PATTERN = /^\d{6}$/;
   </header>
 
   <main class="body">
-    <div class="icon" aria-hidden="true">
-      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>
-    </div>
+    <img class="logo" src="logo.png" alt="वैयावृत्ति" width="132" height="132">
 
     @if (step() === 'email') {
     <h1>अपना ईमेल लिखें</h1>
@@ -69,7 +67,7 @@ const CODE_PATTERN = /^\d{6}$/;
     .top { background: #2d5a3d; color: #fff; padding: 14px 16px; font-size: 16px; font-weight: 700; display: flex; justify-content: space-between; align-items: center; }
     .back { color: #fff; font-size: 15px; font-weight: 600; text-decoration: none; }
     .body { padding: 28px 22px; display: flex; flex-direction: column; gap: 12px; }
-    .icon { width: 56px; height: 56px; border-radius: 16px; background: #e4eee6; color: #2d5a3d; display: flex; align-items: center; justify-content: center; }
+    .logo { align-self: center; width: 132px; height: 132px; margin-top: 4px; }
     h1 { font-size: 22px; margin: 8px 0 0; }
     .hint { font-size: 14px; color: #5f6670; margin: 0; line-height: 1.5; }
     .label { font-size: 13px; font-weight: 700; margin-top: 6px; }
