@@ -25,7 +25,7 @@ import { SavedRequest, listRequests } from './request-store';
     }
     @for (r of saved(); track r.id) {
     <a class="card" routerLink="/track/medicine">
-      <div style="display: flex; justify-content: space-between; align-items: center"><span class="k">{{ r.id }}</span><span style="display: flex; gap: 6px; align-items: center"><button class="copy" (click)="copyId(r.id, $event)">{{ copied() === r.id ? 'कॉपी हुआ' : 'आईडी कॉपी करें' }}</button><span class="chip" style="background: #f7eedb; color: #a8741c">जाँच</span></span></div>
+      <div style="display: flex; justify-content: space-between; align-items: center"><span style="display: flex; align-items: center; gap: 6px"><span class="k">{{ r.id }}</span><button class="copy" [class.done]="copied() === r.id" (click)="copyId(r.id, $event)" aria-label="आईडी कॉपी करें" title="आईडी कॉपी करें">@if (copied() === r.id) {<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12l5 5L20 6"/></svg>} @else {<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>}</button></span><span class="chip" style="background: #f7eedb; color: #a8741c">जाँच</span></div>
       <div style="font-size: 16px; font-weight: 700; margin-top: 6px">{{ r.sadhu }}</div>
       <div style="font-size: 14px; margin-top: 2px">{{ r.med }}</div>
       <div class="k" style="margin-top: 6px">{{ r.sent }}</div>
@@ -78,7 +78,8 @@ body { margin: 0; }
     .more:disabled { opacity: 0.6; cursor: default; }
     .skel { height: 96px; background: #f1efe9; border: none; }
     .empty { text-align: center; padding: 40px 12px; }
-    .copy { border: 1px solid #cfccc2; background: #fff; color: #2d5a3d; border-radius: 8px; padding: 3px 8px; font-family: inherit; font-size: 11px; font-weight: 700; cursor: pointer; }
+    .copy { display: inline-flex; border: none; background: none; color: #5f6670; padding: 2px; cursor: pointer; line-height: 0; }
+    .copy.done { color: #2d5a3d; }
 `],
 })
 export class MyRequestsListComponent implements OnInit {
