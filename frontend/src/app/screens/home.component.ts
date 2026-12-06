@@ -40,8 +40,48 @@ import { loadFonts } from './load-fonts';
         <h1 class="brand" data-a="rise">वैयावृत्ति</h1>
         <p data-a="rise" style="margin: 14px 0 0; font-size: 16px; line-height: 1.5; max-width: 270px">साधु-साध्वियों की सेवा में इस अभियान से जुड़ें।</p>
         <div class="quote" data-a="rise">
-          <div style="font-family: 'Tiro Devanagari Hindi', serif; font-size: 17px">परस्परोपग्रहो जीवानाम्</div>
-          <div style="font-size: 12px; color: rgba(255,255,255,0.75); margin-top: 2px">जीवों का परस्पर उपकार — तत्त्वार्थ सूत्र</div>
+          <div class="qshow">
+            <div class="qs">
+              <div style="font-family: 'Tiro Devanagari Hindi', serif; font-size: 17px">परस्परोपग्रहो जीवानाम्</div>
+              <div style="font-size: 12px; color: rgba(255,255,255,0.75); margin-top: 2px">जीवों का परस्पर उपकार — तत्त्वार्थ सूत्र</div>
+            </div>
+            <div class="qs">
+              <div style="font-family: 'Tiro Devanagari Hindi', serif; font-size: 17px">सम्यग्दर्शनज्ञानचारित्राणि मोक्षमार्गः</div>
+              <div style="font-size: 12px; color: rgba(255,255,255,0.75); margin-top: 2px">दर्शन, ज्ञान और चारित्र ही मोक्ष का मार्ग है — तत्त्वार्थ सूत्र 1.1</div>
+            </div>
+            <div class="qs">
+              <div style="font-family: 'Tiro Devanagari Hindi', serif; font-size: 17px">सत्त्वेषु मैत्रीप्रमोदकारुण्यमाध्यस्थ्यानि</div>
+              <div style="font-size: 12px; color: rgba(255,255,255,0.75); margin-top: 2px">सब जीवों के प्रति मैत्री, प्रमोद, करुणा और माध्यस्थ्य — तत्त्वार्थ सूत्र 7.11</div>
+            </div>
+            <div class="qs">
+              <div style="font-family: 'Tiro Devanagari Hindi', serif; font-size: 17px">जियो और जीने दो</div>
+              <div style="font-size: 12px; color: rgba(255,255,255,0.75); margin-top: 2px">जैन जीवन का मूल संदेश</div>
+            </div>
+            <div class="qs">
+              <div style="font-family: 'Tiro Devanagari Hindi', serif; font-size: 17px">उपयोगो लक्षणम्</div>
+              <div style="font-size: 12px; color: rgba(255,255,255,0.75); margin-top: 2px">चेतना (उपयोग) ही जीव की पहचान है — तत्त्वार्थ सूत्र 2.8</div>
+            </div>
+            <div class="qs">
+              <div style="font-family: 'Tiro Devanagari Hindi', serif; font-size: 17px">अहिंसा परमो धर्मः</div>
+              <div style="font-size: 12px; color: rgba(255,255,255,0.75); margin-top: 2px">अहिंसा ही परम धर्म है — जैन सिद्धांत</div>
+            </div>
+            <div class="qs">
+              <div style="font-family: 'Tiro Devanagari Hindi', serif; font-size: 17px">वैयावृत्य</div>
+              <div style="font-size: 12px; color: rgba(255,255,255,0.75); margin-top: 2px">सेवा करना आभ्यंतर तप है — तत्त्वार्थ सूत्र 9.20</div>
+            </div>
+            <div class="qs">
+              <div style="font-family: 'Tiro Devanagari Hindi', serif; font-size: 17px">साधुसमाधिर्वैयावृत्यकरणम्</div>
+              <div style="font-size: 12px; color: rgba(255,255,255,0.75); margin-top: 2px">साधु की समाधि में सहयोग और सेवा — तत्त्वार्थ सूत्र 6.24</div>
+            </div>
+            <div class="qs">
+              <div style="font-family: 'Tiro Devanagari Hindi', serif; font-size: 17px">चौका व मार्ग में सहयोग भी वैयावृत्य है</div>
+              <div style="font-size: 12px; color: rgba(255,255,255,0.75); margin-top: 2px">छोटी-सी सेवा भी धर्म है</div>
+            </div>
+            <div class="qs">
+              <div style="font-family: 'Tiro Devanagari Hindi', serif; font-size: 17px">साधर्मी वात्सल्य</div>
+              <div style="font-size: 12px; color: rgba(255,255,255,0.75); margin-top: 2px">अपने साधर्मी बंधु की सेवा जैन जीवन का मूल भाव है</div>
+            </div>
+          </div>
         </div>
       </div>
     </section>
@@ -130,6 +170,27 @@ body { margin: 0; }
     .dir img { width: 34px; height: 34px; border-radius: 50%; object-fit: cover; border: 2px solid #fff; box-shadow: 0 0 0 1px #e3d7bd; }
     .tab { text-align: center; padding: 10px 0 4px; font-size: 12.5px; font-weight: 600; color: #6b6f76; min-height: 48px; }
     .tab.on { color: #2d5a3d; }
+    /* Quote slideshow: ten quotes, each shown for 2 seconds with a soft fade. Pure CSS, no script. */
+    .qshow { position: relative; min-height: 58px; }
+    .qs { position: absolute; left: 0; right: 0; top: 0; opacity: 0; animation: qfade 20s ease-in-out infinite both; }
+    .qs:nth-child(1) { animation-delay: 0s; }
+    .qs:nth-child(2) { animation-delay: 2s; }
+    .qs:nth-child(3) { animation-delay: 4s; }
+    .qs:nth-child(4) { animation-delay: 6s; }
+    .qs:nth-child(5) { animation-delay: 8s; }
+    .qs:nth-child(6) { animation-delay: 10s; }
+    .qs:nth-child(7) { animation-delay: 12s; }
+    .qs:nth-child(8) { animation-delay: 14s; }
+    .qs:nth-child(9) { animation-delay: 16s; }
+    .qs:nth-child(10) { animation-delay: 18s; }
+    @keyframes qfade {
+      0% { opacity: 0; transform: translateY(6px); }
+      2% { opacity: 1; transform: translateY(0); }
+      8% { opacity: 1; transform: translateY(0); }
+      10% { opacity: 0; transform: translateY(-4px); }
+      100% { opacity: 0; transform: translateY(-4px); }
+    }
+    @media (prefers-reduced-motion: reduce) { .qs { animation: none; opacity: 0; } .qs:nth-child(1) { opacity: 1; } }
 `],
 })
 export class ScreenHome implements AfterViewInit {
