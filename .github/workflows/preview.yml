@@ -1,0 +1,63 @@
+name: Preview branch
+
+# Runs on every push to a feature branch (not main). Uploads the branch's
+# index.html to its own folder in the preview bucket, then smoke-tests it.
+# Uses the preview role, which can only write to the preview bucket.
+on:
+  push:
+    branches-ignore: [main]
+
+permissions:
+  contents: read
+  id-token: write   # lets this job ask AWS for a short-lived role (no keys)
+
+concurrency:
+  group: preview-${{ github.ref_name }}
+  cancel-in-progress: true
+
+env:
+  AWS_REGION: ap-south-1
+  PREVIEW_BUCKET: vaiyavratti-preview-552808407801-ap-south-1
+  PREVIEW_BASE_URL: https://d1czak5guu5d54.cloudfront.net
+
+jobs:
+  preview:
+    name: Preview ${{ github.ref_name }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out code
+        uses: actions/checkout@v4
+
+      - name: Work out the preview folder name
+        run: |
+          SLUG=$(echo "$GITHUB_REF_NAME" | tr '[:upper:]/_.' '[:lower:]---' | tr -cd 'a-z0-9-' | cut -c1-60)
+          echo "SLUG=$SLUG" >> "$GITHUB_ENV"
+          echo "PREVIEW_URL=$PREVIEW_BASE_URL/$SLUG/" >> "$GITHUB_ENV"
+
+      - name: Get AWS credentials from GitHub OIDC
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_PREVIEW_ROLE_ARN }}
+          role-session-name: preview-${{ github.run_id }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Upload index.html to the preview folder
+        run: |
+          aws s3 cp index.html "s3://$PREVIEW_BUCKET/$SLUG/index.html" \
+            --content-type "text/html; charset=utf-8" \
+            --cache-control "no-cache" \
+            --only-show-errors
+
+      - name: Smoke test the preview
+        working-directory: tests/smoke
+        env:
+          SMOKE_URL: ${{ env.PREVIEW_URL }}
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+          npm test
+
+      - name: Write the preview link
+        run: |
+          echo "### Preview ready" >> "$GITHUB_STEP_SUMMARY"
+          echo "$PREVIEW_URL" >> "$GITHUB_STEP_SUMMARY"

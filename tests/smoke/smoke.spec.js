@@ -12,7 +12,7 @@ test.beforeEach(async ({ page }) => {
 });
 
 test("home screen shows the heading, four tiles and the bottom bar", async ({ page }) => {
-  await page.goto("/index.html#Main.dc.html");
+  await page.goto("index.html#Main.dc.html");
   const f = screen(page);
   await expect(f.locator("h1")).toHaveText("वैयावृत्य");
   for (const tile of ["आहार और विहार", "औषधि और स्वास्थ्य", "शास्त्र और सामग्री", "अन्य वैयावृत्य"]) {
@@ -24,7 +24,7 @@ test("home screen shows the heading, four tiles and the bottom bar", async ({ pa
 });
 
 test("sadhu search lists all sadhus, filters, selects and clears", async ({ page }) => {
-  await page.goto("/index.html#Request-Medicine-Search.dc.html");
+  await page.goto("index.html#Request-Medicine-Search.dc.html");
   const f = screen(page);
   const search = f.getByLabel("साधु का नाम खोजें");
   await search.click();
@@ -48,7 +48,7 @@ test("sadhu search lists all sadhus, filters, selects and clears", async ({ page
 });
 
 test("medicine request is saved and shows on the tracking screen", async ({ page }) => {
-  await page.goto("/index.html#Request-Medicine-Search.dc.html");
+  await page.goto("index.html#Request-Medicine-Search.dc.html");
   const f = screen(page);
 
   // Medicine name from the on-page list
@@ -69,14 +69,14 @@ test("medicine request is saved and shows on the tracking screen", async ({ page
 });
 
 test("profile screen opens with the sadhu's name and a request link", async ({ page }) => {
-  await page.goto("/index.html#Profile-s1.dc.html");
+  await page.goto("index.html#Profile-s1.dc.html");
   const f = screen(page);
   await expect(f.getByRole("heading", { name: "आचार्य श्री समयसागर जी महाराज" })).toBeVisible();
   await expect(f.getByRole("link", { name: "अनुरोध करें" })).toBeVisible();
 });
 
 test("bottom bar moves between screens", async ({ page }) => {
-  await page.goto("/index.html#Profile-s1.dc.html");
+  await page.goto("index.html#Profile-s1.dc.html");
   const f = screen(page);
   await f.locator("nav").getByText("अनुरोध", { exact: true }).click();
   await expect(page).toHaveURL(/#Request\.dc\.html$/);
