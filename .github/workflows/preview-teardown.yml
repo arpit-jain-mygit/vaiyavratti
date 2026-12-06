@@ -1,7 +1,8 @@
 name: Tear down merged branch
 
 # Runs when a pull request is closed. Only acts when it was merged.
-# 1. Deletes the branch's preview folder in the preview bucket
+# 1. Deletes the branch's API Lambda and DynamoDB table (vaiyavratti-prev-<slug>)
+#    and its preview folder (the prototype and the real app) in the preview bucket
 #    (https://d1czak5guu5d54.cloudfront.net/<branch-slug>/).
 # 2. Deletes the merged feature branch on GitHub.
 # main is never touched. Closed-without-merge PRs are ignored.
@@ -35,6 +36,38 @@ jobs:
           role-to-assume: ${{ vars.AWS_PREVIEW_CLEANUP_ROLE_ARN }}
           role-session-name: teardown-${{ github.run_id }}
           aws-region: ${{ env.AWS_REGION }}
+
+      - name: Delete this branch's API Lambda and DynamoDB table
+        run: |
+          set -euo pipefail
+
+          if [ "$HEAD_REF" = "main" ]; then
+            echo "Refusing to touch main."
+            exit 1
+          fi
+
+          # Same names as preview.yml: the slug, then the first 45 characters for the table and Lambda
+          SLUG=$(echo "$HEAD_REF" | tr '[:upper:]/_.' '[:lower:]---' | tr -cd 'a-z0-9-' | cut -c1-60)
+          SHORT=$(echo "$SLUG" | cut -c1-45)
+          if [ -z "$SHORT" ]; then
+            echo "Empty name. Stopping so nothing is deleted by mistake."
+            exit 1
+          fi
+          NAME="vaiyavratti-prev-$SHORT"
+
+          if aws lambda get-function --function-name "$NAME" >/dev/null 2>&1; then
+            aws lambda delete-function --function-name "$NAME"
+            echo "Deleted Lambda $NAME"
+          else
+            echo "Lambda $NAME already gone"
+          fi
+
+          if aws dynamodb describe-table --table-name "$NAME" >/dev/null 2>&1; then
+            aws dynamodb delete-table --table-name "$NAME" --only-show-errors
+            echo "Deleted table $NAME"
+          else
+            echo "Table $NAME already gone"
+          fi
 
       - name: Delete the preview folder for this branch
         run: |
