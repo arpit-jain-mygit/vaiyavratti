@@ -3,23 +3,23 @@
 From the roadmap meeting. The transcript was garbled, so items marked **(decide)** need confirming. Each phase starts only when the previous gate is met. No dates were set.
 
 ## Phase 0: Foundations (build and release)
-- [ ] Write infrastructure as code (Terraform or a script) for every AWS resource
-- [ ] Test it by building a fresh AWS account from the script
+- [ ] Write infrastructure as code (Terraform or a script) for every AWS resource (partly done: the dev site is in `infra/dev-web`; demo, prod and the real app are not yet)
+- [ ] Test it by building a fresh AWS account from the script (skipped for now; Arpit will create the fresh account later)
 - [ ] Set up four environments, each with its own CloudFront URL: Apoorv dev, Arpit dev, Demo, Production
-- [ ] Set `main` as the default branch, one branch per feature, and require the other developer to review every PR
-- [ ] Deploy merges to `main` to dev automatically
-- [ ] Gate promotion to Demo and Production behind an email-approved step
-- [ ] Add a true/false feature flag for each new feature, and remove it once the feature is stable
-- [ ] **Gate:** a fresh AWS account can be set up from the script
+- [ ] Set `main` as the default branch, one branch per feature, and require the other developer to review every PR (partly done: one approval is required, but admins can bypass it and self-approval is allowed)
+- [x] Deploy merges to `main` to dev automatically
+- [ ] Gate promotion to Demo and Production behind an email-approved step (partly done: Demo needs approval from you or Apoorv; self-approval is allowed; Production has no workflow yet)
+- [x] Add a true/false feature flag for each new feature, and remove it once the feature is stable (the mechanism is in `frontend/src/app/flags.ts`; no flags are in use yet)
+- [ ] **Gate:** a fresh AWS account can be set up from the script (not met yet: the fresh-account test is skipped for now)
 
 ## Phase 1: Core app (current focus)
-- [ ] Email OTP login through Gmail SMTP (WhatsApp is not enabled yet)
+- [ ] Email OTP login through Gmail SMTP (WhatsApp is not enabled yet) (partly done: the backend codes and endpoints are built and tested; the login screen, the sign-in session, and the Gmail app password in SSM are not yet)
 - [ ] Roles: platform admin (full access) and Sadhu Pratinidhi (limited policy); home tiles change by role
 - [ ] Bulk Excel upload for sadhus and pratinidhis, with download, edit and re-upload for admins
 - [ ] Import the sadhu directory PDF into the Excel template (fix the watermark problem first)
 - [ ] Store data as JSON files in S3
 - [ ] Link a pratinidhi to one or more sadhus, and update the link when a sadhu's vihar changes
-- [ ] Smart search, API caching, and "load more" pagination (load more is already built)
+- [ ] Smart search, API caching, and "load more" pagination (partly done: load more is built; smart search and caching are not)
 - [ ] Aushadhi flow: confirm the flow, technology and database with Gaurav, then improve it
 - [ ] Courier tracking: a Speed Post link built from the tracking ID
 - [ ] New entries go in without approval for now
