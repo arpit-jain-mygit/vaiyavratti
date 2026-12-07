@@ -41,7 +41,10 @@ export interface RequestPage {
 // Newest first. The API sorts the list and pages it, so the screen shows each page as it comes.
 export async function listRequests(cursor?: string): Promise<RequestPage> {
   const query = cursor ? `?cursor=${encodeURIComponent(cursor)}` : '';
-  const res = await fetch(`${environment.apiBase}/requests${query}`);
+  // The list holds names and places, so only a signed-in person can read it
+  const res = await fetch(`${environment.apiBase}/requests${query}`, {
+    headers: { Authorization: `Bearer ${sessionToken()}` },
+  });
   if (!res.ok) {
     throw new Error(`Loading requests failed: HTTP ${res.status}`);
   }

@@ -95,11 +95,22 @@ def _decode_cursor(cursor: str) -> dict:
     return key
 
 
+def _signed_in_email(authorization: str | None) -> str | None:
+    # The email behind "Authorization: Bearer <token>", or None if the token is missing or unknown
+    prefix = "Bearer "
+    token = authorization[len(prefix):].strip() if authorization and authorization.startswith(prefix) else ""
+    return email_for_token(token)
+
+
 @router.get("")
 def list_requests(
     cursor: str | None = None,
     limit: int = Query(PAGE_SIZE, ge=1, le=MAX_PAGE_SIZE),
+    authorization: str | None = Header(default=None),
 ):
+    # Requests hold names and places, so only a signed-in person may read the list
+    if not _signed_in_email(authorization):
+        return JSONResponse(status_code=401, content={"detail": "Not signed in."})
     # Newest first: ScanIndexForward=False reads the sort key from the end, one page at a time
     args = {"ExclusiveStartKey": _decode_cursor(cursor)} if cursor else {}
     result = get_table().query(
@@ -148,9 +159,7 @@ def update_status(
     authorization: str | None = Header(default=None),
 ):
     # Only the Aushadhi admin (or platform admin) may change a status
-    prefix = "Bearer "
-    token = authorization[len(prefix):].strip() if authorization and authorization.startswith(prefix) else ""
-    email = email_for_token(token)
+    email = _signed_in_email(authorization)
     if not email:
         return JSONResponse(status_code=401, content={"detail": "Not signed in."})
     if get_role(email) not in ROLES_THAT_UPDATE_STATUS:

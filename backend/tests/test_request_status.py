@@ -31,7 +31,7 @@ def test_a_new_request_starts_at_review(aws):
     assert created.json()["status"] == "review"
 
 
-def test_an_old_request_without_status_reads_as_review(aws):
+def test_an_old_request_without_status_reads_as_review(aws, signed_in):
     from app.db import get_table
 
     get_table().put_item(Item={
@@ -39,11 +39,11 @@ def test_an_old_request_without_status_reads_as_review(aws):
         "id": "SS-OLD", "sadhu": "s", "med": "m", "place": "", "name": "",
         "sent": "x", "created_at": "2026-01-01T00:00:00+00:00",
     })
-    items = TestClient(app).get("/requests").json()["items"]
+    items = TestClient(app).get("/requests", headers=signed_in).json()["items"]
     assert items[0]["status"] == "review"
 
 
-def test_aushadhi_admin_can_move_a_request_on(aws):
+def test_aushadhi_admin_can_move_a_request_on(aws, signed_in):
     client = TestClient(app)
     client.post("/requests", json=_body("SS-2026-2002"))
     headers = _signed_in_as("aushadhi@example.com", AUSHADHI_ADMIN)
@@ -52,7 +52,7 @@ def test_aushadhi_admin_can_move_a_request_on(aws):
     assert response.status_code == 200
     assert response.json()["status"] == "arranged"
 
-    items = client.get("/requests").json()["items"]
+    items = client.get("/requests", headers=signed_in).json()["items"]
     assert items[0]["status"] == "arranged"
 
 
@@ -71,13 +71,13 @@ def test_no_sign_in_is_refused(aws):
     assert response.status_code == 401
 
 
-def test_other_roles_are_refused(aws):
+def test_other_roles_are_refused(aws, signed_in):
     client = TestClient(app)
     client.post("/requests", json=_body("SS-2026-2005"))
     headers = _signed_in_as("pratinidhi@example.com", SADHU_PRATINIDHI)
     response = client.patch("/requests/SS-2026-2005/status", json={"status": "arranged"}, headers=headers)
     assert response.status_code == 403
-    assert client.get("/requests").json()["items"][0]["status"] == "review"
+    assert client.get("/requests", headers=signed_in).json()["items"][0]["status"] == "review"
 
 
 def test_a_person_with_no_role_is_refused(aws):
