@@ -1,4 +1,7 @@
-"""Sadhu-seva requests: save a new request and list all of them, newest first.
+"""Sadhu-seva requests: save a new request and list them, newest first.
+
+Requests hold names and places. A person sees only the requests they submitted;
+the Aushadhi admin and platform admin can also list everyone's.
 
 Storage: the single DynamoDB table (see db.py). Every request is one item:
   PK = "REQUEST"                      (one partition holds all requests)
@@ -28,7 +31,8 @@ MAX_PAGE_SIZE = 50
 # Where a request is in the aushadhi flow. The Aushadhi admin sets it; "sent" is shown from the start.
 # Requests saved before statuses existed have no status, so they count as "review".
 DEFAULT_STATUS = "review"
-ROLES_THAT_UPDATE_STATUS = (AUSHADHI_ADMIN, PLATFORM_ADMIN)
+# These roles see every request and may change its status
+ROLES_THAT_MANAGE_REQUESTS = (AUSHADHI_ADMIN, PLATFORM_ADMIN)
 
 
 class RequestIn(BaseModel):
@@ -41,13 +45,15 @@ class RequestIn(BaseModel):
     sent: str = Field(min_length=1, max_length=60)
 
 
-def _to_item(req: RequestIn) -> dict:
+def _to_item(req: RequestIn, owner: str) -> dict:
     # Server time decides the sort order, so a wrong clock in the browser cannot reorder the list
     created_at = datetime.now(timezone.utc).isoformat()
     return {
         "PK": PARTITION,
         "SK": f"{created_at}#{req.id}",
         "id": req.id,
+        # The signed-in email, from the session and never from the browser. Not in API responses.
+        "owner": owner,
         "sadhu": req.sadhu,
         "med": req.med,
         "place": req.place,
@@ -66,8 +72,11 @@ def _to_public(item: dict) -> dict:
 
 
 @router.post("", status_code=201)
-def create_request(body: RequestIn):
-    item = _to_item(body)
+def create_request(body: RequestIn, authorization: str | None = Header(default=None)):
+    email = _signed_in_email(authorization)
+    if not email:
+        return JSONResponse(status_code=401, content={"detail": "Not signed in."})
+    item = _to_item(body, owner=email)
     get_table().put_item(Item=item)
     return _to_public(item)
 
@@ -102,17 +111,9 @@ def _signed_in_email(authorization: str | None) -> str | None:
     return email_for_token(token)
 
 
-@router.get("")
-def list_requests(
-    cursor: str | None = None,
-    limit: int = Query(PAGE_SIZE, ge=1, le=MAX_PAGE_SIZE),
-    authorization: str | None = Header(default=None),
-):
-    # Requests hold names and places, so only a signed-in person may read the list
-    if not _signed_in_email(authorization):
-        return JSONResponse(status_code=401, content={"detail": "Not signed in."})
+def _page_of_all(start: dict | None, limit: int) -> tuple[list[dict], dict | None]:
     # Newest first: ScanIndexForward=False reads the sort key from the end, one page at a time
-    args = {"ExclusiveStartKey": _decode_cursor(cursor)} if cursor else {}
+    args = {"ExclusiveStartKey": start} if start else {}
     result = get_table().query(
         KeyConditionExpression="PK = :pk",
         ExpressionAttributeValues={":pk": PARTITION},
@@ -120,9 +121,51 @@ def list_requests(
         Limit=limit,
         **args,
     )
-    last = result.get("LastEvaluatedKey")
+    return result.get("Items", []), result.get("LastEvaluatedKey")
+
+
+def _page_of_own(email: str, start: dict | None, limit: int) -> tuple[list[dict], dict | None]:
+    # DynamoDB filters after reading, so keep reading until the page is full, plus one to know if
+    # more follow. Reads past other people's requests: fine for now, add an index if the list grows large.
+    # Requests saved before owners existed have no owner, so only the admins see them.
+    found: list[dict] = []
+    args = {"ExclusiveStartKey": start} if start else {}
+    while True:
+        result = get_table().query(
+            KeyConditionExpression="PK = :pk",
+            ExpressionAttributeValues={":pk": PARTITION},
+            FilterExpression=Attr("owner").eq(email),
+            ScanIndexForward=False,
+            **args,
+        )
+        found += result.get("Items", [])
+        last = result.get("LastEvaluatedKey")
+        if len(found) > limit or not last:
+            break
+        args = {"ExclusiveStartKey": last}
+    items = found[:limit]
+    # The cursor is the person's own last item, so it never carries someone else's request id
+    more = len(found) > limit
+    return items, {"PK": items[-1]["PK"], "SK": items[-1]["SK"]} if more else None
+
+
+@router.get("")
+def list_requests(
+    scope: Literal["mine", "all"] = "mine",
+    cursor: str | None = None,
+    limit: int = Query(PAGE_SIZE, ge=1, le=MAX_PAGE_SIZE),
+    authorization: str | None = Header(default=None),
+):
+    email = _signed_in_email(authorization)
+    if not email:
+        return JSONResponse(status_code=401, content={"detail": "Not signed in."})
+    if scope == "all" and get_role(email) not in ROLES_THAT_MANAGE_REQUESTS:
+        return JSONResponse(status_code=403, content={"detail": "Not allowed for this role."})
+
+    start = _decode_cursor(cursor) if cursor else None
+    items, last = _page_of_all(start, limit) if scope == "all" else _page_of_own(email, start, limit)
     return {
-        "items": [_to_public(i) for i in result.get("Items", [])],
+        "items": [_to_public(i) for i in items],
         # null means this was the last page
         "nextCursor": _encode_cursor(last) if last else None,
     }
@@ -162,7 +205,7 @@ def update_status(
     email = _signed_in_email(authorization)
     if not email:
         return JSONResponse(status_code=401, content={"detail": "Not signed in."})
-    if get_role(email) not in ROLES_THAT_UPDATE_STATUS:
+    if get_role(email) not in ROLES_THAT_MANAGE_REQUESTS:
         return JSONResponse(status_code=403, content={"detail": "Not allowed for this role."})
 
     key = _find_request_key(request_id)

@@ -1,6 +1,6 @@
 // Hand-written: the login screen. Two steps: type your email, then type the 6-digit code from the email.
-import { Component, computed, signal } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { Component, computed, inject, signal } from '@angular/core';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 import { fetchRole, markSignedIn, requestCode, saveRole, verifyCode } from './auth-store';
 
 // Messages shown to the user, by the API's answer
@@ -12,6 +12,7 @@ const MSG = {
   locked: 'बहुत बार गलत कोड डाला गया। नया कोड माँगें।',
   badCode: 'कृपया 6 अंकों का कोड लिखें।',
   network: 'इंटरनेट में दिक्कत है। कुछ देर बाद फिर कोशिश करें।',
+  expired: 'आपका लॉगिन समाप्त हो गया है। फिर से लॉगिन करें। अगर आप अनुरोध भेज रहे थे, तो उसे दोबारा भेजें।',
   done: 'आपका ईमेल सत्यापित हो गया है।',
 };
 
@@ -90,6 +91,11 @@ export class LoginComponent {
   readonly doneMessage = MSG.done;
 
   readonly emailOk = computed(() => EMAIL_PATTERN.test(this.email().trim()));
+
+  constructor() {
+    // The app adds ?expired=1 when the server ended the sign-in
+    if (inject(ActivatedRoute).snapshot.queryParamMap.has('expired')) this.show(MSG.expired, true);
+  }
 
   onEmail(event: Event): void {
     this.email.set((event.target as HTMLInputElement).value);

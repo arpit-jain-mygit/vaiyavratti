@@ -18,7 +18,7 @@ From the roadmap meeting. The transcript was garbled, so items marked **(decide)
   - DONE: the preview deploy workflow reads OTP_SECRET, MAIL_MODE and SES_FROM_EMAIL from GitHub secrets and variables, so each push keeps them
 - [ ] Roles: platform admin (full access), Sadhu Pratinidhi (limited policy) and Aushadhi Admin (reviews all medicine requests and updates their status); home tiles change by role (partly done: each person has one role, it is returned at sign-in and shown in the home menu; the Aushadhi screen at /aushadhi lists all requests and lets an Aushadhi or platform admin change their status; home tiles by role are not built)
   - TODO: write down exactly what each role can see and do (the Sadhu Pratinidhi limits are not yet defined)
-  - TODO: a medicine request list is readable only by signed-in people for now. Requests do not store who submitted them, so a per-person view needs that field first
+  - DONE: each medicine request stores who submitted it. People see only their own; Aushadhi and platform admins see all. Requests saved before this have no owner, so only admins see them
 - [ ] Bulk Excel upload for sadhus and pratinidhis, with download, edit and re-upload for admins
 - [ ] Import the sadhu directory PDF into the Excel template (fix the watermark problem first)
 - [ ] Store data as JSON files in S3

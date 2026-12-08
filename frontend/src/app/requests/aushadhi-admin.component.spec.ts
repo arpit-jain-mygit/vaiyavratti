@@ -46,6 +46,8 @@ describe('AushadhiAdminComponent', () => {
 
     await component.setStatus(REQUEST as never, 'arranged');
 
+    // The admin screen asks for everyone's requests, not only the admin's own
+    expect(fetchMock.mock.calls[0][0]).toContain('scope=all');
     const patch = fetchMock.mock.calls.find(([, init]) => init?.method === 'PATCH');
     expect(patch?.[0]).toContain('/requests/SS-2026-0001/status');
     expect(component.all()[0].status).toBe('arranged');
