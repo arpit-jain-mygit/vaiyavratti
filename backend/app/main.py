@@ -6,6 +6,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.config import settings
 from app.db import get_table
+from app.auth_api import router as auth_router, session_router
 from app.requests_api import router as requests_router
 
 app = FastAPI(title="Vaiyavratti API", version="0.1.0")
@@ -13,9 +14,11 @@ app = FastAPI(title="Vaiyavratti API", version="0.1.0")
 # Browser origins allowed to call the API. Comma-separated in ALLOWED_ORIGINS.
 # Default is the local Angular dev server.
 allowed_origins = [o.strip() for o in os.getenv("ALLOWED_ORIGINS", "http://localhost:4200").split(",") if o.strip()]
-app.add_middleware(CORSMiddleware, allow_origins=allowed_origins, allow_methods=["GET", "POST", "PUT", "DELETE"], allow_headers=["*"])
+app.add_middleware(CORSMiddleware, allow_origins=allowed_origins, allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE"], allow_headers=["*"])
 
 app.include_router(requests_router)
+app.include_router(auth_router)
+app.include_router(session_router)
 
 
 @app.get("/health")

@@ -8,16 +8,27 @@ import base64
 import json
 from datetime import datetime, timezone
 
-from fastapi import APIRouter, HTTPException, Query
+from typing import Literal
+
+from boto3.dynamodb.conditions import Attr
+from fastapi import APIRouter, Header, HTTPException, Query
+from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 
 from app.db import get_table
+from app.roles import AUSHADHI_ADMIN, PLATFORM_ADMIN, get_role
+from app.session import email_for_token
 
 router = APIRouter(prefix="/requests", tags=["requests"])
 
 PARTITION = "REQUEST"
 PAGE_SIZE = 10   # what the list asks for by default
 MAX_PAGE_SIZE = 50
+
+# Where a request is in the aushadhi flow. The Aushadhi admin sets it; "sent" is shown from the start.
+# Requests saved before statuses existed have no status, so they count as "review".
+DEFAULT_STATUS = "review"
+ROLES_THAT_UPDATE_STATUS = (AUSHADHI_ADMIN, PLATFORM_ADMIN)
 
 
 class RequestIn(BaseModel):
@@ -42,13 +53,16 @@ def _to_item(req: RequestIn) -> dict:
         "place": req.place,
         "name": req.name,
         "sent": req.sent,
+        "status": DEFAULT_STATUS,
         "created_at": created_at,
     }
 
 
 def _to_public(item: dict) -> dict:
     # Hide the key fields from the API response
-    return {k: item[k] for k in ("id", "sadhu", "med", "place", "name", "sent", "created_at")}
+    public = {k: item[k] for k in ("id", "sadhu", "med", "place", "name", "sent", "created_at")}
+    public["status"] = item.get("status", DEFAULT_STATUS)
+    return public
 
 
 @router.post("", status_code=201)
@@ -81,11 +95,22 @@ def _decode_cursor(cursor: str) -> dict:
     return key
 
 
+def _signed_in_email(authorization: str | None) -> str | None:
+    # The email behind "Authorization: Bearer <token>", or None if the token is missing or unknown
+    prefix = "Bearer "
+    token = authorization[len(prefix):].strip() if authorization and authorization.startswith(prefix) else ""
+    return email_for_token(token)
+
+
 @router.get("")
 def list_requests(
     cursor: str | None = None,
     limit: int = Query(PAGE_SIZE, ge=1, le=MAX_PAGE_SIZE),
+    authorization: str | None = Header(default=None),
 ):
+    # Requests hold names and places, so only a signed-in person may read the list
+    if not _signed_in_email(authorization):
+        return JSONResponse(status_code=401, content={"detail": "Not signed in."})
     # Newest first: ScanIndexForward=False reads the sort key from the end, one page at a time
     args = {"ExclusiveStartKey": _decode_cursor(cursor)} if cursor else {}
     result = get_table().query(
@@ -101,3 +126,53 @@ def list_requests(
         # null means this was the last page
         "nextCursor": _encode_cursor(last) if last else None,
     }
+
+
+class StatusIn(BaseModel):
+    status: Literal["review", "arranged", "delivered"]
+
+
+def _find_request_key(request_id: str) -> dict | None:
+    # The sort key starts with the time, so the item is found by its id. A full pass over the
+    # requests partition: fine for now, add an index if the list grows large.
+    table = get_table()
+    kwargs = {
+        "KeyConditionExpression": "PK = :pk",
+        "ExpressionAttributeValues": {":pk": PARTITION},
+        "FilterExpression": Attr("id").eq(request_id),
+        "ProjectionExpression": "PK, SK",
+    }
+    while True:
+        result = table.query(**kwargs)
+        for item in result.get("Items", []):
+            return {"PK": item["PK"], "SK": item["SK"]}
+        last = result.get("LastEvaluatedKey")
+        if not last:
+            return None
+        kwargs["ExclusiveStartKey"] = last
+
+
+@router.patch("/{request_id}/status")
+def update_status(
+    request_id: str,
+    body: StatusIn,
+    authorization: str | None = Header(default=None),
+):
+    # Only the Aushadhi admin (or platform admin) may change a status
+    email = _signed_in_email(authorization)
+    if not email:
+        return JSONResponse(status_code=401, content={"detail": "Not signed in."})
+    if get_role(email) not in ROLES_THAT_UPDATE_STATUS:
+        return JSONResponse(status_code=403, content={"detail": "Not allowed for this role."})
+
+    key = _find_request_key(request_id)
+    if key is None:
+        raise HTTPException(status_code=404, detail="Request not found")
+    updated = get_table().update_item(
+        Key=key,
+        UpdateExpression="SET #s = :s",
+        ExpressionAttributeNames={"#s": "status"},
+        ExpressionAttributeValues={":s": body.status},
+        ReturnValues="ALL_NEW",
+    )
+    return _to_public(updated["Attributes"])

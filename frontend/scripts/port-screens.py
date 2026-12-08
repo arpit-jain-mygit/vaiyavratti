@@ -54,6 +54,10 @@ HAND_WRITTEN = {
 # Medicine request screens also send the request to the API, through requests/request-store.ts.
 # The prototype keeps its localStorage save (Track-Medicine reads it), and the API call is added after it.
 REQUEST_SCREENS = ("Request-Medicine", "Request-Medicine-Search")
+# Links to screens written by hand, kept as router links
+HAND_LINKS = ("/aushadhi",)
+# Screens with a logout item: they import signOut from the auth store
+AUTH_SCREENS = ("Main",)
 SAVE_LOCAL = 'try { localStorage.setItem("sadhuSevaRequest", JSON.stringify(data)); } catch (e) {}'
 SAVE_API = "saveRequest(data).catch((e) => console.error(e));"
 
@@ -160,7 +164,11 @@ def convert_template(body, name):
             raise ValueError("%s: link to unknown screen %r" % (name, target))
         return 'routerLink="/%s"' % ROUTES[stem]
 
-    body = re.sub(r'href="([^"]+)"', lambda m: link(m) if m.group(1).endswith(".dc.html") else m.group(0), body)
+    # Routes written by hand (not prototype screens) become router links as they are
+    def hand_link(m):
+        return 'routerLink="%s"' % m.group(1)
+
+    body = re.sub(r'href="([^"]+)"', lambda m: link(m) if m.group(1).endswith(".dc.html") else (hand_link(m) if m.group(1) in HAND_LINKS else m.group(0)), body)
     # External links open in a new tab, as the prototype did
     body = re.sub(r'href="(https?://[^"]+)"', r'href="\1" target="_blank" rel="noopener"', body)
 
@@ -220,6 +228,7 @@ def write_component(name, body, styles, render, did_mount, font_urls):
         + "import { RouterLink } from '@angular/router';\n"
         + "import { loadFonts } from './load-fonts';\n"
         + ("import { saveRequest } from '../requests/request-store';\n" if name in REQUEST_SCREENS else "")
+        + ("import { signOut } from '../auth/auth-store';\n" if name in AUTH_SCREENS else "")
         + "\n"
         + "@Component({\n"
         + "  selector: 'app-screen-%s',\n" % slug

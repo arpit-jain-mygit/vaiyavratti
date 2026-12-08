@@ -91,11 +91,20 @@ jobs:
           (cd "$RUNNER_TEMP/pkg" && zip -qr "$RUNNER_TEMP/function.zip" .)
 
       - name: Create or update this branch's API Lambda
+        env:
+          # Secrets and mail settings come from GitHub, so each deploy keeps them
+          OTP_SECRET: ${{ secrets.OTP_SECRET }}
+          MAIL_MODE: ${{ vars.MAIL_MODE || 'log' }}
+          SES_FROM_EMAIL: ${{ vars.SES_FROM_EMAIL }}
         run: |
           set -euo pipefail
+          # Refuse to deploy without the login secret: the Lambda would fail every code request
+          if [ -z "$OTP_SECRET" ]; then
+            echo "OTP_SECRET is not set in GitHub secrets; not changing the Lambda." >&2
+            exit 1
+          fi
           # Environment as a file: the CLI shorthand breaks on commas
-          printf '{"Variables":{"TABLE_NAME":"%s","ALLOWED_ORIGINS":"%s"}}' \
-            "$TABLE" "$PREVIEW_BASE_URL" > "$RUNNER_TEMP/env.json"
+          python3 -c 'import json, os, sys; print(json.dumps({"Variables": {"TABLE_NAME": sys.argv[1], "ALLOWED_ORIGINS": sys.argv[2], "MAIL_MODE": os.environ["MAIL_MODE"], "SES_FROM_EMAIL": os.environ["SES_FROM_EMAIL"], "OTP_SECRET": os.environ["OTP_SECRET"]}}))' "$TABLE" "$PREVIEW_BASE_URL" > "$RUNNER_TEMP/env.json"
 
           if aws lambda get-function --function-name "$FUNC" >/dev/null 2>&1; then
             aws lambda update-function-code --function-name "$FUNC" \
