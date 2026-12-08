@@ -15,3 +15,11 @@ export const myRegistration = async () => (await callApi<Answer>('/volunteers/me
 
 export const saveRegistration = (registration: Registration) =>
   callApi<Answer>('/volunteers/me', { method: 'PUT', body: registration });
+
+export interface Volunteer extends Registration {
+  email: string;
+  joined_at: string;
+}
+
+// Platform admin only. Everyone who joined, newest first.
+export const listVolunteers = async () => (await callApi<{ items: Volunteer[] }>('/volunteers')).items;

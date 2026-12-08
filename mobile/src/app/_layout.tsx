@@ -59,6 +59,7 @@ function Screens() {
             <Stack.Screen name="(tabs)" options={{ headerShown: false, title: 'होम' }} />
             <Stack.Screen name="request" options={{ title: 'नया अनुरोध' }} />
             <Stack.Screen name="sadhu/[id]" options={{ title: 'साधु परिचय' }} />
+            <Stack.Screen name="volunteers" options={{ title: 'जुड़े हुए लोग' }} />
             <Stack.Screen name="aushadhi" options={{ title: 'सभी अनुरोध' }} />
             <Stack.Screen name="requests/[id]" options={{ title: 'अनुरोध की स्थिति' }} />
           </Stack.Protected>

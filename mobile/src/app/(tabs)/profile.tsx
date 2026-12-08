@@ -34,6 +34,7 @@ export default function ProfileScreen() {
         <Button label="प्रोफ़ाइल फिर से लोड करें" kind="outline" onPress={() => void refresh()} />
       )}
       {info && isRequestAdmin(info.role) ? <Button label="सभी अनुरोध देखें" onPress={() => router.push('/aushadhi')} /> : null}
+      {info?.role === 'platform_admin' ? <Button label="जुड़े हुए लोग देखें" kind="outline" onPress={() => router.push('/volunteers')} /> : null}
       <Button label="लॉग आउट" kind="danger" busy={busy} onPress={() => { setBusy(true); void signOut(); }} />
     </View>
   );

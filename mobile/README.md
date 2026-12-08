@@ -48,4 +48,3 @@ Not decided yet: the Android package name and iPhone bundle ID. They cannot be c
 ## Not built yet
 
 - The directory comes from a file in the app (`src/data/sadhus.ts`), not from the API. The trust has not confirmed its cities, contacts and phone numbers.
-- Volunteer registrations are saved, but no screen lists them for admins.

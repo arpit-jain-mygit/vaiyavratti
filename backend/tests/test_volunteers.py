@@ -1,6 +1,7 @@
 from fastapi.testclient import TestClient
 
 from app.main import app
+from app.roles import set_role
 from app.session import create_session
 
 BODY = {"name": "रमेश", "city": "हैदराबाद", "mobile": "+919000000000"}
@@ -26,3 +27,29 @@ def test_join_needs_sign_in_and_a_real_number(aws, signed_in):
     assert client.get("/volunteers/me").status_code == 401
     assert client.put("/volunteers/me", json=BODY).status_code == 401
     assert client.put("/volunteers/me", json={**BODY, "mobile": "call me"}, headers=signed_in).status_code == 422
+
+
+def test_only_the_platform_admin_lists_volunteers(aws, signed_in):
+    client = TestClient(app)
+    boss = {"Authorization": f"Bearer {create_session('boss@example.com')}"}
+    assert client.get("/volunteers").status_code == 401
+    assert client.get("/volunteers", headers=boss).status_code == 403
+    set_role("boss@example.com", "aushadhi_admin")
+    assert client.get("/volunteers", headers=boss).status_code == 403
+    set_role("boss@example.com", "platform_admin")
+    assert client.get("/volunteers", headers=boss).json() == {"items": []}
+
+
+def test_list_is_newest_first_and_keeps_the_joining_date(aws):
+    client = TestClient(app)
+    set_role("boss@example.com", "platform_admin")
+    boss = {"Authorization": f"Bearer {create_session('boss@example.com')}"}
+    people = {e: {"Authorization": f"Bearer {create_session(e)}"} for e in ("a@example.com", "b@example.com")}
+    for headers in people.values():
+        client.put("/volunteers/me", json=BODY, headers=headers)
+    before = client.get("/volunteers", headers=boss).json()["items"]
+    assert [p["email"] for p in before] == ["b@example.com", "a@example.com"]
+
+    client.put("/volunteers/me", json={**BODY, "city": "भोपाल"}, headers=people["a@example.com"])
+    after = client.get("/volunteers", headers=boss).json()["items"]
+    assert after == [before[0], {**before[1], "city": "भोपाल"}]
