@@ -17,3 +17,6 @@ export const verifyCode = (email: string, code: string) =>
 export const fetchSession = () => callApi<SessionInfo>('/auth/session');
 
 export const endSession = () => callApi<{ signed_out: boolean }>('/auth/logout', { method: 'POST' });
+
+// Who may see everyone's requests and change their status. The server decides; this only hides the screen.
+export const isRequestAdmin = (role: Role | null) => role === 'aushadhi_admin' || role === 'platform_admin';

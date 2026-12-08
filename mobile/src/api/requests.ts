@@ -1,14 +1,20 @@
-// Medicine requests. The server returns only the requests this person submitted.
+// Seva requests. The server returns only the requests this person submitted, unless an admin asks for all.
 import { callApi } from './client';
 
 export type RequestStatus = 'review' | 'arranged' | 'delivered';
+export type Category = 'medicine' | 'ahar_vihar' | 'shastra' | 'other';
+export type Scope = 'mine' | 'all';
 
 export interface SavedRequest {
   id: string;
+  category: Category;
   sadhu: string;
+  // What is needed: the medicine and quantity, or free text for the other kinds
   med: string;
   place: string;
   name: string;
+  // Empty on older requests
+  mobile: string;
   sent: string;
   status: RequestStatus;
   created_at: string;
@@ -25,8 +31,11 @@ export interface RequestPage {
 export const saveRequest = (request: NewRequest) =>
   callApi<SavedRequest>('/requests', { method: 'POST', body: request });
 
-export const listRequests = (cursor?: string | null) =>
-  callApi<RequestPage>(`/requests${cursor ? `?cursor=${encodeURIComponent(cursor)}` : ''}`);
+export const listRequests = (cursor: string | null = null, scope: Scope = 'mine') =>
+  callApi<RequestPage>(`/requests?scope=${scope}${cursor ? `&cursor=${encodeURIComponent(cursor)}` : ''}`);
+
+export const updateStatus = (id: string, status: RequestStatus) =>
+  callApi<SavedRequest>(`/requests/${encodeURIComponent(id)}/status`, { method: 'PATCH', body: { status } });
 
 // The API has no "get one request" call yet, so this reads the person's own list until it finds the ID
 export async function findRequest(id: string): Promise<SavedRequest | null> {

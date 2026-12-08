@@ -1,6 +1,6 @@
 # Vaiyavratti app (Android, iPhone and web)
 
-One Expo (React Native) codebase for all three. It uses the API in `backend/`. The Angular app in `frontend/` stays until this one covers the same screens.
+One Expo (React Native) codebase for all three. It uses the API in `backend/`. It has all the screens of the Angular app in `frontend/`, which stays in the repo for now.
 
 ## Run it on your computer
 
@@ -47,4 +47,5 @@ Not decided yet: the Android package name and iPhone bundle ID. They cannot be c
 
 ## Not built yet
 
-Directory and profiles, aahar/vihar and the other request types, joining as a volunteer, and the Aushadhi admin screen.
+- The directory comes from a file in the app (`src/data/sadhus.ts`), not from the API. The trust has not confirmed its cities, contacts and phone numbers.
+- Volunteer registrations are saved, but no screen lists them for admins.

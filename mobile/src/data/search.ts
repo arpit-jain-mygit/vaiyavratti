@@ -1,10 +1,50 @@
-// Finds names that contain the typed text. The same Hindi letter can be typed as one character or two
-// (for example ढ़), so both sides are brought to one form first.
+// Search that works in Hindi and in English letters ("yogsagar" finds योगसागर).
+
+// Hindi: the same letter can be typed as one character or two (for example ढ़), so both sides get one form
 const clean = (text: string) => text.normalize('NFC').trim().toLowerCase();
 
-export function matching<T extends { name: string }>(options: T[], query: string, max = 5): T[] {
+const CONSONANTS: Record<string, string> = {
+  क: 'k', ख: 'kh', ग: 'g', घ: 'gh', ङ: 'n', च: 'ch', छ: 'ch', ज: 'j', झ: 'jh', ञ: 'n', ट: 't', ठ: 'th', ड: 'd', ढ: 'dh', ण: 'n',
+  त: 't', थ: 'th', द: 'd', ध: 'dh', न: 'n', प: 'p', फ: 'ph', ब: 'b', भ: 'bh', म: 'm', य: 'y', र: 'r', ल: 'l', व: 'v', श: 's', ष: 's', स: 's', ह: 'h',
+};
+// "a" and "e" sounds are left out: people spell them in too many ways
+const VOWELS: Record<string, string> = {
+  इ: 'i', ई: 'i', उ: 'u', ऊ: 'u', ऋ: 'ri', ऐ: 'i', ओ: 'o', औ: 'u',
+  'ि': 'i', 'ी': 'i', 'ु': 'u', 'ू': 'u', 'ृ': 'ri', 'ै': 'i', 'ो': 'o', 'ौ': 'u', 'ं': 'n', 'ँ': 'n',
+};
+
+// English city names that do not sound like the Hindi ones
+const ENGLISH_NAMES: Record<string, string> = { lucknow: 'लखनऊ', mysore: 'मैसूरु', baroda: 'वडोदरा', banaras: 'वाराणसी', benares: 'वाराणसी' };
+
+// A rough sound key, the same for a Hindi word and its usual English spellings
+function soundKey(text: string): string {
+  return Array.from(text.normalize('NFD').replace(/ड़/g, 'r').toLowerCase(), (c) => CONSONANTS[c] ?? VOWELS[c] ?? c)
+    .join('')
+    .replace(/[^a-z]/g, '')
+    .replace(/chh/g, 'ch')
+    .replace(/sh/g, 's')
+    .replace(/ee/g, 'i')
+    .replace(/oo/g, 'u')
+    .replace(/w/g, 'v')
+    .replace(/f/g, 'ph')
+    .replace(/z/g, 'j')
+    .replace(/[ae]/g, '')
+    .replace(/y/g, 'i')
+    .replace(/(.)\1+/g, '$1');
+}
+
+export function textMatches(text: string, query: string): boolean {
   const q = clean(query);
+  if (clean(text).includes(q)) return true;
+  if (q.length >= 3 && Object.entries(ENGLISH_NAMES).some(([english, hindi]) => english.startsWith(q) && text.includes(hindi))) return true;
+  const key = /[a-z]/.test(q) ? soundKey(q) : '';
+  // Word by word, so letters from two neighbouring words do not form a false match
+  return key !== '' && (text.split(/\s+/).some((word) => soundKey(word).includes(key)) || (q.includes(' ') && soundKey(text).includes(key)));
+}
+
+// Suggestions for a text field
+export function matching<T extends { name: string }>(options: T[], query: string, max = 5): T[] {
   // Nothing to offer once the field already holds exactly one of the names
-  if (options.some((o) => clean(o.name) === q)) return [];
-  return options.filter((o) => clean(o.name).includes(q)).slice(0, max);
+  if (options.some((o) => clean(o.name) === clean(query))) return [];
+  return options.filter((o) => textMatches(o.name, query)).slice(0, max);
 }

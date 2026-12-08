@@ -1,7 +1,8 @@
 // Who is signed in, and log out
+import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
-import type { Role } from '@/api/auth';
+import { isRequestAdmin, type Role } from '@/api/auth';
 import { AppText, Button } from '@/components/ui';
 import { useSession } from '@/session/session';
 import { colors } from '@/theme';
@@ -13,6 +14,7 @@ const ROLE_NAMES: Record<Role, string> = {
 };
 
 export default function ProfileScreen() {
+  const router = useRouter();
   const { info, refresh, signOut } = useSession();
   const [busy, setBusy] = useState(false);
   return (
@@ -31,6 +33,7 @@ export default function ProfileScreen() {
       ) : (
         <Button label="प्रोफ़ाइल फिर से लोड करें" kind="outline" onPress={() => void refresh()} />
       )}
+      {info && isRequestAdmin(info.role) ? <Button label="सभी अनुरोध देखें" onPress={() => router.push('/aushadhi')} /> : null}
       <Button label="लॉग आउट" kind="danger" busy={busy} onPress={() => { setBusy(true); void signOut(); }} />
     </View>
   );

@@ -1,11 +1,13 @@
 // One request: its details and how far it has come
-import * as Clipboard from 'expo-clipboard';
 import { useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useCallback, useState } from 'react';
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, ScrollView, StyleSheet, View } from 'react-native';
 import { findRequest, type SavedRequest } from '@/api/requests';
+import { CopyButton } from '@/components/copy-button';
 import { Icon } from '@/components/icon';
 import { AppText, Button, Notice } from '@/components/ui';
+import { categoryTitle } from '@/data/categories';
+import { formatMobile } from '@/data/mobile-number';
 import { STAGES } from '@/data/status';
 import { colors } from '@/theme';
 
@@ -14,7 +16,6 @@ type State = { kind: 'loading' } | { kind: 'failed' } | { kind: 'missing' } | { 
 export default function TrackRequestScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const [state, setState] = useState<State>({ kind: 'loading' });
-  const [copied, setCopied] = useState(false);
 
   const load = useCallback(async () => {
     try {
@@ -49,12 +50,6 @@ export default function TrackRequestScreen() {
   const { request } = state;
   const reached = STAGES.findIndex((s) => s.key === request.status);
 
-  async function copy() {
-    await Clipboard.setStringAsync(request.id);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 1500);
-  }
-
   return (
     <ScrollView contentContainerStyle={styles.body}>
       <View style={styles.idCard}>
@@ -62,16 +57,16 @@ export default function TrackRequestScreen() {
           <AppText style={styles.key}>ट्रैकिंग आईडी</AppText>
           <AppText weight="bold" selectable style={styles.id}>{request.id}</AppText>
         </View>
-        <Pressable accessibilityRole="button" accessibilityLabel={copied ? 'कॉपी हुआ' : 'ट्रैकिंग आईडी कॉपी करें'} onPress={() => void copy()} style={styles.copy}>
-          <Icon name={copied ? 'check' : 'copy'} color={colors.green} size={18} />
-        </Pressable>
+        <CopyButton text={request.id} label="ट्रैकिंग आईडी कॉपी करें" />
       </View>
 
       <View style={styles.details}>
         <Detail label="साधु" value={request.sadhu} />
-        <Detail label="औषधि" value={request.med} />
+        <Detail label="सेवा का प्रकार" value={categoryTitle(request.category)} />
+        <Detail label="क्या चाहिए" value={request.med} />
         <Detail label="पहुँचाने का स्थान" value={request.place} />
         <Detail label="अनुरोधकर्ता" value={request.name} />
+        <Detail label="मोबाइल नंबर" value={formatMobile(request.mobile)} />
       </View>
 
       <Step number={1} label="भेजा गया" note={request.sent} look="done" />
@@ -122,10 +117,6 @@ const styles = StyleSheet.create({
   body: { padding: 16, gap: 14 },
   idCard: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.greenSoft, borderRadius: 14, padding: 14 },
   id: { fontSize: 20, color: colors.green },
-  copy: {
-    width: 44, height: 44, borderRadius: 10, borderWidth: 1, borderColor: colors.green, backgroundColor: colors.white,
-    alignItems: 'center', justifyContent: 'center',
-  },
   details: { borderWidth: 1, borderColor: colors.line, borderRadius: 14, padding: 14, gap: 10 },
   key: { fontSize: 13, color: colors.muted },
   step: { flexDirection: 'row', gap: 12 },

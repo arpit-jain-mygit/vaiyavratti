@@ -1,9 +1,16 @@
-// Home: greeting, quotes and the kinds of seva
+// Home: greeting, quotes, the kinds of seva and the way to the directory
 import { useRouter } from 'expo-router';
-import { ScrollView, StyleSheet, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Avatar } from '@/components/avatar';
 import { Hero } from '@/components/hero';
+import { Icon } from '@/components/icon';
 import { ServiceTile } from '@/components/service-tile';
 import { AppText } from '@/components/ui';
+import { CATEGORIES } from '@/data/categories';
+import { SADHUS } from '@/data/sadhus';
+import { colors } from '@/theme';
+
+const FACES = SADHUS.filter((s) => ['1', '2', '11'].includes(s.id));
 
 export default function HomeScreen() {
   const router = useRouter();
@@ -13,22 +20,38 @@ export default function HomeScreen() {
       <View style={styles.section}>
         <AppText weight="semibold" accessibilityRole="header" style={styles.heading}>सेवा के क्षेत्र</AppText>
         <View style={styles.grid}>
-          <ServiceTile
-            order={0} icon="leaf" title="औषधि और स्वास्थ्य" subtitle="दवा, जाँच और वैद्य" gradient={['#b9822a', '#95650f', '#7d540f']}
-            onPress={() => router.push('/request-medicine')}
-          />
-          <ServiceTile order={1} icon="route" title="आहार और विहार" subtitle="चौका व मार्ग में सहयोग" gradient={['#3d7a56', '#2d5a3d', '#224832']} />
-          <ServiceTile order={2} icon="book" title="शास्त्र और सामग्री" subtitle="ग्रंथ व आवश्यक वस्तुएँ" gradient={['#c4662e', '#ad5523', '#8f4319']} />
-          <ServiceTile order={3} icon="heart" title="अन्य वैयावृत्य" subtitle="सेवा के अन्य अवसर" gradient={['#9b3a46', '#7a1f2c', '#5f1621']} />
+          {CATEGORIES.map(({ key, ...tile }, order) => (
+            <ServiceTile key={key} {...tile} order={order} onPress={() => router.push({ pathname: '/request', params: { category: key } })} />
+          ))}
         </View>
+        <Pressable
+          accessibilityRole="button" accessibilityLabel="साधु और साध्वी, सूची देखें"
+          onPress={() => router.navigate('/directory')} style={({ pressed }) => [styles.directory, pressed && { opacity: 0.8 }]}
+        >
+          <View style={styles.faces}>
+            {FACES.map((s, i) => (
+              <View key={s.id} style={[styles.face, i > 0 && { marginLeft: -14 }]}><Avatar name={s.name} photo={s.photo} size={42} /></View>
+            ))}
+          </View>
+          <View style={styles.fill}>
+            <AppText weight="bold">साधु और साध्वी</AppText>
+            <AppText style={styles.small}>स्थान, विहार और प्रतिनिधि</AppText>
+          </View>
+          <Icon name="next" color={colors.gold} size={20} />
+        </Pressable>
       </View>
     </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
+  fill: { flex: 1 },
   page: { paddingBottom: 24 },
   section: { paddingHorizontal: 16, paddingTop: 20, gap: 10 },
   heading: { fontSize: 15, color: '#6b5c42' },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
+  directory: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.goldSoft, borderRadius: 18, padding: 14 },
+  faces: { flexDirection: 'row' },
+  face: { borderWidth: 2, borderColor: colors.goldSoft, borderRadius: 23 },
+  small: { fontSize: 13, color: colors.muted },
 });

@@ -189,3 +189,23 @@ def test_owner_comes_from_the_session_and_stays_private(aws):
     listed = client.get("/requests", headers=a).json()["items"]
     assert [i["id"] for i in listed] == ["SS-A"]
     assert "owner" not in listed[0]
+
+
+def test_other_kinds_of_request_keep_their_category_and_mobile(aws, signed_in):
+    client = TestClient(app)
+    body = {**_body("SS-A"), "category": "ahar_vihar", "mobile": "+919000000000"}
+    assert client.post("/requests", json=body, headers=signed_in).status_code == 201
+    item = client.get("/requests", headers=signed_in).json()["items"][0]
+    assert (item["category"], item["mobile"]) == ("ahar_vihar", "+919000000000")
+
+
+def test_a_request_without_category_is_for_medicine(aws, signed_in):
+    # The Angular app does not send these fields
+    created = TestClient(app).post("/requests", json=_body("SS-A"), headers=signed_in).json()
+    assert (created["category"], created["mobile"]) == ("medicine", "")
+
+
+def test_unknown_category_and_bad_mobile_are_rejected(aws, signed_in):
+    client = TestClient(app)
+    for wrong in ({"category": "money"}, {"mobile": "abc"}):
+        assert client.post("/requests", json={**_body("SS-A"), **wrong}, headers=signed_in).status_code == 422

@@ -1,0 +1,17 @@
+// Joining the seva as a volunteer. The server keeps one registration for each signed-in email.
+import { callApi } from './client';
+
+export interface Registration {
+  name: string;
+  city: string;
+  mobile: string;
+}
+
+interface Answer {
+  registration: Registration | null;
+}
+
+export const myRegistration = async () => (await callApi<Answer>('/volunteers/me')).registration;
+
+export const saveRegistration = (registration: Registration) =>
+  callApi<Answer>('/volunteers/me', { method: 'PUT', body: registration });

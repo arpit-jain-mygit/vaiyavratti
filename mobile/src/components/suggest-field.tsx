@@ -1,9 +1,9 @@
 // A text field that offers matching names while the person types. Any other text is accepted too.
-import { Image, type ImageSource } from 'expo-image';
 import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { matching } from '@/data/search';
 import { colors } from '@/theme';
+import { Avatar } from './avatar';
 import { AppText, Field } from './ui';
 
 interface Props {
@@ -11,7 +11,7 @@ interface Props {
   placeholder: string;
   value: string;
   onChange: (value: string) => void;
-  options: { name: string; photo?: ImageSource | number }[];
+  options: { name: string; photo?: number }[];
   showPhotos?: boolean;
   error?: string;
   maxLength: number;
@@ -38,15 +38,7 @@ export function SuggestField({ label, placeholder, value, onChange, options, sho
               onPress={() => { onChange(option.name); setOpen(false); }}
               style={({ pressed }) => [styles.row, pressed && { backgroundColor: colors.greenSoft }]}
             >
-              {showPhotos ? (
-                <View style={styles.photo}>
-                  {option.photo ? (
-                    <Image source={option.photo} style={styles.photoImage} />
-                  ) : (
-                    <AppText weight="bold" style={{ color: colors.green }}>{option.name.split(' श्री ')[1]?.[0] ?? ''}</AppText>
-                  )}
-                </View>
-              ) : null}
+              {showPhotos ? <Avatar name={option.name} photo={option.photo} size={38} /> : null}
               <AppText style={styles.name}>{option.name}</AppText>
             </Pressable>
           ))}
@@ -62,7 +54,5 @@ const styles = StyleSheet.create({
     flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 48, paddingHorizontal: 12, paddingVertical: 6,
     borderBottomWidth: 1, borderBottomColor: colors.line,
   },
-  photo: { width: 38, height: 38, borderRadius: 19, overflow: 'hidden', backgroundColor: colors.greenSoft, alignItems: 'center', justifyContent: 'center' },
-  photoImage: { width: 38, height: 38 },
   name: { flex: 1 },
 });

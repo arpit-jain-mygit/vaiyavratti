@@ -13,6 +13,9 @@ import { colors, fonts, MAX_WIDTH } from '@/theme';
 
 void SplashScreen.preventAutoHideAsync();
 
+// A page opened from a link or reloaded in the browser still gets a back arrow to the home screen
+export const unstable_settings = { anchor: '(tabs)' };
+
 export default function RootLayout() {
   return (
     <SessionProvider>
@@ -54,7 +57,9 @@ function Screens() {
         >
           <Stack.Protected guard={signedIn}>
             <Stack.Screen name="(tabs)" options={{ headerShown: false, title: 'होम' }} />
-            <Stack.Screen name="request-medicine" options={{ title: 'औषधि और स्वास्थ्य' }} />
+            <Stack.Screen name="request" options={{ title: 'नया अनुरोध' }} />
+            <Stack.Screen name="sadhu/[id]" options={{ title: 'साधु परिचय' }} />
+            <Stack.Screen name="aushadhi" options={{ title: 'सभी अनुरोध' }} />
             <Stack.Screen name="requests/[id]" options={{ title: 'अनुरोध की स्थिति' }} />
           </Stack.Protected>
           <Stack.Protected guard={!signedIn}>

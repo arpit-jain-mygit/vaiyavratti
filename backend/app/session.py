@@ -47,5 +47,12 @@ def email_for_token(token: str) -> str | None:
     return item["email"]
 
 
+def email_from_header(authorization: str | None) -> str | None:
+    """The email behind "Authorization: Bearer <token>", or None if the token is missing or unknown."""
+    prefix = "Bearer "
+    token = authorization[len(prefix):].strip() if authorization and authorization.startswith(prefix) else ""
+    return email_for_token(token)
+
+
 def end_session(token: str) -> None:
     get_table().delete_item(Key=_key(token))

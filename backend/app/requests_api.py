@@ -20,7 +20,7 @@ from pydantic import BaseModel, Field
 
 from app.db import get_table
 from app.roles import AUSHADHI_ADMIN, PLATFORM_ADMIN, get_role
-from app.session import email_for_token
+from app.session import email_from_header
 
 router = APIRouter(prefix="/requests", tags=["requests"])
 
@@ -35,13 +35,24 @@ DEFAULT_STATUS = "review"
 ROLES_THAT_MANAGE_REQUESTS = (AUSHADHI_ADMIN, PLATFORM_ADMIN)
 
 
+# The kinds of seva a request can be for. Requests saved before this existed were all for medicine.
+Category = Literal["medicine", "ahar_vihar", "shastra", "other"]
+DEFAULT_CATEGORY = "medicine"
+
+# Empty, or a phone number: digits with an optional + in front
+MOBILE_PATTERN = r"^(\+?[0-9]{10,15})?$"
+
+
 class RequestIn(BaseModel):
     """What the browser sends. The id is made in the browser, like the prototype does."""
     id: str = Field(min_length=1, max_length=40)
     sadhu: str = Field(min_length=1, max_length=200)
+    category: Category = DEFAULT_CATEGORY
+    # What is needed: the medicine and quantity, or free text for the other kinds
     med: str = Field(min_length=1, max_length=300)
     place: str = Field(default="", max_length=300)
     name: str = Field(default="", max_length=200)
+    mobile: str = Field(default="", pattern=MOBILE_PATTERN)
     sent: str = Field(min_length=1, max_length=60)
 
 
@@ -55,9 +66,11 @@ def _to_item(req: RequestIn, owner: str) -> dict:
         # The signed-in email, from the session and never from the browser. Not in API responses.
         "owner": owner,
         "sadhu": req.sadhu,
+        "category": req.category,
         "med": req.med,
         "place": req.place,
         "name": req.name,
+        "mobile": req.mobile,
         "sent": req.sent,
         "status": DEFAULT_STATUS,
         "created_at": created_at,
@@ -68,12 +81,14 @@ def _to_public(item: dict) -> dict:
     # Hide the key fields from the API response
     public = {k: item[k] for k in ("id", "sadhu", "med", "place", "name", "sent", "created_at")}
     public["status"] = item.get("status", DEFAULT_STATUS)
+    public["category"] = item.get("category", DEFAULT_CATEGORY)
+    public["mobile"] = item.get("mobile", "")
     return public
 
 
 @router.post("", status_code=201)
 def create_request(body: RequestIn, authorization: str | None = Header(default=None)):
-    email = _signed_in_email(authorization)
+    email = email_from_header(authorization)
     if not email:
         return JSONResponse(status_code=401, content={"detail": "Not signed in."})
     item = _to_item(body, owner=email)
@@ -102,13 +117,6 @@ def _decode_cursor(cursor: str) -> dict:
     if not valid:
         raise HTTPException(status_code=400, detail="Bad cursor")
     return key
-
-
-def _signed_in_email(authorization: str | None) -> str | None:
-    # The email behind "Authorization: Bearer <token>", or None if the token is missing or unknown
-    prefix = "Bearer "
-    token = authorization[len(prefix):].strip() if authorization and authorization.startswith(prefix) else ""
-    return email_for_token(token)
 
 
 def _page_of_all(start: dict | None, limit: int) -> tuple[list[dict], dict | None]:
@@ -156,7 +164,7 @@ def list_requests(
     limit: int = Query(PAGE_SIZE, ge=1, le=MAX_PAGE_SIZE),
     authorization: str | None = Header(default=None),
 ):
-    email = _signed_in_email(authorization)
+    email = email_from_header(authorization)
     if not email:
         return JSONResponse(status_code=401, content={"detail": "Not signed in."})
     if scope == "all" and get_role(email) not in ROLES_THAT_MANAGE_REQUESTS:
@@ -202,7 +210,7 @@ def update_status(
     authorization: str | None = Header(default=None),
 ):
     # Only the Aushadhi admin (or platform admin) may change a status
-    email = _signed_in_email(authorization)
+    email = email_from_header(authorization)
     if not email:
         return JSONResponse(status_code=401, content={"detail": "Not signed in."})
     if get_role(email) not in ROLES_THAT_MANAGE_REQUESTS:

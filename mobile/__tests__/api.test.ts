@@ -1,7 +1,9 @@
 import { resolveApiBase } from '@/api/base-url';
 import { ApiError, callApi, setApiToken, setExpiredHandler } from '@/api/client';
 import { findRequest, newRequestId } from '@/api/requests';
-import { matching } from '@/data/search';
+import { parseMobile } from '@/data/mobile-number';
+import { SADHUS } from '@/data/sadhus';
+import { matching, textMatches } from '@/data/search';
 
 const answer = (status: number, body: unknown = {}) => ({ ok: status < 400, status, json: async () => body }) as Response;
 const fetchMock = jest.fn();
@@ -78,4 +80,39 @@ it('search finds a Hindi name however its letters were typed', () => {
   expect(matching(options, '\u0926\u0943\u095D')).toHaveLength(1);
   expect(matching(options, '\u0926\u0943\u0922\u093C')).toHaveLength(1);
   expect(matching(options, options[0].name)).toHaveLength(0);
+});
+
+it.each([
+  ['yogsagar', '2'],
+  ['Yog Sagar', '2'],
+  ['samaysagar', '1'],
+  ['samay sagar', '1'],
+  ['gurumati', '11'],
+  ['pariksha', '21'],
+  ['sudhasagar', '9'],
+  ['dridhmati', '12'],
+  ['योगसागर', '2'],
+])('search for %s finds the right name', (query, id) => {
+  expect(SADHUS.filter((s) => textMatches(s.name, query)).map((s) => s.id)).toContain(id);
+});
+
+it('search finds every city in the directory by its English name', () => {
+  const english = [
+    'bhopal', 'nagpur', 'ranchi', 'mysore', 'mysuru', 'dehradun', 'raipur', 'hyderabad', 'lucknow', 'vadodara', 'jodhpur', 'kanpur', 'patna',
+    'guwahati', 'ajmer', 'udaipur', 'bhilwara', 'hubli', 'shimla', 'madurai', 'varanasi',
+  ];
+  const cities = new Set(SADHUS.flatMap((s) => s.city ?? []));
+  const found = english.map((name) => [...cities].filter((city) => textMatches(city, name)));
+  expect(english.filter((_, i) => found[i].length !== 1)).toEqual([]);
+  expect(new Set(found.flat())).toEqual(cities);
+});
+
+it('search does not match unrelated names', () => {
+  expect(SADHUS.filter((s) => textMatches(s.name, 'yogsagar'))).toHaveLength(1);
+  expect(SADHUS.filter((s) => textMatches(s.name, 'xyz'))).toHaveLength(0);
+});
+
+it('mobile numbers are accepted in the usual ways of writing them', () => {
+  for (const text of ['9821012345', '98210 12345', '098210-12345', '+91 98210 12345']) expect(parseMobile(text)).toBe('+919821012345');
+  for (const text of ['', '12345', '1234567890', '98210123456']) expect(parseMobile(text)).toBeNull();
 });
