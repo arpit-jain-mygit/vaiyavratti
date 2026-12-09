@@ -5,6 +5,7 @@ import Animated, { interpolate, useAnimatedStyle } from 'react-native-reanimated
 import { Avatar } from '@/components/avatar';
 import { Hero } from '@/components/hero';
 import { Icon } from '@/components/icon';
+import { IconBadge } from '@/components/rich';
 import { ServiceTile } from '@/components/service-tile';
 import { AppText } from '@/components/ui';
 import { useLoop } from '@/components/use-loop';
@@ -40,6 +41,14 @@ export default function HomeScreen() {
             <AppText style={styles.small}>विहार और दर्शन की जानकारी</AppText>
           </View>
           <Arrow />
+        </Pressable>
+        <Pressable accessibilityRole="link" accessibilityLabel="हमारा उद्देश्य" onPress={() => router.navigate('/about')} style={styles.directory}>
+          <IconBadge name="heart" tone="gold" size={36} />
+          <View style={styles.fill}>
+            <AppText weight="bold">हमारा उद्देश्य</AppText>
+            <AppText style={styles.small}>अभियान के बारे में जानें और साझा करें</AppText>
+          </View>
+          <Icon name="next" color={colors.gold} size={20} />
         </Pressable>
       </View>
     </ScrollView>

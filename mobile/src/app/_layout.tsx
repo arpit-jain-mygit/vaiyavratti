@@ -63,6 +63,11 @@ function Screens() {
             <Stack.Screen name="login" options={{ title: 'लॉगिन', header: () => <TopBar title="लॉगिन" /> }} />
             <Stack.Screen name="signup" options={{ title: 'जुड़ें', header: () => <TopBar title="जुड़ें" /> }} />
           </Stack.Protected>
+          {/* Open to everyone, so it can be shared as a link or a QR code */}
+          <Stack.Screen
+            name="about"
+            options={{ title: 'हमारा उद्देश्य', header: () => <TopBar title="हमारा उद्देश्य" back={signedIn ? HOME : { label: 'लॉगिन', to: '/login' }} /> }}
+          />
         </Stack>
       </View>
     </View>

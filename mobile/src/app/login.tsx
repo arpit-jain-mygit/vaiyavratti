@@ -77,6 +77,9 @@ export default function LoginScreen() {
       )}
       </Card>
       {notice ? <Notice tone={notice.tone}>{notice.text}</Notice> : null}
+      <Pressable accessibilityRole="link" onPress={() => router.navigate('/about')} style={styles.link}>
+        <AppText weight="semibold" style={styles.linkText}>हमारा उद्देश्य जानें</AppText>
+      </Pressable>
     </FormPage>
   );
 }

@@ -1,3 +1,4 @@
+/* global jest */
 // Tests run without a phone. Reanimated 4 cannot start in Jest (it asks the phone for CSS animations),
 // so screens get a stand-in that draws everything in place, without motion.
 jest.mock('react-native-reanimated', () => {
