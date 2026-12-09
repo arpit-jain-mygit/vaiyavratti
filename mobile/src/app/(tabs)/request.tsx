@@ -1,28 +1,29 @@
-// Ask for any kind of seva. /request?category=... chooses the kind.
-// Medicine has its own form, so its tile opens /request-medicine, the same as on the home screen.
+// Ask for a kind of seva other than medicine. /request?category=... says which; it is chosen from the
+// home screen tiles or the अनुरोध menu in the bottom bar. Medicine has its own form at /request-medicine.
 import { LinearGradient } from 'expo-linear-gradient';
 import { useIsFocused, useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import type { Category } from '@/api/requests';
 import { useSendRequest } from '@/api/use-send-request';
 import { FormPage } from '@/components/form-page';
 import { Icon } from '@/components/icon';
-import { Card, Intro, Reveal, SectionTitle } from '@/components/rich';
+import { Card, Mandala, Reveal, SectionTitle } from '@/components/rich';
 import { AppText, Button, Field, Notice } from '@/components/ui';
 import { CATEGORIES } from '@/data/categories';
 import { parseMobile } from '@/data/mobile-number';
 import { colors } from '@/theme';
 
-// Each visit starts with an empty form
+// Each visit, and each change of kind, starts with an empty form
 export default function RequestScreen() {
-  return useIsFocused() ? <RequestForm /> : null;
+  const params = useLocalSearchParams<{ category?: string }>();
+  const kind = CATEGORIES.find((c) => c.key === params.category && c.key !== 'medicine') ?? CATEGORIES[0];
+  return useIsFocused() ? <RequestForm key={kind.key} kind={kind} /> : null;
 }
 
-function RequestForm() {
+function RequestForm({ kind }: { kind: (typeof CATEGORIES)[number] }) {
   const router = useRouter();
-  const params = useLocalSearchParams<{ category?: string }>();
-  const [category, setCategory] = useState<Category>(CATEGORIES.find((c) => c.key === params.category && c.key !== 'medicine')?.key ?? 'ahar_vihar');
+  const category: Category = kind.key;
   const [form, setForm] = useState({ sadhu: '', need: '', name: '', mobile: '' });
   const [showErrors, setShowErrors] = useState(false);
   const { busy, failure, send } = useSendRequest(() => router.replace('/done'));
@@ -40,31 +41,16 @@ function RequestForm() {
 
   return (
     <FormPage style={styles.page}>
-      <Reveal><Intro icon="heart">समन्वयक हर अनुरोध की जाँच करके ही व्यवस्था करेंगे।</Intro></Reveal>
-      <SectionTitle>किस प्रकार की वैयावृत्य</SectionTitle>
-      <View accessibilityRole="radiogroup" accessibilityLabel="किस प्रकार की वैयावृत्य" style={styles.grid}>
-        {CATEGORIES.map(({ key, title, icon, gradient, shadow }, order) => {
-          const on = key === category;
-          return (
-            <Reveal key={key} order={order + 1} style={styles.cell}>
-              <Pressable
-                accessibilityRole="radio" accessibilityLabel={title} accessibilityState={{ checked: on }}
-                onPress={() => (key === 'medicine' ? router.navigate('/request-medicine') : setCategory(key))} style={({ pressed }) => [styles.kind, on && { boxShadow: `0 6px 14px ${shadow}` }, pressed && styles.pressed]}
-              >
-                <LinearGradient
-                  colors={on ? gradient : ['#ffffff', '#ffffff', '#fdfaf3']} locations={[0, 0.6, 1]}
-                  start={{ x: 0.2, y: 0 }} end={{ x: 0.8, y: 1 }} style={[styles.kindInner, !on && styles.kindOff]}
-                >
-                  <View style={[styles.kindIcon, { backgroundColor: on ? 'rgba(255,255,255,0.2)' : gradient[0] + '22' }]}>
-                    <Icon name={on ? 'check' : icon} color={on ? colors.white : gradient[1]} size={16} strokeWidth={on ? 3 : 2} />
-                  </View>
-                  <AppText weight="semibold" style={[styles.kindText, { color: on ? colors.white : colors.text }]}>{title}</AppText>
-                </LinearGradient>
-              </Pressable>
-            </Reveal>
-          );
-        })}
-      </View>
+      <Reveal>
+        <LinearGradient colors={kind.gradient} locations={[0, 0.6, 1]} start={{ x: 0.2, y: 0 }} end={{ x: 0.8, y: 1 }} style={[styles.kind, { boxShadow: `0 6px 14px ${kind.shadow}` }]}>
+          <Mandala color={colors.white} style={styles.kindMandala} />
+          <View style={styles.kindIcon}><Icon name={kind.icon} color={colors.white} size={20} /></View>
+          <View style={styles.fill}>
+            <AppText weight="bold" accessibilityRole="header" style={styles.kindTitle}>{kind.title}</AppText>
+            <AppText style={styles.kindText}>समन्वयक हर अनुरोध की जाँच करके ही व्यवस्था करेंगे।</AppText>
+          </View>
+        </LinearGradient>
+      </Reveal>
       <SectionTitle>अनुरोध</SectionTitle>
       <Card style={styles.group}>
         <Field label="साधु" value={form.sadhu} onChangeText={set('sadhu')} maxLength={200} error={showErrors && !sadhu ? 'साधु का नाम लिखें।' : undefined} />
@@ -91,15 +77,13 @@ function RequestForm() {
 }
 
 const styles = StyleSheet.create({
+  fill: { flex: 1 },
   page: { gap: 12 },
-  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
-  cell: { flexBasis: '47%', flexGrow: 1 },
-  kind: { flex: 1, borderRadius: 14 },
-  kindInner: { flex: 1, minHeight: 58, flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 10, paddingVertical: 8, borderRadius: 14 },
-  kindOff: { borderWidth: 1, borderColor: colors.cardLine },
-  kindIcon: { width: 30, height: 30, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },
-  kindText: { flex: 1, fontSize: 13.5, lineHeight: 19 },
-  pressed: { transform: [{ scale: 0.97 }] },
+  kind: { flexDirection: 'row', alignItems: 'center', gap: 12, borderRadius: 16, padding: 14, overflow: 'hidden' },
+  kindMandala: { right: -40, top: -40, width: 130, height: 130, opacity: 0.18 },
+  kindIcon: { width: 40, height: 40, borderRadius: 12, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(255,255,255,0.2)' },
+  kindTitle: { fontSize: 16, color: colors.white },
+  kindText: { fontSize: 13, lineHeight: 19, color: 'rgba(255,255,255,0.85)' },
   group: { gap: 12 },
   need: { minHeight: 96, lineHeight: 24, textAlignVertical: 'top' },
   send: { marginTop: 'auto' },

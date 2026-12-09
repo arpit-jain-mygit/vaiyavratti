@@ -123,10 +123,16 @@ describe('general form', () => {
 });
 
 describe('kinds of seva', () => {
-  it('opens the medicine form for औषधि और स्वास्थ्य, the same as the home screen', async () => {
+  it('shows the kind chosen in the menu, with no tiles to choose again', async () => {
+    mockParams = { category: 'shastra' };
     await render(<RequestScreen />);
-    expect(screen.getByRole('radio', { name: 'आहार और विहार' }).props.accessibilityState.checked).toBe(true);
-    await fireEvent.press(screen.getByRole('radio', { name: 'औषधि और स्वास्थ्य' }));
-    expect(mockNavigate).toHaveBeenCalledWith('/request-medicine');
+    expect(screen.getByRole('header', { name: 'शास्त्र और सामग्री' })).toBeTruthy();
+    expect(screen.queryByRole('radio')).toBeNull();
+  });
+
+  it('starts on आहार और विहार when no kind is given, and never shows the medicine kind here', async () => {
+    mockParams = { category: 'medicine' };
+    await render(<RequestScreen />);
+    expect(screen.getByRole('header', { name: 'आहार और विहार' })).toBeTruthy();
   });
 });

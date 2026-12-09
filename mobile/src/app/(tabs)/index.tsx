@@ -9,7 +9,7 @@ import { IconBadge } from '@/components/rich';
 import { ServiceTile } from '@/components/service-tile';
 import { AppText } from '@/components/ui';
 import { useLoop } from '@/components/use-loop';
-import { CATEGORIES } from '@/data/categories';
+import { CATEGORIES, requestPathFor } from '@/data/categories';
 import { SADHUS, titleLetter } from '@/data/sadhus';
 import { colors } from '@/theme';
 
@@ -26,7 +26,7 @@ export default function HomeScreen() {
           {CATEGORIES.map(({ key, ...tile }, order) => (
             <ServiceTile
               key={key} {...tile} order={order} featured={key === 'medicine'}
-              onPress={() => router.navigate(key === 'medicine' ? '/request-medicine' : { pathname: '/request', params: { category: key } })}
+              onPress={() => router.navigate(requestPathFor(key))}
             />
           ))}
         </View>

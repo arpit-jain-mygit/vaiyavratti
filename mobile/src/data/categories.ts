@@ -10,3 +10,7 @@ export const CATEGORIES: { key: Category; title: string; subtitle: string; icon:
 ];
 
 export const categoryTitle = (key: Category) => CATEGORIES.find((c) => c.key === key)?.title ?? '';
+
+// Where each kind of seva is asked for. Medicine has its own form; the others share /request.
+export const requestPathFor = (key: Category) =>
+  key === 'medicine' ? ('/request-medicine' as const) : ({ pathname: '/request', params: { category: key } } as const);

@@ -48,3 +48,17 @@ it('has no join tab, because joining is part of sign-up', async () => {
   await render(<BottomBar page="index" />);
   expect(screen.getAllByRole('tab').map((t) => t.props.accessibilityLabel)).toEqual(['होम', 'साधु', 'अनुरोध']);
 });
+
+it('opens a menu of the four kinds of seva from अनुरोध, each going to its own form', async () => {
+  await render(<BottomBar page="index" />);
+  await fireEvent.press(screen.getByRole('tab', { name: 'अनुरोध' }));
+  for (const kind of ['आहार और विहार', 'औषधि और स्वास्थ्य', 'शास्त्र और सामग्री', 'अन्य वैयावृत्य']) {
+    expect(screen.getByRole('button', { name: kind })).toBeTruthy();
+  }
+  await fireEvent.press(screen.getByRole('button', { name: 'औषधि और स्वास्थ्य' }));
+  expect(mockNavigate).toHaveBeenCalledWith('/request-medicine');
+  expect(screen.queryByRole('button', { name: 'आहार और विहार' })).toBeNull();
+  await fireEvent.press(screen.getByRole('tab', { name: 'अनुरोध' }));
+  await fireEvent.press(screen.getByRole('button', { name: 'शास्त्र और सामग्री' }));
+  expect(mockNavigate).toHaveBeenCalledWith({ pathname: '/request', params: { category: 'shastra' } });
+});
