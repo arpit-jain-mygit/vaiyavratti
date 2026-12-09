@@ -7,13 +7,16 @@ Storage: the single DynamoDB table (see db.py).
 """
 from datetime import datetime, timezone
 
+from boto3.dynamodb.conditions import Key
+from botocore.exceptions import ClientError
 from fastapi import APIRouter, Header
 from fastapi.responses import JSONResponse
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, EmailStr, Field
 
 from app.db import get_table, query_all
+from app.otp import normalise_email
 from app.roles import PLATFORM_ADMIN, get_role
-from app.session import email_from_header
+from app.session import create_session, email_from_header
 
 router = APIRouter(prefix="/volunteers", tags=["volunteers"])
 
@@ -69,6 +72,44 @@ def save_registration(body: VolunteerIn, authorization: str | None = Header(defa
         ExpressionAttributeValues={":n": body.name, ":c": body.city, ":k": body.country, ":m": body.mobile, ":t": now},
     )
     return {"registration": body.model_dump()}
+
+
+class SignupIn(VolunteerIn):
+    email: EmailStr
+
+
+def _email_is_known(email: str) -> bool:
+    """True when this email already has an account: a registration, a role, or a login."""
+    table = get_table()
+    if table.get_item(Key=_key(email)).get("Item"):
+        return True
+    # Roles and the list of a person's logins are both kept under USER#<email>
+    found = table.query(
+        KeyConditionExpression=Key("PK").eq(f"USER#{email}"), Limit=1, ProjectionExpression="PK",
+    )
+    return bool(found.get("Items"))
+
+
+@router.post("/signup", status_code=201)
+def sign_up(body: SignupIn):
+    """Join without an email code, for now. Only for a new email: someone who already has an account
+    logs in with a code, so nobody can enter another person's account by typing their email."""
+    email = normalise_email(body.email)
+    if _email_is_known(email):
+        return JSONResponse(status_code=409, content={"detail": "This email has already joined. Log in instead."})
+    now = datetime.now(timezone.utc).isoformat()
+    details = {"name": body.name, "city": body.city, "country": body.country, "mobile": body.mobile}
+    try:
+        get_table().put_item(
+            Item={**_key(email), **details, "joined_at": now, "updated_at": now},
+            # Two sign-ups for the same email at once: only the first one counts
+            ConditionExpression="attribute_not_exists(PK)",
+        )
+    except ClientError as exc:
+        if exc.response["Error"]["Code"] != "ConditionalCheckFailedException":
+            raise
+        return JSONResponse(status_code=409, content={"detail": "This email has already joined. Log in instead."})
+    return {"token": create_session(email), "registration": details}
 
 
 @router.get("")

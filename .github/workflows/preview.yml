@@ -4,6 +4,7 @@ name: Preview branch
 #  - the static prototype: index.html in the branch's folder (unchanged)
 #  - the real app: the Angular build in <folder>/app/, served by its own API
 #    Lambda (one per branch) that uses its own DynamoDB table
+#  - the Expo app's web build in <folder>/expo/, using the same API
 # Everything for a branch is named from the same slug, so teardown can find it.
 on:
   push:
@@ -94,7 +95,8 @@ jobs:
         env:
           # Secrets and mail settings come from GitHub, so each deploy keeps them
           OTP_SECRET: ${{ secrets.OTP_SECRET }}
-          MAIL_MODE: ${{ vars.MAIL_MODE || 'log' }}
+          # Real emails through Amazon SES, as on dev. Set MAIL_MODE to "log" to only write codes to the Lambda log.
+          MAIL_MODE: ${{ vars.MAIL_MODE || 'ses' }}
           SES_FROM_EMAIL: ${{ vars.SES_FROM_EMAIL }}
         run: |
           set -euo pipefail
@@ -171,6 +173,29 @@ jobs:
           aws s3 sync frontend/dist/frontend/browser "s3://$PREVIEW_BUCKET/$SLUG/app/" \
             --delete --cache-control "no-cache" --only-show-errors
 
+      - name: Build the Expo app for this branch
+        working-directory: mobile
+        env:
+          EXPO_PUBLIC_API_URL: ${{ env.API_URL }}
+        run: |
+          set -euo pipefail
+          npm ci
+          # The Expo app lives under /<slug>/expo/ on the preview site (the file is changed here, not committed)
+          node -e "const fs=require('fs');const c=JSON.parse(fs.readFileSync('app.json','utf8'));c.expo.experiments.baseUrl='/'+process.env.SLUG+'/expo';fs.writeFileSync('app.json',JSON.stringify(c,null,2))"
+          npx expo export --platform web --output-dir dist
+
+      - name: Upload the Expo app to the preview folder
+        run: |
+          set -euo pipefail
+          aws s3 sync mobile/dist "s3://$PREVIEW_BUCKET/$SLUG/expo/" --delete --cache-control "no-cache" --only-show-errors
+          # The preview site has no routing rule, so the app's one page is also stored at its start address
+          # and at each fixed screen address. Screens with an ID (a request, a sadhu) open by tapping, not by reloading.
+          for screen in "" login signup directory request request-medicine my-requests my-details done aushadhi volunteers delete-account; do
+            aws s3api put-object --bucket "$PREVIEW_BUCKET" --key "$SLUG/expo/$screen" --body mobile/dist/index.html \
+              --content-type "text/html; charset=utf-8" --cache-control "no-cache" >/dev/null
+          done
+          echo "EXPO_URL=$PREVIEW_BASE_URL/$SLUG/expo/" >> "$GITHUB_ENV"
+
       - name: Smoke test the prototype and the app
         working-directory: tests/smoke
         env:
@@ -187,7 +212,9 @@ jobs:
           echo "$health" | grep -q '"db":"ok"'
           page=$(curl -fsS "$APP_URL")
           echo "$page" | grep -q "<app-root"
-          echo "API and app answer"
+          curl -fsS "$EXPO_URL" | grep -q 'id="root"'
+          curl -fsS "${EXPO_URL}signup" | grep -q 'id="root"'
+          echo "API, app and Expo app answer"
 
       - name: Write the preview links
         run: |
@@ -195,5 +222,6 @@ jobs:
             echo "### Preview ready"
             echo "Prototype: $PREVIEW_URL"
             echo "Real app:  $APP_URL"
+            echo "Expo app:  $EXPO_URL"
             echo "API:       $API_URL"
           } >> "$GITHUB_STEP_SUMMARY"

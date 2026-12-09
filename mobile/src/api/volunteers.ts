@@ -18,6 +18,10 @@ export const myRegistration = async () => (await callApi<Answer>('/volunteers/me
 export const saveRegistration = (registration: Registration) =>
   callApi<Answer>('/volunteers/me', { method: 'PUT', body: registration });
 
+// Join without an email code (for now). Answers 409 when the email already joined: that person logs in instead.
+export const signUp = (registration: Registration, email: string) =>
+  callApi<{ token: string; registration: Registration }>('/volunteers/signup', { method: 'POST', body: { ...registration, email } });
+
 export interface Volunteer extends Registration {
   email: string;
   joined_at: string;
