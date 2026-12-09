@@ -2,10 +2,8 @@
 import { useRouter } from 'expo-router';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { useRequestList } from '@/api/use-request-list';
-import { cardStyle, RequestList, RequestSummary } from '@/components/request-list';
+import { cardStyle, RequestList, RequestSummary, smallText } from '@/components/request-list';
 import { AppText, Button } from '@/components/ui';
-import { stageOf } from '@/data/status';
-import { colors } from '@/theme';
 
 export default function MyRequestsScreen() {
   const router = useRouter();
@@ -13,20 +11,17 @@ export default function MyRequestsScreen() {
   return (
     <RequestList
       list={list}
-      header={<Button label="नया अनुरोध करें" onPress={() => router.push('/request')} />}
       empty={
         <View style={styles.empty}>
           <AppText weight="bold" style={styles.title}>अभी कोई अनुरोध नहीं है</AppText>
-          <AppText style={styles.text}>जब आप अनुरोध करेंगे, वह यहाँ दिखेगा।</AppText>
+          <AppText weight="semibold" style={[smallText, styles.text]}>जब आप औषधि का अनुरोध करेंगे, वह यहाँ दिखेगा।</AppText>
+          <Button label="नया अनुरोध करें" kind="small" onPress={() => router.navigate('/request')} style={styles.ask} />
         </View>
       }
       renderItem={(request) => (
-        <Pressable
-          accessibilityRole="button" accessibilityLabel={`${request.sadhu}, ${request.med}, ${stageOf(request.status).label}`}
-          onPress={() => router.push({ pathname: '/requests/[id]', params: { id: request.id } })}
-          style={({ pressed }) => [cardStyle, pressed && { backgroundColor: '#faf9f5' }]}
-        >
-          <RequestSummary request={request} />
+        <Pressable accessibilityRole="link" onPress={() => router.navigate({ pathname: '/requests/[id]', params: { id: request.id } })} style={cardStyle}>
+          <RequestSummary request={request} canCopy />
+          <AppText weight="semibold" style={[smallText, styles.text]}>{request.sent}</AppText>
         </Pressable>
       )}
     />
@@ -34,7 +29,8 @@ export default function MyRequestsScreen() {
 }
 
 const styles = StyleSheet.create({
-  empty: { paddingVertical: 48, gap: 8, alignItems: 'center' },
+  empty: { alignItems: 'center', paddingVertical: 40, paddingHorizontal: 12 },
   title: { fontSize: 16 },
-  text: { color: colors.muted, textAlign: 'center' },
+  text: { marginTop: 6 },
+  ask: { marginTop: 14 },
 });

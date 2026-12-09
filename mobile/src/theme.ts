@@ -21,6 +21,3 @@ export const fonts = {
   bold: 'NotoSansDevanagari_700Bold',
   display: 'TiroDevanagariHindi_400Regular',
 } as const;
-
-// On a wide browser window the app stays this wide, in the middle
-export const MAX_WIDTH = 480;

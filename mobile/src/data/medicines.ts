@@ -1,3 +1,6 @@
+// Choosing this one clears the field, so the person can type another name
+export const OTHER_MEDICINE = 'अन्य (खुद लिखें)';
+
 // Suggestions only: the form also accepts any other medicine the person types
 export const MEDICINES = [
   'अर्जुन की छाल',
@@ -9,6 +12,7 @@ export const MEDICINES = [
   'गिलोय (अर्क)',
   'सौंफ',
   'अजवाइन',
+  OTHER_MEDICINE,
 ];
 
 export const QUANTITIES = ['50 gms', '100 gms', '200 gms', '250 gms', '500 gms', '1 kg'];

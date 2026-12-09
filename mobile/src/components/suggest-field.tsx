@@ -1,58 +1,88 @@
-// A text field that offers matching names while the person types. Any other text is accepted too.
+// A text field that opens a list of matching names below it. Any other text is accepted too.
 import { useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
-import { matching } from '@/data/search';
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { pickName, textMatches } from '@/data/search';
 import { colors } from '@/theme';
 import { Avatar } from './avatar';
+import { Icon } from './icon';
 import { AppText, Field } from './ui';
+
+interface Option {
+  name: string;
+  // With details the row also shows a photo (or letter) and a second line
+  details?: { photo?: number; letter: string; note: string };
+}
 
 interface Props {
   label: string;
   placeholder: string;
   value: string;
   onChange: (value: string) => void;
-  options: { name: string; photo?: number }[];
-  showPhotos?: boolean;
+  options: Option[];
+  listHeight: number;
   error?: string;
   maxLength: number;
+  // When the typed text names one of the options, put the option's own spelling in its place
+  pickTyped?: boolean;
 }
 
-export function SuggestField({ label, placeholder, value, onChange, options, showPhotos = false, error, maxLength }: Props) {
+export function SuggestField({ label, placeholder, value, onChange, options, listHeight, error, maxLength, pickTyped = false }: Props) {
   const [open, setOpen] = useState(false);
-  const matches = open ? matching(options, value) : [];
+  const pick = () => {
+    const name = pickTyped ? pickName(options.map((o) => o.name), value) : null;
+    if (name && name !== value) onChange(name);
+  };
+  const matches = open ? options.filter((o) => textMatches(o.name, value)) : [];
   return (
-    <View>
+    // Above the fields that follow, so the list covers them
+    <View style={open && styles.front}>
       <Field
-        label={label} placeholder={placeholder} value={value} error={error} maxLength={maxLength} autoCorrect={false} autoComplete="off"
+        label={label} hideLabel placeholder={placeholder} value={value} error={error} maxLength={maxLength} autoCorrect={false} autoComplete="off"
+        style={styles.input}
         onFocus={() => setOpen(true)}
         // A browser moves focus before the tap on a suggestion arrives, so the list waits a moment before closing
-        onBlur={() => setTimeout(() => setOpen(false), 250)}
-        onSubmitEditing={() => setOpen(false)}
+        onBlur={() => { pick(); setTimeout(() => setOpen(false), 250); }}
+        onSubmitEditing={() => { pick(); setOpen(false); }}
         onChangeText={(text) => { onChange(text); setOpen(true); }}
       />
+      {value ? (
+        <Pressable accessibilityRole="button" accessibilityLabel="साफ़ करें" hitSlop={8} onPress={() => onChange('')} style={styles.clear}>
+          <Icon name="clear" color={colors.green} size={14} strokeWidth={2.5} />
+        </Pressable>
+      ) : null}
       {matches.length > 0 ? (
-        <View style={styles.list}>
-          {matches.map((option) => (
+        <ScrollView style={[styles.list, { maxHeight: listHeight }]} keyboardShouldPersistTaps="handled" nestedScrollEnabled>
+          {matches.map(({ name, details }) => (
             <Pressable
-              key={option.name} accessibilityRole="button" accessibilityLabel={option.name}
-              onPress={() => { onChange(option.name); setOpen(false); }}
+              key={name} accessibilityRole="button" accessibilityLabel={name}
+              onPress={() => { onChange(name); setOpen(false); }}
               style={({ pressed }) => [styles.row, pressed && { backgroundColor: colors.greenSoft }]}
             >
-              {showPhotos ? <Avatar name={option.name} photo={option.photo} size={38} /> : null}
-              <AppText style={styles.name}>{option.name}</AppText>
+              {details ? <Avatar letter={details.letter} photo={details.photo} size={40} /> : null}
+              <View style={styles.text}>
+                <AppText weight={details ? 'semibold' : 'regular'}>{name}</AppText>
+                {details ? <AppText style={styles.note}>{details.note}</AppText> : null}
+              </View>
             </Pressable>
           ))}
-        </View>
+        </ScrollView>
       ) : null}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  list: { marginTop: 4, borderWidth: 1, borderColor: colors.fieldLine, borderRadius: 12, overflow: 'hidden' },
-  row: {
-    flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 48, paddingHorizontal: 12, paddingVertical: 6,
-    borderBottomWidth: 1, borderBottomColor: colors.line,
+  front: { zIndex: 6 },
+  input: { paddingRight: 44 },
+  clear: {
+    position: 'absolute', right: 8, top: 10, width: 28, height: 28, borderRadius: 14, backgroundColor: colors.greenSoft,
+    alignItems: 'center', justifyContent: 'center',
   },
-  name: { flex: 1 },
+  list: {
+    position: 'absolute', top: 52, left: 0, right: 0, backgroundColor: colors.white, borderWidth: 1, borderColor: colors.fieldLine,
+    borderRadius: 12, boxShadow: '0 6px 18px rgba(0,0,0,0.12)',
+  },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 12, paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: colors.line },
+  text: { flex: 1, gap: 2 },
+  note: { fontSize: 12, color: colors.muted },
 });

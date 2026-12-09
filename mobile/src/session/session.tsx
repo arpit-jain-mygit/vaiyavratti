@@ -1,6 +1,6 @@
 // Who is signed in. The root layout shows the login screen or the app from this.
 import { createContext, use, useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
-import { endSession, fetchSession, type SessionInfo } from '@/api/auth';
+import { deleteAccount as deleteOnServer, endSession, fetchSession, type SessionInfo } from '@/api/auth';
 import { setApiToken, setExpiredHandler } from '@/api/client';
 import { clearToken, readToken, writeToken } from './token-store';
 
@@ -10,10 +10,12 @@ interface Session {
   status: Status;
   // null until the server has answered, for example when the app opens without internet
   info: SessionInfo | null;
-  // True after the server ended the session, so the login screen can say why
-  expired: boolean;
+  // Why the person is signed out, when it was not a plain log out. The login screen shows it.
+  endedBy: 'expired' | 'deleted' | null;
   signIn: (token: string) => Promise<void>;
   signOut: () => Promise<void>;
+  // Throws when the server did not delete the account. The person then stays signed in.
+  deleteAccount: () => Promise<void>;
   refresh: () => Promise<void>;
 }
 
@@ -22,7 +24,7 @@ const SessionContext = createContext<Session | null>(null);
 export function SessionProvider({ children }: { children: ReactNode }) {
   const [status, setStatus] = useState<Status>('loading');
   const [info, setInfo] = useState<SessionInfo | null>(null);
-  const [expired, setExpired] = useState(false);
+  const [endedBy, setEndedBy] = useState<Session['endedBy']>(null);
 
   const forget = useCallback(async () => {
     setApiToken(null);
@@ -41,7 +43,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     setExpiredHandler(() => {
-      setExpired(true);
+      setEndedBy('expired');
       void forget();
     });
     void (async () => {
@@ -61,7 +63,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     async (token: string) => {
       await writeToken(token);
       setApiToken(token);
-      setExpired(false);
+      setEndedBy(null);
       setStatus('signedIn');
       await refresh();
     },
@@ -71,13 +73,19 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   const signOut = useCallback(async () => {
     // Tell the server first, while the token is still set. Signing out must work offline too.
     await endSession().catch(() => {});
-    setExpired(false);
+    setEndedBy(null);
+    await forget();
+  }, [forget]);
+
+  const deleteAccount = useCallback(async () => {
+    await deleteOnServer();
+    setEndedBy('deleted');
     await forget();
   }, [forget]);
 
   const value = useMemo(
-    () => ({ status, info, expired, signIn, signOut, refresh }),
-    [status, info, expired, signIn, signOut, refresh],
+    () => ({ status, info, endedBy, signIn, signOut, deleteAccount, refresh }),
+    [status, info, endedBy, signIn, signOut, deleteAccount, refresh],
   );
   return <SessionContext value={value}>{children}</SessionContext>;
 }

@@ -4,6 +4,8 @@ import { callApi } from './client';
 export interface Registration {
   name: string;
   city: string;
+  // In Hindi, like भारत. Older registrations come back as भारत.
+  country: string;
   mobile: string;
 }
 

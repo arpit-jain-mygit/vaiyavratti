@@ -1,21 +1,20 @@
 // Admin screen: every request, with buttons to move each one to its next stage.
 // The server checks the role again for the list and for each change.
 import { useState } from 'react';
-import { Linking, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import { isRequestAdmin } from '@/api/auth';
 import { ApiError } from '@/api/client';
 import { updateStatus, type RequestStatus, type SavedRequest } from '@/api/requests';
 import { useRequestList } from '@/api/use-request-list';
-import { Chips } from '@/components/chips';
-import { cardStyle, RequestList, RequestSummary } from '@/components/request-list';
-import { AppText, Button, Notice } from '@/components/ui';
+import { cardStyle, RequestList, RequestSummary, smallText } from '@/components/request-list';
+import { AppText, Notice } from '@/components/ui';
+import { categoryTitle } from '@/data/categories';
 import { formatMobile } from '@/data/mobile-number';
-import { STAGES } from '@/data/status';
+import { CANCELLED, STAGES } from '@/data/status';
 import { useSession } from '@/session/session';
 import { colors } from '@/theme';
 
-const STAGE_OPTIONS = STAGES.map(({ key, label }) => ({ key, label }));
-const FILTERS = [{ key: 'every' as const, label: 'सभी' }, ...STAGE_OPTIONS];
+const FILTERS = [{ key: 'every' as const, label: 'सभी' }, ...STAGES, CANCELLED];
 const NOT_ALLOWED = 'यह पेज केवल एडमिन के लिए है।';
 
 export default function AushadhiAdminScreen() {
@@ -44,39 +43,75 @@ function AllRequests() {
     setSavingId(null);
   }
 
+  const all = list.items ?? [];
   return (
     <RequestList
       list={list}
-      visible={list.items?.filter((r) => filter === 'every' || r.status === filter)}
+      visible={all.filter((r) => filter === 'every' || r.status === filter)}
       header={
         <>
-          <Chips label="स्थिति से छाँटें" options={FILTERS} value={filter} onChange={setFilter} />
+          <View accessibilityRole="radiogroup" accessibilityLabel="स्थिति से छाँटें" style={styles.row}>
+            {FILTERS.map(({ key, label }) => {
+              const on = key === filter;
+              const count = key === 'every' ? all.length : all.filter((r) => r.status === key).length;
+              const text = { fontSize: 13, color: on ? colors.white : colors.muted };
+              return (
+                <Pressable
+                  key={key} accessibilityRole="radio" accessibilityLabel={`${label} ${count}`} accessibilityState={{ checked: on }} hitSlop={3}
+                  onPress={() => setFilter(key)} style={[styles.filter, on && styles.filterOn]}
+                >
+                  <AppText weight="semibold" style={text}>{label}</AppText>
+                  <AppText weight="bold" style={text}>{count}</AppText>
+                </Pressable>
+              );
+            })}
+          </View>
           {problem ? <Notice tone="error">{problem}</Notice> : null}
         </>
       }
-      empty={<AppText style={styles.empty}>इस श्रेणी में कोई अनुरोध नहीं है।</AppText>}
+      empty={<AppText weight="bold" style={styles.empty}>इस श्रेणी में कोई अनुरोध नहीं है</AppText>}
       renderItem={(request) => (
         <View style={cardStyle}>
           <RequestSummary request={request} />
-          <AppText style={styles.small}>{request.place || 'स्थान नहीं लिखा'} · {request.name || 'अनाम'}</AppText>
-          <View style={styles.actions}>
-            {request.mobile ? (
-              <Button label={`फ़ोन करें: ${formatMobile(request.mobile)}`} kind="outline" onPress={() => void Linking.openURL(`tel:${request.mobile}`)} />
-            ) : null}
-            <Chips
-              label="स्थिति बदलें" options={STAGE_OPTIONS} value={request.status} disabled={savingId === request.id}
-              onChange={(status) => void change(request, status)}
-            />
-          </View>
+          <AppText weight="semibold" style={[smallText, styles.details]}>{detailsOf(request)}</AppText>
+          {/* A cancelled request has nothing left to arrange */}
+          {request.status === 'cancelled' ? null : <View style={[styles.row, styles.stages]}>
+            {STAGES.map(({ key, label }) => {
+              const on = key === request.status;
+              const saving = savingId === request.id;
+              return (
+                <Pressable
+                  key={key} accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ selected: on, disabled: saving }} disabled={saving} hitSlop={3}
+                  onPress={() => void change(request, key)} style={[styles.stage, on && styles.stageOn, saving && styles.dim]}
+                >
+                  <AppText weight="bold" style={{ fontSize: 12, color: on ? colors.white : colors.green }}>{label}</AppText>
+                </Pressable>
+              );
+            })}
+          </View>}
         </View>
       )}
     />
   );
 }
 
+// The kind is written only when it is not a medicine
+function detailsOf(r: SavedRequest): string {
+  const kind = r.category === 'medicine' ? '' : categoryTitle(r.category);
+  return [kind, r.place || 'स्थान नहीं लिखा', r.name || 'अनाम', formatMobile(r.mobile), r.sent].filter(Boolean).join(' · ');
+}
+
 const styles = StyleSheet.create({
   body: { padding: 16 },
-  empty: { textAlign: 'center', color: colors.muted, paddingVertical: 40 },
-  small: { fontSize: 13, color: colors.muted },
-  actions: { gap: 10, marginTop: 8 },
+  row: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
+  filter: {
+    flexDirection: 'row', gap: 6, borderWidth: 1, borderColor: colors.fieldLine, borderRadius: 99, paddingVertical: 6, paddingHorizontal: 10, backgroundColor: colors.white,
+  },
+  filterOn: { backgroundColor: colors.green, borderColor: colors.green },
+  empty: { fontSize: 16, textAlign: 'center', paddingVertical: 40 },
+  details: { marginTop: 6 },
+  stages: { marginTop: 10 },
+  stage: { borderWidth: 1, borderColor: colors.green, borderRadius: 8, paddingVertical: 6, paddingHorizontal: 10, backgroundColor: colors.white },
+  stageOn: { backgroundColor: colors.green },
+  dim: { opacity: 0.6 },
 });

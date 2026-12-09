@@ -7,14 +7,19 @@ import { useFonts } from 'expo-font';
 import { SplashScreen, Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { Platform, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { TopBar } from '@/components/top-bar';
 import { SessionProvider, useSession } from '@/session/session';
-import { colors, fonts, MAX_WIDTH } from '@/theme';
+import { colors } from '@/theme';
 
 void SplashScreen.preventAutoHideAsync();
 
 // A page opened from a link or reloaded in the browser still gets a back arrow to the home screen
 export const unstable_settings = { anchor: '(tabs)' };
+
+const HOME = { label: 'होम', to: '/' } as const;
+// A browser window wider than this is on a computer. The app is then shown as a phone in the middle.
+const PHONE_MAX_WIDTH = 480;
 
 export default function RootLayout() {
   return (
@@ -26,6 +31,7 @@ export default function RootLayout() {
 
 function Screens() {
   const { status } = useSession();
+  const { width } = useWindowDimensions();
   const [fontsLoaded, fontError] = useFonts({
     NotoSansDevanagari_400Regular,
     NotoSansDevanagari_600SemiBold,
@@ -45,26 +51,17 @@ function Screens() {
   return (
     <View style={styles.page}>
       <StatusBar style="light" />
-      <View style={styles.app}>
-        <Stack
-          screenOptions={{
-            headerStyle: { backgroundColor: colors.green },
-            headerTintColor: colors.white,
-            headerTitleStyle: { fontFamily: fonts.bold, fontSize: 17 },
-            headerBackButtonDisplayMode: 'minimal',
-            contentStyle: { backgroundColor: colors.white },
-          }}
-        >
+      <View style={[styles.app, Platform.OS === 'web' && width > PHONE_MAX_WIDTH && styles.phone]}>
+        <Stack screenOptions={{ contentStyle: { backgroundColor: colors.white } }}>
           <Stack.Protected guard={signedIn}>
             <Stack.Screen name="(tabs)" options={{ headerShown: false, title: 'होम' }} />
-            <Stack.Screen name="request" options={{ title: 'नया अनुरोध' }} />
-            <Stack.Screen name="sadhu/[id]" options={{ title: 'साधु परिचय' }} />
-            <Stack.Screen name="volunteers" options={{ title: 'जुड़े हुए लोग' }} />
-            <Stack.Screen name="aushadhi" options={{ title: 'सभी अनुरोध' }} />
-            <Stack.Screen name="requests/[id]" options={{ title: 'अनुरोध की स्थिति' }} />
+            <Stack.Screen name="aushadhi" options={{ title: 'औषधि अनुरोध', header: () => <TopBar title="औषधि अनुरोध" back={HOME} /> }} />
+            <Stack.Screen name="volunteers" options={{ title: 'जुड़े हुए लोग', header: () => <TopBar title="जुड़े हुए लोग" back={HOME} /> }} />
+            <Stack.Screen name="delete-account" options={{ title: 'खाता हटाएँ', header: () => <TopBar title="खाता हटाएँ" back={HOME} /> }} />
           </Stack.Protected>
           <Stack.Protected guard={!signedIn}>
-            <Stack.Screen name="login" options={{ title: 'लॉगिन' }} />
+            <Stack.Screen name="login" options={{ title: 'लॉगिन', header: () => <TopBar title="लॉगिन" /> }} />
+            <Stack.Screen name="signup" options={{ title: 'जुड़ें', header: () => <TopBar title="जुड़ें" /> }} />
           </Stack.Protected>
         </Stack>
       </View>
@@ -73,6 +70,7 @@ function Screens() {
 }
 
 const styles = StyleSheet.create({
-  page: { flex: 1, backgroundColor: '#eeece6', alignItems: 'center' },
-  app: { flex: 1, width: '100%', maxWidth: MAX_WIDTH, backgroundColor: colors.white, overflow: 'hidden' },
+  page: { flex: 1, backgroundColor: '#e9e7e1', alignItems: 'center', justifyContent: 'center' },
+  app: { flex: 1, width: '100%', backgroundColor: colors.white, overflow: 'hidden' },
+  phone: { width: 390, maxHeight: 844, boxShadow: '0 4px 24px rgba(0,0,0,0.12)' },
 });

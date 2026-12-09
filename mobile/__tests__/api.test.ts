@@ -3,7 +3,7 @@ import { ApiError, callApi, setApiToken, setExpiredHandler } from '@/api/client'
 import { findRequest, newRequestId } from '@/api/requests';
 import { parseMobile } from '@/data/mobile-number';
 import { SADHUS } from '@/data/sadhus';
-import { matching, textMatches } from '@/data/search';
+import { pickName, textMatches } from '@/data/search';
 
 const answer = (status: number, body: unknown = {}) => ({ ok: status < 400, status, json: async () => body }) as Response;
 const fetchMock = jest.fn();
@@ -75,11 +75,10 @@ it('request IDs carry the year and avoid confusing characters', () => {
 });
 
 it('search finds a Hindi name however its letters were typed', () => {
-  const options = [{ name: 'आर्यिका श्री दृढ़मती माताजी' }, { name: 'मुनि श्री योगसागर जी महाराज' }];
+  const name = 'आर्यिका श्री दृढ़मती माताजी';
   // ढ़ as one character and as ढ + nukta
-  expect(matching(options, '\u0926\u0943\u095D')).toHaveLength(1);
-  expect(matching(options, '\u0926\u0943\u0922\u093C')).toHaveLength(1);
-  expect(matching(options, options[0].name)).toHaveLength(0);
+  expect(textMatches(name, '\u0926\u0943\u095D')).toBe(true);
+  expect(textMatches(name, '\u0926\u0943\u0922\u093C')).toBe(true);
 });
 
 it.each([
@@ -115,4 +114,19 @@ it('search does not match unrelated names', () => {
 it('mobile numbers are accepted in the usual ways of writing them', () => {
   for (const text of ['9821012345', '98210 12345', '098210-12345', '+91 98210 12345']) expect(parseMobile(text)).toBe('+919821012345');
   for (const text of ['', '12345', '1234567890', '98210123456']) expect(parseMobile(text)).toBeNull();
+});
+
+describe('pickName', () => {
+  const cities = ['इंदौर', 'भोपाल', 'लखनऊ', 'सागर', 'सूरत'];
+  it('finds a city typed in Hindi or English letters', () => {
+    expect(pickName(cities, 'इंदौर')).toBe('इंदौर');
+    expect(pickName(cities, ' Indore ')).toBe('इंदौर');
+    expect(pickName(cities, 'bhopal')).toBe('भोपाल');
+    expect(pickName(cities, 'Lucknow')).toBe('लखनऊ');
+  });
+  it('picks nothing for part of a name or a city not in the list', () => {
+    expect(pickName(cities, 'भोपा')).toBeNull();
+    expect(pickName(cities, 'खुरई')).toBeNull();
+    expect(pickName(cities, '')).toBeNull();
+  });
 });

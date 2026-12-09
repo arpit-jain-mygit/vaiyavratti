@@ -12,6 +12,9 @@ export interface Sadhu {
   photo?: number;
 }
 
+// Shown where the trust has not confirmed a detail yet
+export const UNCONFIRMED = 'जाँच बाकी';
+
 // The prototype shows this one temple on every profile
 export const TEMPLE = {
   address: 'DJCHC - Sarovar Jinalaya Digambar Jain Mandir, Plot 194B Vishali Nagar Road, Manjeera Pipeline Rd, Madeenaguda, Hyderabad, Telangana 500049',
@@ -44,3 +47,8 @@ export const SADHUS: Sadhu[] = [
 ];
 
 export const travelLabel = (s: Sadhu) => (s.travelling ? 'विहार में' : 'ठहराव पर');
+
+// "मुनि श्री योगसागर जी महाराज" → "मुनि"
+export const titleOf = (s: Sadhu) => s.name.split(' श्री')[0];
+// Shown when there is no photo: the first letter of the title with its vowel sign, "मु"
+export const titleLetter = (s: Sadhu) => s.name.match(/^.\p{M}*/u)?.[0] ?? '';

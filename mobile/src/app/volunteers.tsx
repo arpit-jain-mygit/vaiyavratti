@@ -7,6 +7,7 @@ import { listVolunteers, type Volunteer } from '@/api/volunteers';
 import { cardStyle } from '@/components/request-list';
 import { AppText, Button, Field, Notice } from '@/components/ui';
 import { formatMobile } from '@/data/mobile-number';
+import { INDIA } from '@/data/places';
 import { textMatches } from '@/data/search';
 import { colors } from '@/theme';
 
@@ -53,7 +54,7 @@ export default function VolunteersScreen() {
       keyboardShouldPersistTaps="handled"
       ListHeaderComponent={
         <View style={styles.header}>
-          <Field label="खोजें" placeholder="नाम या शहर" value={query} onChangeText={setQuery} autoCorrect={false} returnKeyType="search" />
+          <Field label="खोजें" hideLabel placeholder="नाम या शहर से खोजें" value={query} onChangeText={setQuery} autoCorrect={false} returnKeyType="search" />
           <AppText accessibilityLiveRegion="polite" style={styles.small}>{found.length} लोग</AppText>
         </View>
       }
@@ -61,12 +62,10 @@ export default function VolunteersScreen() {
       renderItem={({ item }) => (
         <View style={cardStyle}>
           <AppText weight="bold" style={styles.name}>{item.name}</AppText>
-          <AppText>{item.city}</AppText>
+          <AppText>{item.country && item.country !== INDIA ? `${item.city}, ${item.country}` : item.city}</AppText>
           <AppText selectable style={styles.small}>{item.email}</AppText>
           <AppText style={styles.small}>जुड़ने की तारीख: {joinedOn(item.joined_at)}</AppText>
-          <View style={styles.call}>
-            <Button label={`फ़ोन करें: ${formatMobile(item.mobile)}`} kind="outline" onPress={() => void Linking.openURL(`tel:${item.mobile}`)} />
-          </View>
+          <Button label={`फ़ोन करें: ${formatMobile(item.mobile)}`} kind="small" style={styles.call} onPress={() => void Linking.openURL(`tel:${item.mobile}`)} />
         </View>
       )}
     />
@@ -80,5 +79,5 @@ const styles = StyleSheet.create({
   name: { fontSize: 16 },
   small: { fontSize: 13, color: colors.muted },
   empty: { textAlign: 'center', color: colors.muted, paddingVertical: 40 },
-  call: { marginTop: 8 },
+  call: { marginTop: 8, alignSelf: 'flex-start' },
 });

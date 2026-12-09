@@ -89,6 +89,10 @@ def request_code(email: str, mailer: Mailer) -> None:
     )
 
 
+def forget_code(email: str) -> None:
+    get_table().delete_item(Key=_key(email))
+
+
 def verify_code(email: str, code: str) -> None:
     table = get_table()
     now = int(time.time())

@@ -1,6 +1,6 @@
 // Small building blocks shared by the screens
-import { useId, type ReactNode } from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, Text, TextInput, View, type TextInputProps, type TextProps } from 'react-native';
+import type { ReactNode } from 'react';
+import { ActivityIndicator, Pressable, StyleSheet, Text, TextInput, View, type TextInputProps, type TextProps, type ViewStyle } from 'react-native';
 import { colors, fonts } from '@/theme';
 
 export function AppText({ weight = 'regular', style, ...rest }: TextProps & { weight?: keyof typeof fonts }) {
@@ -11,11 +11,14 @@ interface ButtonProps {
   label: string;
   onPress: () => void;
   busy?: boolean;
-  kind?: 'primary' | 'outline' | 'danger';
+  // small: a narrow button in the middle, for example "load more"
+  kind?: 'primary' | 'outline' | 'danger' | 'small';
+  style?: ViewStyle;
 }
 
-export function Button({ label, onPress, busy = false, kind = 'primary' }: ButtonProps) {
+export function Button({ label, onPress, busy = false, kind = 'primary', style }: ButtonProps) {
   const color = kind === 'primary' ? colors.white : kind === 'danger' ? colors.errorText : colors.green;
+  const small = kind === 'small';
   return (
     <Pressable
       accessibilityRole="button"
@@ -24,29 +27,31 @@ export function Button({ label, onPress, busy = false, kind = 'primary' }: Butto
       disabled={busy}
       onPress={onPress}
       style={({ pressed }) => [
-        styles.button,
-        kind === 'primary' ? styles.primary : { borderWidth: 1, borderColor: color },
+        small ? styles.small : styles.button,
+        kind === 'primary' ? styles.primary : { borderWidth: small ? 1 : 2, borderColor: color },
         (pressed || busy) && styles.dim,
+        style,
       ]}
     >
-      {busy ? <ActivityIndicator color={color} /> : <AppText weight="bold" style={{ color, fontSize: 16 }}>{label}</AppText>}
+      {busy ? <ActivityIndicator color={color} /> : <AppText weight={small ? 'bold' : 'semibold'} style={{ color, fontSize: small ? 14 : 17 }}>{label}</AppText>}
     </Pressable>
   );
 }
 
-export function Field({ label, error, style, ...rest }: TextInputProps & { label: string; error?: string }) {
-  const id = useId();
+// hideLabel: the label is only read aloud, and the placeholder tells what to type
+export function Field({ label, hideLabel = false, error, style, ...rest }: TextInputProps & { label: string; hideLabel?: boolean; error?: string }) {
   return (
     <View style={styles.field}>
-      <AppText weight="semibold" nativeID={id} style={styles.label}>{label}</AppText>
-      <TextInput
-        accessibilityLabel={label}
-        accessibilityLabelledBy={id}
-        placeholderTextColor={colors.muted}
-        {...rest}
-        style={[styles.input, error ? styles.inputError : null, style]}
-      />
-      {error ? <AppText accessibilityRole="alert" style={styles.error}>{error}</AppText> : null}
+      {hideLabel ? null : <AppText weight="semibold" style={styles.label}>{label}</AppText>}
+      <View>
+        <TextInput
+          accessibilityLabel={label}
+          placeholderTextColor="#757575"
+          {...rest}
+          style={[styles.input, error ? styles.inputError : null, style]}
+        />
+        {error ? <AppText accessibilityRole="alert" style={styles.error}>{error}</AppText> : null}
+      </View>
     </View>
   );
 }
@@ -63,16 +68,17 @@ export function Notice({ children, tone = 'info' }: { children: ReactNode; tone?
 const styles = StyleSheet.create({
   // Devanagari has marks above and below the line, so text needs more line space than Latin
   text: { color: colors.text, fontSize: 15 },
-  button: { minHeight: 50, borderRadius: 12, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 18 },
+  button: { minHeight: 52, borderRadius: 12, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 18 },
+  small: { alignSelf: 'center', borderRadius: 12, paddingVertical: 10, paddingHorizontal: 18, backgroundColor: colors.white },
   primary: { backgroundColor: colors.green },
   dim: { opacity: 0.65 },
-  field: { gap: 4 },
-  label: { fontSize: 14, color: colors.muted },
+  field: { gap: 12 },
+  label: { fontSize: 14 },
   input: {
-    borderWidth: 1, borderColor: colors.fieldLine, borderRadius: 12, minHeight: 50, paddingHorizontal: 14, paddingVertical: 10,
-    fontSize: 16, fontFamily: fonts.regular, color: colors.text, backgroundColor: colors.white,
+    borderWidth: 1, borderColor: colors.fieldLine, borderRadius: 12, minHeight: 48, paddingHorizontal: 12, paddingVertical: 10,
+    fontSize: 15, fontFamily: fonts.regular, color: colors.text, backgroundColor: colors.white,
   },
   inputError: { borderColor: colors.errorText },
-  error: { color: colors.errorText, fontSize: 13 },
+  error: { color: colors.errorText, fontSize: 13, marginTop: 4 },
   notice: { borderRadius: 10, paddingHorizontal: 12, paddingVertical: 10 },
 });

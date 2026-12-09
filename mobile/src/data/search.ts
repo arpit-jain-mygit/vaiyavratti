@@ -25,6 +25,8 @@ function soundKey(text: string): string {
     .replace(/sh/g, 's')
     .replace(/ee/g, 'i')
     .replace(/oo/g, 'u')
+    // औ is written "o" in English (Indore, Gaurav), so o and u count as one sound
+    .replace(/o/g, 'u')
     .replace(/w/g, 'v')
     .replace(/f/g, 'ph')
     .replace(/z/g, 'j')
@@ -42,9 +44,16 @@ export function textMatches(text: string, query: string): boolean {
   return key !== '' && (text.split(/\s+/).some((word) => soundKey(word).includes(key)) || (q.includes(' ') && soundKey(text).includes(key)));
 }
 
-// Suggestions for a text field
-export function matching<T extends { name: string }>(options: T[], query: string, max = 5): T[] {
-  // Nothing to offer once the field already holds exactly one of the names
-  if (options.some((o) => clean(o.name) === clean(query))) return [];
-  return options.filter((o) => textMatches(o.name, query)).slice(0, max);
+// The same name, typed either way: "इंदौर", "indore" or "Indore" all name इंदौर
+export function sameName(text: string, query: string): boolean {
+  const q = clean(query);
+  if (!q) return false;
+  if (clean(text) === q || ENGLISH_NAMES[q] === text) return true;
+  return /[a-z]/.test(q) && soundKey(q) !== '' && soundKey(q) === soundKey(text);
+}
+
+// The one name in the list that the text names, if there is exactly one
+export function pickName(names: readonly string[], text: string): string | null {
+  const found = names.filter((name) => sameName(name, text));
+  return found.length === 1 ? found[0] : null;
 }

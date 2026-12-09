@@ -18,7 +18,7 @@ from fastapi import APIRouter, Header, HTTPException, Query
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 
-from app.db import get_table
+from app.db import get_table, query_all
 from app.roles import AUSHADHI_ADMIN, PLATFORM_ADMIN, get_role
 from app.session import email_from_header
 
@@ -31,6 +31,8 @@ MAX_PAGE_SIZE = 50
 # Where a request is in the aushadhi flow. The Aushadhi admin sets it; "sent" is shown from the start.
 # Requests saved before statuses existed have no status, so they count as "review".
 DEFAULT_STATUS = "review"
+# Set only by the sender, while the request is still at "review"
+CANCELLED = "cancelled"
 # These roles see every request and may change its status
 ROLES_THAT_MANAGE_REQUESTS = (AUSHADHI_ADMIN, PLATFORM_ADMIN)
 
@@ -179,6 +181,16 @@ def list_requests(
     }
 
 
+def delete_requests_of(email: str) -> None:
+    own = query_all(
+        KeyConditionExpression="PK = :pk",
+        ExpressionAttributeValues={":pk": PARTITION},
+        FilterExpression=Attr("owner").eq(email),
+    )
+    for item in own:
+        get_table().delete_item(Key={"PK": item["PK"], "SK": item["SK"]})
+
+
 class StatusIn(BaseModel):
     status: Literal["review", "arranged", "delivered"]
 
@@ -219,11 +231,46 @@ def update_status(
     key = _find_request_key(request_id)
     if key is None:
         raise HTTPException(status_code=404, detail="Request not found")
-    updated = get_table().update_item(
-        Key=key,
-        UpdateExpression="SET #s = :s",
-        ExpressionAttributeNames={"#s": "status"},
-        ExpressionAttributeValues={":s": body.status},
-        ReturnValues="ALL_NEW",
-    )
+    try:
+        updated = get_table().update_item(
+            Key=key,
+            UpdateExpression="SET #s = :s",
+            # The sender took a cancelled request back, so there is nothing left to arrange
+            ConditionExpression=Attr("status").not_exists() | Attr("status").ne(CANCELLED),
+            ExpressionAttributeNames={"#s": "status"},
+            ExpressionAttributeValues={":s": body.status},
+            ReturnValues="ALL_NEW",
+        )
+    except get_table().meta.client.exceptions.ConditionalCheckFailedException:
+        return JSONResponse(status_code=409, content={"detail": "This request was cancelled."})
+    return _to_public(updated["Attributes"])
+
+
+
+@router.post("/{request_id}/cancel")
+def cancel_request(request_id: str, authorization: str | None = Header(default=None)):
+    # The person who sent a request may take it back, but only while it is still being checked.
+    # Once the coordinator has arranged it, cancelling is for a phone call, not a button.
+    email = email_from_header(authorization)
+    if not email:
+        return JSONResponse(status_code=401, content={"detail": "Not signed in."})
+    key = _find_request_key(request_id)
+    if key is None:
+        raise HTTPException(status_code=404, detail="Request not found")
+    try:
+        updated = get_table().update_item(
+            Key=key,
+            UpdateExpression="SET #s = :c",
+            # Checked and changed in one step, so an admin moving it on at the same moment wins cleanly
+            ConditionExpression=Attr("owner").eq(email) & (Attr("status").not_exists() | Attr("status").eq(DEFAULT_STATUS)),
+            ExpressionAttributeNames={"#s": "status"},
+            ExpressionAttributeValues={":c": CANCELLED},
+            ReturnValues="ALL_NEW",
+        )
+    except get_table().meta.client.exceptions.ConditionalCheckFailedException:
+        item = get_table().get_item(Key=key).get("Item", {})
+        if item.get("owner") != email:
+            # Someone else's request: answer as if it did not exist, so ids cannot be probed
+            raise HTTPException(status_code=404, detail="Request not found")
+        return JSONResponse(status_code=409, content={"detail": "This request can no longer be cancelled."})
     return _to_public(updated["Attributes"])

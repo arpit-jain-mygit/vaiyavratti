@@ -1,7 +1,8 @@
 // Seva requests. The server returns only the requests this person submitted, unless an admin asks for all.
 import { callApi } from './client';
 
-export type RequestStatus = 'review' | 'arranged' | 'delivered';
+// 'cancelled' is set only by the person who sent the request, while it is still at 'review'
+export type RequestStatus = 'review' | 'arranged' | 'delivered' | 'cancelled';
 export type Category = 'medicine' | 'ahar_vihar' | 'shastra' | 'other';
 export type Scope = 'mine' | 'all';
 
@@ -36,6 +37,9 @@ export const listRequests = (cursor: string | null = null, scope: Scope = 'mine'
 
 export const updateStatus = (id: string, status: RequestStatus) =>
   callApi<SavedRequest>(`/requests/${encodeURIComponent(id)}/status`, { method: 'PATCH', body: { status } });
+
+export const cancelRequest = (id: string) =>
+  callApi<SavedRequest>(`/requests/${encodeURIComponent(id)}/cancel`, { method: 'POST' });
 
 // The API has no "get one request" call yet, so this reads the person's own list until it finds the ID
 export async function findRequest(id: string): Promise<SavedRequest | null> {
