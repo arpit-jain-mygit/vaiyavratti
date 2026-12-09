@@ -1,7 +1,7 @@
-// Top of the home screen: a slowly turning mandala, the name, and a quote that changes
+// Top of the home screen: the group's logo and name, a greeting, a slowly turning mandala, and a quote that changes
 import { useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { Image, StyleSheet, View } from 'react-native';
 import Animated, {
   FadeInDown, interpolate, useAnimatedStyle, useReducedMotion, useSharedValue, withDelay, withSequence, withTiming,
 } from 'react-native-reanimated';
@@ -14,6 +14,8 @@ import { colors } from '@/theme';
 import { AppText } from './ui';
 import { useLoop } from './use-loop';
 
+// The group that runs the seva
+const SAMITI = 'अहिंसा संस्कार साधु सेवा समिति';
 const QUOTE_MS = 2000;
 const FADE_MS = 400;
 
@@ -171,14 +173,23 @@ export function Hero() {
   const { top } = useSafeAreaInsets();
   const name = useMyName();
   return (
-    <View style={[styles.hero, { paddingTop: top + (name ? 16 : 28) }]}>
+    <View style={[styles.hero, { paddingTop: top + 18 }]}>
       <Background />
       <Halo />
       <Mandala />
       {MOTES.map((_, i) => <Mote key={i} order={i} />)}
       <Animated.View entering={FadeInDown.delay(150).duration(600)}>
+        {/* The group's logo and name, with the app's name under it */}
+        <View style={styles.brand}>
+          <View style={styles.logoDisc}>
+            <Image source={require('@/assets/logo.png')} style={styles.logo} accessibilityIgnoresInvertColors aria-hidden />
+          </View>
+          <View style={styles.brandText}>
+            <AppText weight="semibold" numberOfLines={1} style={styles.samiti}>{SAMITI}</AppText>
+            <AppText weight="display" accessibilityRole="header" style={styles.name}>वैयावृत्ति</AppText>
+          </View>
+        </View>
         {name ? <Greeting name={name} /> : <View style={styles.guestHello}><JaiJinendra size={16} /></View>}
-        <AppText weight="display" accessibilityRole="header" style={styles.name}>वैयावृत्ति</AppText>
         <AppText style={styles.tagline}>साधु-साध्वियों की सेवा में इस अभियान से जुड़ें।</AppText>
         <Quotes />
       </Animated.View>
@@ -193,12 +204,20 @@ const styles = StyleSheet.create({
   mandala: { position: 'absolute', right: -70, top: -60, width: 260, height: 260, opacity: 0.32, pointerEvents: 'none' },
   halo: { position: 'absolute', right: -10, top: 0, width: 140, height: 140, pointerEvents: 'none' },
   mote: { position: 'absolute', width: 4, height: 4, borderRadius: 2, backgroundColor: colors.goldLight, pointerEvents: 'none' },
-  guestHello: { marginBottom: 4 },
+  brand: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  logoDisc: {
+    width: 58, height: 58, borderRadius: 29, overflow: 'hidden', backgroundColor: colors.white,
+    borderWidth: 2, borderColor: colors.goldLight, boxShadow: '0 4px 12px rgba(0,0,0,0.25)',
+  },
+  logo: { width: '100%', height: '100%' },
+  brandText: { flexShrink: 1 },
+  samiti: { color: colors.goldLight, fontSize: 13, lineHeight: 20 },
+  guestHello: { marginTop: 12 },
   hello: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   helloText: { color: colors.goldLight },
   hands: { alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(255,248,232,0.92)' },
   card: {
-    flexDirection: 'row', alignItems: 'center', alignSelf: 'flex-start', maxWidth: '80%', gap: 10, marginBottom: 12,
+    flexDirection: 'row', alignItems: 'center', alignSelf: 'flex-start', maxWidth: '80%', gap: 10, marginTop: 12,
     paddingVertical: 6, paddingLeft: 6, paddingRight: 14, borderRadius: 99,
     backgroundColor: 'rgba(255,255,255,0.12)', borderWidth: 1, borderColor: 'rgba(244,215,154,0.35)',
   },
