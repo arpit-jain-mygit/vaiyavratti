@@ -5,7 +5,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { useSendRequest } from '@/api/use-send-request';
 import { myRegistration } from '@/api/volunteers';
 import { FormPage } from '@/components/form-page';
-import { Card, Intro, Reveal, SectionTitle } from '@/components/rich';
+import { Card } from '@/components/rich';
 import { SuggestField } from '@/components/suggest-field';
 import { AppText, Button, Field, Notice } from '@/components/ui';
 import { DEFAULT_PLACE, MEDICINES, OTHER_MEDICINE, QUANTITIES } from '@/data/medicines';
@@ -69,8 +69,6 @@ function MedicineForm() {
 
   return (
     <FormPage style={styles.page}>
-      <Reveal><Intro icon="leaf" title="औषधि का अनुरोध">समन्वयक हर अनुरोध की जाँच करके ही व्यवस्था करेंगे।</Intro></Reveal>
-      <SectionTitle>किनके लिए</SectionTitle>
       <Card>
       {sadhuFixed ? (
         <View style={styles.fixed}>
@@ -86,7 +84,6 @@ function MedicineForm() {
         />
       )}
       </Card>
-      <SectionTitle>क्या चाहिए</SectionTitle>
       <Card style={styles.group}>
       <SuggestField
         label="दवा या वस्तु का नाम" placeholder="दवा या वस्तु का नाम *" options={MEDICINE_OPTIONS} listHeight={240} maxLength={240}
@@ -114,7 +111,6 @@ function MedicineForm() {
         error={showErrors && !place ? 'पहुँचाने का स्थान लिखें।' : undefined}
       />
       </Card>
-      <SectionTitle>संपर्क</SectionTitle>
       <Card style={styles.group}>
       <Field
         label="आपका नाम" hideLabel placeholder={forOther ? 'जिनकी ओर से अनुरोध है, उनका नाम' : 'आपका नाम'} value={form.name}
@@ -140,20 +136,20 @@ function MedicineForm() {
 
 const styles = StyleSheet.create({
   fill: { flex: 1 },
-  page: { paddingTop: 14, paddingBottom: 12, gap: 12 },
-  group: { gap: 12 },
+  page: { paddingTop: 12, paddingBottom: 12, gap: 10 },
+  group: { gap: 10 },
   fixed: {
     flexDirection: 'row', alignItems: 'center', minHeight: 44, paddingVertical: 10, paddingHorizontal: 12,
     borderRadius: 12, backgroundColor: colors.greenSoft,
   },
   change: { fontSize: 13, color: colors.green },
-  quantities: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 8 },
+  quantities: { flexDirection: 'row', gap: 4, marginTop: 8 },
   quantity: {
-    flexBasis: '30%', flexGrow: 1, minHeight: 34, alignItems: 'center', justifyContent: 'center',
+    flex: 1, minHeight: 32, alignItems: 'center', justifyContent: 'center',
     borderWidth: 1, borderColor: colors.cardLine, borderRadius: 99, backgroundColor: colors.cream,
   },
   quantityOn: { borderColor: colors.green, backgroundColor: colors.green },
-  quantityText: { fontSize: 12 },
+  quantityText: { fontSize: 11 },
   other: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 44, paddingTop: 10,
     borderTopWidth: 1, borderTopColor: colors.cardLine,
