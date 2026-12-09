@@ -5,16 +5,18 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { useSendRequest } from '@/api/use-send-request';
 import { myRegistration } from '@/api/volunteers';
 import { FormPage } from '@/components/form-page';
-import { Card } from '@/components/rich';
+import { Card, KindBanner } from '@/components/rich';
 import { SuggestField } from '@/components/suggest-field';
 import { AppText, Button, Field, Notice } from '@/components/ui';
 import { DEFAULT_PLACE, MEDICINES, OTHER_MEDICINE, QUANTITIES } from '@/data/medicines';
 import { formatMobile, parseMobile } from '@/data/mobile-number';
 import { SADHUS, titleOf } from '@/data/sadhus';
+import { CATEGORIES } from '@/data/categories';
 import { colors } from '@/theme';
 
 const SADHU_OPTIONS = SADHUS.map((s) => ({ name: s.name, details: { photo: s.photo, letter: s.name.split(' श्री ')[1]?.[0] ?? '', note: titleOf(s) } }));
 const MEDICINE_OPTIONS = MEDICINES.map((name) => ({ name }));
+const MEDICINE_KIND = CATEGORIES.find((c) => c.key === 'medicine')!;
 
 // Each visit starts with an empty form
 export default function RequestMedicineScreen() {
@@ -69,6 +71,7 @@ function MedicineForm() {
 
   return (
     <FormPage style={styles.page}>
+      <KindBanner icon={MEDICINE_KIND.icon} gradient={MEDICINE_KIND.gradient} shadow={MEDICINE_KIND.shadow} text="दवा, जाँच और वैद्य। समन्वयक हर अनुरोध की जाँच करके ही व्यवस्था करेंगे।" />
       {/* Each card sits above the next, so an open suggestion list covers the cards below it */}
       <Card style={styles.top}>
       {sadhuFixed ? (

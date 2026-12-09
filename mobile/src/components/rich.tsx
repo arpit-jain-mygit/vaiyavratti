@@ -68,6 +68,19 @@ export function Intro({ icon, title, children, tone = 'gold' }: { icon: IconName
   );
 }
 
+// A slim strip in a seva kind's own colours, at the top of its request form
+export function KindBanner({ icon, gradient, shadow, text }: { icon: IconName; gradient: readonly [string, string, string]; shadow: string; text: string }) {
+  return (
+    <Reveal>
+      <LinearGradient colors={gradient} locations={[0, 0.6, 1]} start={{ x: 0.2, y: 0 }} end={{ x: 0.8, y: 1 }} style={[styles.kind, { boxShadow: `0 6px 14px ${shadow}` }]}>
+        <Mandala color={colors.white} style={styles.kindMandala} />
+        <View style={styles.kindIcon}><Icon name={icon} color={colors.white} size={18} /></View>
+        <AppText style={styles.kindText}>{text}</AppText>
+      </LinearGradient>
+    </Reveal>
+  );
+}
+
 // An empty list: a calm icon and a line or two, with room for a button
 export function EmptyState({ icon, title, text, children }: { icon: IconName; title: string; text?: string; children?: ReactNode }) {
   return (
@@ -81,7 +94,13 @@ export function EmptyState({ icon, title, text, children }: { icon: IconName; ti
 }
 
 // The logo on the login and sign-up pages: a slowly turning mandala and a breathing gold glow behind it
-export function Emblem() {
+// "small" is for pages with a long form, so they still fit one screen
+export function Emblem({ small = false }: { small?: boolean }) {
+  // Everything is drawn at full size and scaled; the margins give back the space the scaling frees
+  return small ? <View style={styles.emblemSmall}><EmblemArt /></View> : <EmblemArt />;
+}
+
+function EmblemArt() {
   const turn = useLoop(120_000);
   const spin = useAnimatedStyle(() => ({ transform: [{ rotate: `${turn.get() * 360}deg` }] }));
   const glow = useLoop(4000, { backAndForth: true });
@@ -116,11 +135,16 @@ const styles = StyleSheet.create({
   introIcon: { width: 40, height: 40, borderRadius: 12, alignItems: 'center', justifyContent: 'center', boxShadow: '0 2px 6px rgba(122,106,79,0.15)' },
   introTitle: { fontSize: 15.5, lineHeight: 22 },
   introText: { fontSize: 13.5, lineHeight: 20, color: colors.muted },
+  kind: { flexDirection: 'row', alignItems: 'center', gap: 10, borderRadius: 14, paddingVertical: 9, paddingHorizontal: 12, overflow: 'hidden' },
+  kindMandala: { right: -30, top: -30, width: 100, height: 100, opacity: 0.18 },
+  kindIcon: { width: 32, height: 32, borderRadius: 10, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(255,255,255,0.2)' },
+  kindText: { flex: 1, fontSize: 13, lineHeight: 19, color: colors.white },
   empty: { alignItems: 'center', paddingVertical: 36, paddingHorizontal: 16, gap: 6 },
   emptyHalo: { padding: 8, borderRadius: 40, backgroundColor: 'rgba(247,238,219,0.5)', marginBottom: 6 },
   emptyTitle: { fontSize: 16, textAlign: 'center' },
   emptyText: { fontSize: 13, color: colors.muted, textAlign: 'center' },
   mandala: { position: 'absolute', pointerEvents: 'none' },
+  emblemSmall: { alignSelf: 'center', transform: [{ scale: 0.62 }], marginVertical: -32 },
   emblem: { width: 190, height: 170, alignSelf: 'center', alignItems: 'center', justifyContent: 'center' },
   emblemGlow: { position: 'absolute', width: 150, height: 150, borderRadius: 75, backgroundColor: colors.goldSoft, boxShadow: '0 0 40px rgba(244,215,154,0.9)' },
   emblemMandala: { position: 'absolute', width: 180, height: 180, opacity: 0.22 },

@@ -6,18 +6,19 @@ import { useState } from 'react';
 import { StyleSheet } from 'react-native';
 import { useSendRequest } from '@/api/use-send-request';
 import { FormPage } from '@/components/form-page';
-import { Card } from '@/components/rich';
+import { Card, KindBanner, SectionTitle } from '@/components/rich';
 import { Button, Field, Notice } from '@/components/ui';
 import { generalKind } from '@/data/categories';
 import { parseMobile } from '@/data/mobile-number';
 
 // Each visit, and each change of kind, starts with an empty form
 export default function RequestScreen() {
-  const { key } = generalKind(useLocalSearchParams<{ category?: string }>().category);
-  return useIsFocused() ? <RequestForm key={key} category={key} /> : null;
+  const kind = generalKind(useLocalSearchParams<{ category?: string }>().category);
+  return useIsFocused() ? <RequestForm key={kind.key} kind={kind} /> : null;
 }
 
-function RequestForm({ category }: { category: ReturnType<typeof generalKind>['key'] }) {
+function RequestForm({ kind }: { kind: ReturnType<typeof generalKind> }) {
+  const category = kind.key;
   const router = useRouter();
   const [form, setForm] = useState({ sadhu: '', need: '', name: '', mobile: '' });
   const [showErrors, setShowErrors] = useState(false);
@@ -36,6 +37,8 @@ function RequestForm({ category }: { category: ReturnType<typeof generalKind>['k
 
   return (
     <FormPage style={styles.page}>
+      <KindBanner icon={kind.icon} gradient={kind.gradient} shadow={kind.shadow} text={`${kind.subtitle}। समन्वयक हर अनुरोध की जाँच करके ही व्यवस्था करेंगे।`} />
+      <SectionTitle>अनुरोध</SectionTitle>
       <Card style={styles.group}>
         <Field
           label="साधु" hideLabel placeholder="साधु का नाम" value={form.sadhu} onChangeText={set('sadhu')} maxLength={200}
@@ -46,6 +49,7 @@ function RequestForm({ category }: { category: ReturnType<typeof generalKind>['k
           error={showErrors && !need ? 'क्या चाहिए, यह लिखें।' : undefined}
         />
       </Card>
+      <SectionTitle>संपर्क</SectionTitle>
       <Card style={styles.group}>
         <Field
           label="आपका नाम" hideLabel placeholder="आपका नाम" value={form.name} onChangeText={set('name')} maxLength={200} autoComplete="name"

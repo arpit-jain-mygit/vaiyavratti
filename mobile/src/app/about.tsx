@@ -1,5 +1,5 @@
 // Our vision: why Vaiyavratti exists, what it does, and a way to the sign-up page. Open to everyone, signed in or not,
-// so it can be shared as a link or a QR code.
+// so it can be shared as a link or a QR code. Laid out to fit one phone screen.
 import { LinearGradient } from 'expo-linear-gradient';
 import { useRouter } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
@@ -10,10 +10,10 @@ import { AppText, Button } from '@/components/ui';
 import { useSession } from '@/session/session';
 import { colors } from '@/theme';
 
-const WORK: { icon: IconName; title: string; text: string }[] = [
-  { icon: 'map', title: 'विहार की जानकारी', text: 'साधु-साध्वी कहाँ विराजमान हैं और किस ओर विहार है, यह सब एक जगह।' },
-  { icon: 'heart', title: 'सेवा के अनुरोध', text: 'आहार-विहार, औषधि, शास्त्र और अन्य आवश्यकताएँ सही लोगों तक तुरंत पहुँचें।' },
-  { icon: 'people', title: 'सेवाभावी श्रावक', text: 'हर शहर के सेवा करने वाले लोगों को एक साथ जोड़ना।' },
+const WORK: { icon: IconName; title: string; tone: 'green' | 'gold' }[] = [
+  { icon: 'map', title: 'विहार की जानकारी', tone: 'green' },
+  { icon: 'heart', title: 'सेवा के अनुरोध', tone: 'gold' },
+  { icon: 'people', title: 'सेवाभावी श्रावक', tone: 'green' },
 ];
 
 const VALUES = ['श्रद्धा', 'विनय', 'निःस्वार्थ सेवा', 'सबका साथ'];
@@ -41,11 +41,9 @@ export default function AboutScreen() {
       <Reveal order={1}>
         <Card style={styles.gap}>
           <AppText style={styles.para}>
-            जैन साधु-साध्वी निरंतर विहार करते हैं, गाँव-गाँव और शहर-शहर। मार्ग में आहार, औषधि, शास्त्र और अन्य
-            आवश्यकताओं के लिए उन्हें स्थानीय श्रावकों के सहयोग की आवश्यकता होती है।
-          </AppText>
-          <AppText style={styles.para}>
-            <AppText weight="bold" style={styles.para}>वैयावृत्ति</AppText> इस सहयोग को सही समय पर, सही जगह पहुँचाने का एक सरल माध्यम है।
+            जैन साधु-साध्वी निरंतर विहार करते हैं। मार्ग में आहार, औषधि, शास्त्र और अन्य आवश्यकताओं के लिए उन्हें स्थानीय
+            श्रावकों के सहयोग की आवश्यकता होती है। <AppText weight="bold" style={styles.para}>वैयावृत्ति</AppText> इस सहयोग को
+            सही समय पर, सही जगह पहुँचाने का एक सरल माध्यम है।
           </AppText>
           <View style={styles.quote}>
             <AppText weight="display" style={styles.quoteText}>वैयावृत्य छह आभ्यंतर तपों में से एक है।</AppText>
@@ -55,17 +53,16 @@ export default function AboutScreen() {
       </Reveal>
 
       <Reveal order={2}><SectionTitle>हम क्या करते हैं</SectionTitle></Reveal>
-      {WORK.map((item, i) => (
-        <Reveal key={item.title} order={3 + i}>
-          <Card style={styles.row}>
-            <IconBadge name={item.icon} tone={i === 1 ? 'gold' : 'green'} />
-            <View style={styles.fill}>
-              <AppText weight="bold">{item.title}</AppText>
-              <AppText style={styles.small}>{item.text}</AppText>
-            </View>
-          </Card>
-        </Reveal>
-      ))}
+      <View style={styles.work}>
+        {WORK.map((item, i) => (
+          <Reveal key={item.title} order={3 + i} style={styles.fill}>
+            <Card style={styles.workCard}>
+              <IconBadge name={item.icon} tone={item.tone} size={36} />
+              <AppText weight="semibold" style={styles.workText}>{item.title}</AppText>
+            </Card>
+          </Reveal>
+        ))}
+      </View>
 
       <Reveal order={6}><SectionTitle>हमारे मूल्य</SectionTitle></Reveal>
       <Reveal order={7}>
@@ -77,21 +74,16 @@ export default function AboutScreen() {
       </Reveal>
 
       <Reveal order={8}>
-        {joined ? (
-          <Card style={[styles.gap, styles.joined]}>
-            <IconBadge name="check" />
-            <AppText weight="bold" style={[styles.joinTitle, styles.center]}>आप इस अभियान से जुड़े हुए हैं</AppText>
-            <AppText style={[styles.small, styles.center]}>इस पेज को अपने परिचितों के साथ साझा करें, ताकि वे भी जुड़ सकें।</AppText>
-            <Button label="होम पर जाएँ" kind="outline" onPress={() => router.navigate('/')} />
-          </Card>
-        ) : (
-          <Card style={[styles.gap, styles.joined]}>
-            <IconBadge name="join" tone="gold" />
-            <AppText weight="bold" style={[styles.joinTitle, styles.center]}>आप भी जुड़ें</AppText>
-            <AppText style={[styles.small, styles.center]}>चार जानकारी दें। कोई शुल्क नहीं।</AppText>
-            <Button label="अभी जुड़ें" onPress={() => router.navigate('/signup')} style={styles.joinButton} />
-          </Card>
-        )}
+        <Card style={styles.join}>
+          <IconBadge name={joined ? 'check' : 'join'} tone={joined ? 'green' : 'gold'} />
+          <View style={styles.fill}>
+            <AppText weight="bold" style={styles.joinTitle}>{joined ? 'आप इस अभियान से जुड़े हुए हैं' : 'आप भी जुड़ें'}</AppText>
+            <AppText style={styles.small}>{joined ? 'इस पेज को अपने परिचितों के साथ साझा करें।' : 'चार जानकारी दें। कोई शुल्क नहीं।'}</AppText>
+          </View>
+          {joined
+            ? <Button label="होम पर जाएँ" kind="outline" onPress={() => router.navigate('/')} style={styles.joinButton} />
+            : <Button label="अभी जुड़ें" onPress={() => router.navigate('/signup')} style={styles.joinButton} />}
+        </Card>
       </Reveal>
     </FormPage>
   );
@@ -99,26 +91,27 @@ export default function AboutScreen() {
 
 const styles = StyleSheet.create({
   fill: { flex: 1 },
-  body: { paddingTop: 14, paddingBottom: 28, gap: 12 },
-  banner: { borderRadius: 20, padding: 20, overflow: 'hidden' },
+  body: { paddingTop: 12, paddingBottom: 16, gap: 10 },
+  banner: { borderRadius: 20, paddingVertical: 16, paddingHorizontal: 18, overflow: 'hidden' },
   bannerMandala: { right: -50, top: -50, width: 180, height: 180, opacity: 0.25 },
   kicker: { color: colors.goldLight, fontSize: 13 },
-  vision: { color: colors.white, fontSize: 20, lineHeight: 34, marginTop: 6 },
+  vision: { color: colors.white, fontSize: 18, lineHeight: 30, marginTop: 4 },
   gap: { gap: 10 },
-  para: { fontSize: 15, lineHeight: 25 },
+  para: { fontSize: 14, lineHeight: 23 },
   quote: {
-    paddingHorizontal: 12, paddingVertical: 10, borderLeftWidth: 3, borderLeftColor: colors.gold,
+    paddingHorizontal: 12, paddingVertical: 8, borderLeftWidth: 3, borderLeftColor: colors.gold,
     backgroundColor: colors.goldSoft, borderTopRightRadius: 10, borderBottomRightRadius: 10,
   },
-  quoteText: { fontSize: 16, color: colors.text },
-  quoteNote: { fontSize: 12.5, color: colors.muted, marginTop: 2 },
-  row: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  small: { fontSize: 13.5, lineHeight: 20, color: colors.muted },
-  values: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  value: { paddingHorizontal: 14, paddingVertical: 7, borderRadius: 999, backgroundColor: colors.white, borderWidth: 1, borderColor: colors.goldLight },
-  valueText: { fontSize: 13.5, color: colors.gold },
-  joined: { alignItems: 'center' },
-  joinTitle: { fontSize: 19 },
-  center: { textAlign: 'center' },
-  joinButton: { alignSelf: 'stretch', marginTop: 4 },
+  quoteText: { fontSize: 15, color: colors.text },
+  quoteNote: { fontSize: 12, color: colors.muted },
+  work: { flexDirection: 'row', gap: 8 },
+  workCard: { flex: 1, alignItems: 'center', gap: 6, paddingVertical: 12, paddingHorizontal: 6 },
+  workText: { fontSize: 12.5, lineHeight: 18, textAlign: 'center' },
+  small: { fontSize: 12.5, lineHeight: 18, color: colors.muted },
+  values: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
+  value: { paddingHorizontal: 12, paddingVertical: 5, borderRadius: 999, backgroundColor: colors.white, borderWidth: 1, borderColor: colors.goldLight },
+  valueText: { fontSize: 13, color: colors.gold },
+  join: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  joinTitle: { fontSize: 15 },
+  joinButton: { minHeight: 44, paddingHorizontal: 14 },
 });
