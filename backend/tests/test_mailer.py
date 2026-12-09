@@ -29,3 +29,25 @@ def test_missing_sender_is_reported():
     mailer = SesMailer("", REGION)
     with pytest.raises(RuntimeError, match="SES_FROM_EMAIL"):
         mailer.send("ravi@example.org", "Your Vaiyavratti login code", "Your login code is 123456.")
+
+
+@mock_aws
+def test_both_mode_sends_and_logs(caplog, monkeypatch):
+    from types import SimpleNamespace
+
+    from app import mailer as mailer_module
+
+    boto3.client("ses", region_name=REGION).verify_email_identity(EmailAddress=SENDER)
+    # Settings are frozen, so the test swaps in a plain object with the values it needs
+    fake_settings = SimpleNamespace(mail_mode="both", ses_from_email=SENDER, region=REGION)
+    monkeypatch.setattr(mailer_module, "settings", fake_settings)
+
+    sent = []
+    original = mailer_module.SesMailer.send
+    monkeypatch.setattr(mailer_module.SesMailer, "send", lambda self, *a: (sent.append(a), original(self, *a)))
+
+    with caplog.at_level("WARNING", logger="mailer"):
+        mailer_module.get_mailer().send("ravi@example.org", "Your Vaiyavratti login code", "Your login code is 123456.")
+
+    assert sent, "the email is sent through SES"
+    assert "123456" in caplog.text, "and the code is also in the log"
