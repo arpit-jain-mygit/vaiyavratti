@@ -1,4 +1,5 @@
 // Ask for any kind of seva. /request?category=... chooses the kind.
+// Medicine has its own form, so its tile opens /request-medicine, the same as on the home screen.
 import { LinearGradient } from 'expo-linear-gradient';
 import { useIsFocused, useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
@@ -13,9 +14,6 @@ import { CATEGORIES } from '@/data/categories';
 import { parseMobile } from '@/data/mobile-number';
 import { colors } from '@/theme';
 
-// The person completes these lines
-const NEED = 'दवा का नाम:\nमात्रा:\nकहाँ पहुँचाना है: ';
-
 // Each visit starts with an empty form
 export default function RequestScreen() {
   return useIsFocused() ? <RequestForm /> : null;
@@ -24,14 +22,14 @@ export default function RequestScreen() {
 function RequestForm() {
   const router = useRouter();
   const params = useLocalSearchParams<{ category?: string }>();
-  const [category, setCategory] = useState<Category>(CATEGORIES.find((c) => c.key === params.category)?.key ?? 'medicine');
-  const [form, setForm] = useState({ sadhu: '', need: NEED, name: '', mobile: '' });
+  const [category, setCategory] = useState<Category>(CATEGORIES.find((c) => c.key === params.category && c.key !== 'medicine')?.key ?? 'ahar_vihar');
+  const [form, setForm] = useState({ sadhu: '', need: '', name: '', mobile: '' });
   const [showErrors, setShowErrors] = useState(false);
   const { busy, failure, send } = useSendRequest(() => router.replace('/done'));
   const set = (key: keyof typeof form) => (value: string) => setForm((f) => ({ ...f, [key]: value }));
 
   const sadhu = form.sadhu.trim();
-  const need = form.need.trim() === NEED.trim() ? '' : form.need.trim();
+  const need = form.need.trim();
   const name = form.name.trim();
   const mobile = parseMobile(form.mobile);
 
@@ -51,7 +49,7 @@ function RequestForm() {
             <Reveal key={key} order={order + 1} style={styles.cell}>
               <Pressable
                 accessibilityRole="radio" accessibilityLabel={title} accessibilityState={{ checked: on }}
-                onPress={() => setCategory(key)} style={({ pressed }) => [styles.kind, on && { boxShadow: `0 6px 14px ${shadow}` }, pressed && styles.pressed]}
+                onPress={() => (key === 'medicine' ? router.navigate('/request-medicine') : setCategory(key))} style={({ pressed }) => [styles.kind, on && { boxShadow: `0 6px 14px ${shadow}` }, pressed && styles.pressed]}
               >
                 <LinearGradient
                   colors={on ? gradient : ['#ffffff', '#ffffff', '#fdfaf3']} locations={[0, 0.6, 1]}

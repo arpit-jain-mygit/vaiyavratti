@@ -6,8 +6,9 @@ import RequestScreen from '@/app/(tabs)/request';
 import RequestMedicineScreen from '@/app/(tabs)/request-medicine';
 
 const mockReplace = jest.fn();
+const mockNavigate = jest.fn();
 let mockParams = {};
-jest.mock('expo-router', () => ({ useRouter: () => ({ replace: mockReplace }), useLocalSearchParams: () => mockParams, useIsFocused: () => true }));
+jest.mock('expo-router', () => ({ useRouter: () => ({ replace: mockReplace, navigate: mockNavigate }), useLocalSearchParams: () => mockParams, useIsFocused: () => true }));
 jest.mock('react-native-safe-area-context', () => ({ useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }) }));
 jest.mock('@/api/requests', () => ({ newRequestId: () => 'SS-2026-ABCDEF', saveRequest: jest.fn() }));
 jest.mock('@/api/volunteers', () => ({ myRegistration: jest.fn() }));
@@ -98,7 +99,7 @@ describe('medicine form', () => {
 });
 
 describe('general form', () => {
-  it('does not accept the unfilled lines as an answer', async () => {
+  it('asks what is needed before sending', async () => {
     await render(<RequestScreen />);
     await type('साधु', 'योगसागर');
     await type('आपका नाम', 'परीक्षण');
@@ -118,5 +119,14 @@ describe('general form', () => {
     await send();
     expect(save).toHaveBeenCalledWith(expect.objectContaining({ category: 'shastra', sadhu: 'योगसागर', med: 'समयसार ग्रंथ' }));
     await waitFor(() => expect(mockReplace).toHaveBeenCalledWith('/done'));
+  });
+});
+
+describe('kinds of seva', () => {
+  it('opens the medicine form for औषधि और स्वास्थ्य, the same as the home screen', async () => {
+    await render(<RequestScreen />);
+    expect(screen.getByRole('radio', { name: 'आहार और विहार' }).props.accessibilityState.checked).toBe(true);
+    await fireEvent.press(screen.getByRole('radio', { name: 'औषधि और स्वास्थ्य' }));
+    expect(mockNavigate).toHaveBeenCalledWith('/request-medicine');
   });
 });
