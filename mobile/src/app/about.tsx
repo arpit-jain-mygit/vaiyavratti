@@ -1,12 +1,10 @@
-// Our vision: why Vaiyavratti exists, what it does, and the join form. Open to everyone, signed in or not,
+// Our vision: why Vaiyavratti exists, what it does, and a way to the sign-up page. Open to everyone, signed in or not,
 // so it can be shared as a link or a QR code.
 import { LinearGradient } from 'expo-linear-gradient';
 import { useRouter } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
-import { loginStyles } from '@/components/code-step';
 import { FormPage } from '@/components/form-page';
 import { type IconName } from '@/components/icon';
-import { JoinForm } from '@/components/join-form';
 import { Card, IconBadge, Mandala, Reveal, SectionTitle } from '@/components/rich';
 import { AppText, Button } from '@/components/ui';
 import { useSession } from '@/session/session';
@@ -87,10 +85,11 @@ export default function AboutScreen() {
             <Button label="होम पर जाएँ" kind="outline" onPress={() => router.navigate('/')} />
           </Card>
         ) : (
-          <Card style={loginStyles.card}>
-            <AppText weight="bold" accessibilityRole="header" style={styles.joinTitle}>आप भी जुड़ें</AppText>
-            <AppText style={styles.small}>चार जानकारी दें। कोई शुल्क नहीं।</AppText>
-            <JoinForm />
+          <Card style={[styles.gap, styles.joined]}>
+            <IconBadge name="join" tone="gold" />
+            <AppText weight="bold" style={[styles.joinTitle, styles.center]}>आप भी जुड़ें</AppText>
+            <AppText style={[styles.small, styles.center]}>चार जानकारी दें। कोई शुल्क नहीं।</AppText>
+            <Button label="अभी जुड़ें" onPress={() => router.navigate('/signup')} style={styles.joinButton} />
           </Card>
         )}
       </Reveal>
@@ -121,4 +120,5 @@ const styles = StyleSheet.create({
   joined: { alignItems: 'center' },
   joinTitle: { fontSize: 19 },
   center: { textAlign: 'center' },
+  joinButton: { alignSelf: 'stretch', marginTop: 4 },
 });
