@@ -18,7 +18,8 @@ it('shows the saved details and saves a change of city', async () => {
   await waitFor(() => expect(screen.getByLabelText('पूरा नाम').props.value).toBe('रमेश'));
   expect(screen.getByLabelText('शहर').props.value).toBe('पुणे');
   expect(screen.getByLabelText('मोबाइल नंबर').props.value).toBe('+91 98210 12345');
-  expect(screen.getByLabelText('ईमेल').props.value).toBe('a@example.com');
+  expect(screen.getAllByText('a@example.com')).toHaveLength(1);
+  expect(screen.queryByLabelText('ईमेल')).toBeNull();
   await fireEvent.changeText(screen.getByLabelText('शहर'), 'indore');
   await press();
   expect(save).toHaveBeenCalledWith({ name: 'रमेश', city: 'इंदौर', country: 'भारत', mobile: '+919821012345' });

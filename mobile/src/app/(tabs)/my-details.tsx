@@ -1,4 +1,5 @@
 // The person's own name, place and mobile, given at sign-up. They can change them here.
+// The login email is shown once, in the card at the top: the server always uses it, so it cannot be changed.
 import { useEffect, useRef, useState } from 'react';
 import { LinearGradient } from 'expo-linear-gradient';
 import { StyleSheet, View } from 'react-native';
@@ -6,7 +7,7 @@ import { myRegistration, saveRegistration } from '@/api/volunteers';
 import { DetailsFields, detailsFormOf, EMPTY_DETAILS, registrationOf, type DetailsForm } from '@/components/details-fields';
 import { FormPage } from '@/components/form-page';
 import { Card, Mandala, Reveal } from '@/components/rich';
-import { AppText, Button, Field, Notice } from '@/components/ui';
+import { AppText, Button, Notice } from '@/components/ui';
 import { useSession } from '@/session/session';
 import { colors } from '@/theme';
 
@@ -62,8 +63,6 @@ export default function MyDetailsScreen() {
       <Reveal order={1}>
         <Card style={styles.group}>
           <DetailsFields value={form} onChange={(next) => { touched.current = true; setForm(next); }} showErrors={showErrors} />
-          {/* The server always uses the email of the login, so it cannot be changed here */}
-          <Field label="ईमेल" value={info?.email ?? ''} editable={false} style={styles.locked} />
         </Card>
       </Reveal>
       {result === 'failed' ? <Notice tone="error">जानकारी दर्ज नहीं हुई। कुछ देर बाद फिर कोशिश करें।</Notice> : null}
@@ -86,6 +85,5 @@ const styles = StyleSheet.create({
   name: { fontSize: 18, color: colors.white },
   email: { fontSize: 13, color: 'rgba(255,255,255,0.8)' },
   group: { gap: 12 },
-  locked: { backgroundColor: colors.cream, color: colors.muted },
   save: { marginTop: 'auto' },
 });
