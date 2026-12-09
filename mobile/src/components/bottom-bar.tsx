@@ -43,6 +43,7 @@ export function BottomBar({ page }: { page: string }) {
   }
 
   const requestOn = REQUEST_PAGES.includes(page);
+  const suggestionOn = page === 'suggestion';
   return (
     <View style={[styles.bar, { paddingBottom: Math.max(8, bottom) }]}>
       {openMenu === 'request' ? <RequestMenu close={close} /> : null}
@@ -66,6 +67,13 @@ export function BottomBar({ page }: { page: string }) {
       >
         <Icon name="heart" color={requestOn ? colors.green : colors.muted} size={iconSize} />
         <AppText weight="semibold" style={[styles.label, { color: requestOn ? colors.green : colors.muted }]}>अनुरोध</AppText>
+      </Pressable>
+      <Pressable
+        accessibilityRole="tab" accessibilityLabel="सुझाव" accessibilityState={{ selected: suggestionOn }}
+        onPress={() => { close(); router.navigate('/suggestion'); }} style={styles.tab}
+      >
+        <Icon name="message" color={suggestionOn ? colors.green : colors.muted} size={iconSize} />
+        <AppText weight="semibold" style={[styles.label, { color: suggestionOn ? colors.green : colors.muted }]}>सुझाव</AppText>
       </Pressable>
       <Pressable
         accessibilityRole="button" accessibilityLabel="प्रोफ़ाइल मेनू" accessibilityState={{ expanded: openMenu === 'profile' }}
@@ -112,7 +120,6 @@ function ProfileMenu({ close }: { close: () => void }) {
         <AppText style={styles.role}>अपने अनुरोध देखने के लिए</AppText>
         <MenuItem label="लॉगिन करें" color={colors.green} onPress={go('/login')} />
         <MenuItem label="अभियान से जुड़ें" color={colors.text} onPress={go('/signup')} />
-        <View style={styles.line}><MenuItem label="सुझाव दें" color={colors.text} onPress={go('/suggestion')} /></View>
       </View>
     );
   }
@@ -121,7 +128,6 @@ function ProfileMenu({ close }: { close: () => void }) {
       {role ? <AppText style={styles.role}>{ROLE_NAMES[role]}</AppText> : null}
       <MenuItem label="मेरे अनुरोध" color={colors.text} onPress={go('/my-requests')} />
       <MenuItem label="मेरी जानकारी" color={colors.text} onPress={go('/my-details')} />
-      <MenuItem label="सुझाव दें" color={colors.text} onPress={go('/suggestion')} />
       {isRequestAdmin(role) ? <MenuItem label="औषधि अनुरोध (एडमिन)" color={colors.green} onPress={go('/aushadhi')} /> : null}
       {role === 'platform_admin' ? <MenuItem label="जुड़े हुए लोग (एडमिन)" color={colors.green} onPress={go('/volunteers')} /> : null}
       {role === 'platform_admin' ? <MenuItem label="आए हुए सुझाव (एडमिन)" color={colors.green} onPress={go('/all-suggestions')} /> : null}

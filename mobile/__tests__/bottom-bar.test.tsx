@@ -26,17 +26,18 @@ it('offers a guest login and joining, and none of the personal pages', async () 
   await openMenu();
   await fireEvent.press(screen.getByText('अभियान से जुड़ें'));
   expect(mockNavigate).toHaveBeenCalledWith('/signup');
-  await openMenu();
-  await fireEvent.press(screen.getByText('सुझाव दें'));
-  expect(mockNavigate).toHaveBeenCalledWith('/suggestion');
 });
 
-it('offers suggestions to a logged-in person too', async () => {
-  mockRole = null;
-  await render(<BottomBar page="index" />);
-  await openMenu();
-  await fireEvent.press(screen.getByText('सुझाव दें'));
-  expect(mockNavigate).toHaveBeenCalledWith('/suggestion');
+it('opens suggestions from their own tab, for guests and logged-in people, and lights it there', async () => {
+  for (const status of ['signedOut', 'signedIn']) {
+    mockStatus = status;
+    const { unmount } = await render(<BottomBar page="index" />);
+    await fireEvent.press(screen.getByRole('tab', { name: 'सुझाव' }));
+    expect(mockNavigate).toHaveBeenLastCalledWith('/suggestion');
+    await unmount();
+  }
+  await render(<BottomBar page="suggestion" />);
+  expect(screen.getByRole('tab', { name: 'सुझाव' }).props.accessibilityState.selected).toBe(true);
 });
 
 it('shows my requests and log out, but no admin pages, to a person without a role', async () => {
@@ -74,7 +75,7 @@ it('shows the whole menu on other pages too', async () => {
 
 it('has no join tab, because joining is part of sign-up', async () => {
   await render(<BottomBar page="index" />);
-  expect(screen.getAllByRole('tab').map((t) => t.props.accessibilityLabel)).toEqual(['होम', 'साधु', 'अनुरोध']);
+  expect(screen.getAllByRole('tab').map((t) => t.props.accessibilityLabel)).toEqual(['होम', 'साधु', 'अनुरोध', 'सुझाव']);
 });
 
 it('opens a menu of the four kinds of seva from अनुरोध, each going to its own form', async () => {

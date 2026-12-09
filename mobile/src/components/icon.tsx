@@ -19,6 +19,7 @@ const SHAPES = {
   clear: <Path d="M6 6l12 12M18 6L6 18" />,
   check: <Path d="M5 12l5 5L20 7" />,
   alert: <><Path d="M12 3l10 18H2z" /><Path d="M12 10v5M12 18h.01" /></>,
+  message: <><Path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.9A8 8 0 1 1 21 12z" /><Path d="M8.5 10.5h7M8.5 13.5h4.5" /></>,
   mail: <><Rect x="3" y="5" width="18" height="14" rx="2" /><Path d="M3 7l9 6 9-6" /></>,
   search: <><Circle cx="11" cy="11" r="7" /><Path d="M20 20l-4-4" /></>,
   clock: <><Circle cx="12" cy="12" r="9" /><Path d="M12 7v5l3 2" /></>,

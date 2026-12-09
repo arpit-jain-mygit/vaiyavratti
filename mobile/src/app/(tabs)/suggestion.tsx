@@ -1,7 +1,7 @@
 // Anyone can send a suggestion, logged in or not. The name and mobile number are optional; for a
 // logged-in person they start filled in from their details. Fits one phone screen.
-import { useRouter } from 'expo-router';
-import { useEffect, useState } from 'react';
+import { useFocusEffect, useRouter } from 'expo-router';
+import { useCallback, useEffect, useState } from 'react';
 import { StyleSheet } from 'react-native';
 import { ApiError } from '@/api/client';
 import { sendSuggestion } from '@/api/suggestions';
@@ -28,6 +28,17 @@ export default function SuggestionScreen() {
   const [failure, setFailure] = useState('');
   const [sent, setSent] = useState(false);
   const set = (key: keyof typeof form) => (value: string) => setForm((f) => ({ ...f, [key]: value }));
+
+  // The tab stays open in the background: after a suggestion is sent, leaving it starts a new one,
+  // keeping the person's name and number
+  useFocusEffect(
+    useCallback(() => () => {
+      if (!sent) return;
+      setSent(false);
+      setShowErrors(false);
+      setForm((f) => ({ ...f, text: '' }));
+    }, [sent]),
+  );
 
   // A logged-in person's name and number start filled in; they can still clear them
   useEffect(() => {

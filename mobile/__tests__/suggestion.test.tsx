@@ -2,11 +2,14 @@ import { fireEvent, render, screen } from '@testing-library/react-native';
 import { ApiError } from '@/api/client';
 import { sendSuggestion } from '@/api/suggestions';
 import { myRegistration } from '@/api/volunteers';
-import SuggestionScreen from '@/app/suggestion';
+import SuggestionScreen from '@/app/(tabs)/suggestion';
 
 const mockNavigate = jest.fn();
 let mockStatus = 'signedOut';
-jest.mock('expo-router', () => ({ useRouter: () => ({ navigate: mockNavigate }) }));
+jest.mock('expo-router', () => {
+  const { useEffect } = jest.requireActual('react');
+  return { useRouter: () => ({ navigate: mockNavigate }), useFocusEffect: (effect: () => void) => useEffect(effect, [effect]) };
+});
 jest.mock('react-native-safe-area-context', () => ({ useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }) }));
 jest.mock('@/session/session', () => ({ useSession: () => ({ status: mockStatus }) }));
 jest.mock('@/api/suggestions', () => ({ sendSuggestion: jest.fn() }));
