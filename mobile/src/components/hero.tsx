@@ -153,7 +153,7 @@ function JaiJinendra({ size }: { size: number }) {
   );
 }
 
-// A logged-in person is greeted on a small frosted card: their first letter in a gold circle,
+// A logged-in person is greeted on a small frosted card on the right: their first letter in a gold circle,
 // "जय जिनेन्द्र 🙏" and their name
 function Greeting({ name }: { name: string }) {
   return (
@@ -212,18 +212,19 @@ const styles = StyleSheet.create({
   logo: { width: '100%', height: '100%' },
   brandText: { flexShrink: 1 },
   samiti: { color: colors.goldLight, fontSize: 13, lineHeight: 20 },
-  guestHello: { marginTop: 12 },
+  guestHello: { marginTop: 12, alignSelf: 'flex-end' },
   hello: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   helloText: { color: colors.goldLight },
   hands: { alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(255,248,232,0.92)' },
   card: {
-    flexDirection: 'row', alignItems: 'center', alignSelf: 'flex-start', maxWidth: '80%', gap: 10, marginTop: 12,
-    paddingVertical: 6, paddingLeft: 6, paddingRight: 14, borderRadius: 99,
+    // On the right, with the letter circle at the outer edge
+    flexDirection: 'row-reverse', alignItems: 'center', alignSelf: 'flex-end', maxWidth: '80%', gap: 10, marginTop: 12,
+    paddingVertical: 6, paddingLeft: 14, paddingRight: 6, borderRadius: 99,
     backgroundColor: 'rgba(255,255,255,0.12)', borderWidth: 1, borderColor: 'rgba(244,215,154,0.35)',
   },
   initial: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.goldLight },
   initialText: { color: colors.green, fontSize: 18, lineHeight: 26 },
-  cardText: { flexShrink: 1 },
+  cardText: { flexShrink: 1, alignItems: 'flex-end' },
   cardName: { color: colors.white, fontSize: 16, lineHeight: 23 },
   // A tall line so the marks are not cut off; the margin brings it back to the height of a 36 pixel line
   name: { color: colors.white, fontSize: 30, lineHeight: 46, marginVertical: -5 },
