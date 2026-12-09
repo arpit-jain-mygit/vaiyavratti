@@ -1,12 +1,15 @@
 // Top of the home screen: a slowly turning mandala, the name, and a quote that changes
-import { useEffect, useState } from 'react';
+import { useFocusEffect } from 'expo-router';
+import { useCallback, useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import Animated, {
   FadeInDown, interpolate, useAnimatedStyle, useReducedMotion, useSharedValue, withDelay, withSequence, withTiming,
 } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Circle, Defs, Ellipse, Path, RadialGradient, Rect, Stop } from 'react-native-svg';
+import { myRegistration } from '@/api/volunteers';
 import { QUOTES } from '@/data/quotes';
+import { useSession } from '@/session/session';
 import { colors } from '@/theme';
 import { AppText } from './ui';
 import { useLoop } from './use-loop';
@@ -109,8 +112,35 @@ function Quote({ text, meaning, still }: { text: string; meaning: string; still:
   );
 }
 
+// The logged-in person's name from their registration, read again each time home opens, so a change on
+// मेरी जानकारी shows at once. Empty for a guest, and until the server answers.
+function useMyName(): string {
+  const signedIn = useSession().status === 'signedIn';
+  const [name, setName] = useState('');
+  useFocusEffect(
+    useCallback(() => {
+      if (!signedIn) {
+        setName('');
+        return;
+      }
+      let closed = false;
+      myRegistration().then(
+        (saved) => {
+          if (!closed) setName(saved?.name.trim() ?? '');
+        },
+        () => {}, // Without an answer the greeting stays without a name
+      );
+      return () => {
+        closed = true;
+      };
+    }, [signedIn]),
+  );
+  return name;
+}
+
 export function Hero() {
   const { top } = useSafeAreaInsets();
+  const name = useMyName();
   return (
     <View style={[styles.hero, { paddingTop: top + 28 }]}>
       <Background />
@@ -118,7 +148,9 @@ export function Hero() {
       <Mandala />
       {MOTES.map((_, i) => <Mote key={i} order={i} />)}
       <Animated.View entering={FadeInDown.delay(150).duration(600)}>
-        <AppText weight="semibold" style={styles.greeting}>जय जिनेन्द्र</AppText>
+        <AppText weight="semibold" numberOfLines={1} style={styles.greeting}>
+          जय जिनेन्द्र 🙏{name ? ` ${name} जी` : ''}
+        </AppText>
         <AppText weight="display" accessibilityRole="header" style={styles.name}>वैयावृत्ति</AppText>
         <AppText style={styles.tagline}>साधु-साध्वियों की सेवा में इस अभियान से जुड़ें।</AppText>
         <Quotes />
