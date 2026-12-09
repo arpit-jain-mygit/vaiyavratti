@@ -6,6 +6,7 @@ import type { useRequestList } from '@/api/use-request-list';
 import { stageOf } from '@/data/status';
 import { colors } from '@/theme';
 import { CopyButton } from './copy-button';
+import { card, Reveal } from './rich';
 import { AppText, Button, Notice } from './ui';
 
 interface Props {
@@ -22,6 +23,7 @@ export function RequestList({ list, visible, header, empty, renderItem }: Props)
   return (
     <View style={styles.fill}>
       <FlatList
+        showsVerticalScrollIndicator={false}
         data={visible ?? list.items ?? []}
         keyExtractor={(r) => `${r.created_at}#${r.id}`}
         contentContainerStyle={styles.list}
@@ -40,7 +42,7 @@ export function RequestList({ list, visible, header, empty, renderItem }: Props)
           ) : undefined
         }
         ListEmptyComponent={loading ? <Placeholders /> : list.failed ? undefined : empty}
-        renderItem={({ item }) => renderItem(item)}
+        renderItem={({ item, index }) => <Reveal order={index}>{renderItem(item)}</Reveal>}
       />
       {list.hasMore && !list.failed ? (
         <View style={styles.more}><Button label="और अनुरोध देखें" kind="small" busy={list.busy === 'more'} onPress={list.loadMore} /></View>
@@ -69,6 +71,7 @@ export function RequestSummary({ request, canCopy = false }: { request: SavedReq
           {canCopy ? <CopyButton small text={request.id} label="आईडी कॉपी करें" /> : null}
         </View>
         <View style={[styles.chip, { backgroundColor: stage.bg }]}>
+          <View style={[styles.chipDot, { backgroundColor: stage.fg }]} />
           <AppText weight="bold" style={{ color: stage.fg, fontSize: 12 }}>{stage.label}</AppText>
         </View>
       </View>
@@ -78,9 +81,9 @@ export function RequestSummary({ request, canCopy = false }: { request: SavedReq
   );
 }
 
-export const cardStyle = {
-  borderWidth: 1, borderColor: colors.line, borderRadius: 14, paddingVertical: 12, paddingHorizontal: 14, backgroundColor: colors.white,
-} as const;
+// A request card. accentOf gives the stage colour for its left edge.
+export const cardStyle = { ...card, borderLeftWidth: 4 } as const;
+export const accentOf = (request: SavedRequest) => ({ borderLeftColor: stageOf(request.status).fg });
 export const smallText = { fontSize: 12, color: colors.muted } as const;
 
 const styles = StyleSheet.create({
@@ -88,10 +91,11 @@ const styles = StyleSheet.create({
   list: { paddingVertical: 14, paddingHorizontal: 16, gap: 10 },
   header: { gap: 10 },
   more: { paddingTop: 10, paddingBottom: 6 },
-  placeholder: { height: 96, borderRadius: 14, backgroundColor: '#f1efe9' },
+  placeholder: { height: 96, borderRadius: 16, backgroundColor: '#f1ece1' },
   top: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   id: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  chip: { borderRadius: 8, paddingHorizontal: 8, paddingVertical: 4 },
-  sadhu: { fontSize: 16, marginTop: 6 },
+  chip: { flexDirection: 'row', alignItems: 'center', gap: 5, borderRadius: 99, paddingHorizontal: 9, paddingVertical: 3 },
+  chipDot: { width: 6, height: 6, borderRadius: 3 },
+  sadhu: { fontSize: 16, marginTop: 8 },
   med: { fontSize: 14, marginTop: 2 },
 });

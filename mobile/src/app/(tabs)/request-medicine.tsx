@@ -5,6 +5,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { useSendRequest } from '@/api/use-send-request';
 import { myRegistration } from '@/api/volunteers';
 import { FormPage } from '@/components/form-page';
+import { Card, Intro, Reveal, SectionTitle } from '@/components/rich';
 import { SuggestField } from '@/components/suggest-field';
 import { AppText, Button, Field, Notice } from '@/components/ui';
 import { DEFAULT_PLACE, MEDICINES, OTHER_MEDICINE, QUANTITIES } from '@/data/medicines';
@@ -68,6 +69,9 @@ function MedicineForm() {
 
   return (
     <FormPage style={styles.page}>
+      <Reveal><Intro icon="leaf" title="औषधि का अनुरोध">समन्वयक हर अनुरोध की जाँच करके ही व्यवस्था करेंगे।</Intro></Reveal>
+      <SectionTitle>किनके लिए</SectionTitle>
+      <Card>
       {sadhuFixed ? (
         <View style={styles.fixed}>
           <AppText style={styles.fill}>{form.sadhu}</AppText>
@@ -81,6 +85,9 @@ function MedicineForm() {
           value={form.sadhu} onChange={set('sadhu')} error={showErrors && !sadhu ? 'साधु का नाम लिखें।' : undefined}
         />
       )}
+      </Card>
+      <SectionTitle>क्या चाहिए</SectionTitle>
+      <Card style={styles.group}>
       <SuggestField
         label="दवा या वस्तु का नाम" placeholder="दवा या वस्तु का नाम *" options={MEDICINE_OPTIONS} listHeight={240} maxLength={240}
         value={form.med} onChange={(value) => set('med')(value === OTHER_MEDICINE ? '' : value)}
@@ -96,7 +103,7 @@ function MedicineForm() {
                 key={q} accessibilityRole="button" accessibilityLabel={q} accessibilityState={{ selected: on }}
                 onPress={() => set('qty')(q)} style={[styles.quantity, on && styles.quantityOn]}
               >
-                <AppText weight="semibold" numberOfLines={1} style={[styles.quantityText, on && { color: colors.green }]}>{q}</AppText>
+                <AppText weight="semibold" numberOfLines={1} style={[styles.quantityText, on && { color: colors.white }]}>{q}</AppText>
               </Pressable>
             );
           })}
@@ -106,6 +113,9 @@ function MedicineForm() {
         label="पहुँचाने का स्थान" hideLabel placeholder="पहुँचाने का स्थान" value={form.place} onChangeText={set('place')} maxLength={300}
         error={showErrors && !place ? 'पहुँचाने का स्थान लिखें।' : undefined}
       />
+      </Card>
+      <SectionTitle>संपर्क</SectionTitle>
+      <Card style={styles.group}>
       <Field
         label="आपका नाम" hideLabel placeholder={forOther ? 'जिनकी ओर से अनुरोध है, उनका नाम' : 'आपका नाम'} value={form.name}
         onChangeText={set('name')} maxLength={200} error={showErrors && !name ? 'नाम लिखें।' : undefined}
@@ -121,6 +131,7 @@ function MedicineForm() {
         <AppText weight="semibold" style={styles.otherText}>किसी और की ओर से अनुरोध कर रहा हूँ</AppText>
         <View style={[styles.track, forOther && styles.trackOn]}><View style={styles.knob} /></View>
       </Pressable>
+      </Card>
       {failure ? <Notice tone="error">{failure}</Notice> : null}
       <Button label="अनुरोध भेजें" onPress={submit} busy={busy} style={styles.send} />
     </FormPage>
@@ -129,22 +140,23 @@ function MedicineForm() {
 
 const styles = StyleSheet.create({
   fill: { flex: 1 },
-  page: { paddingTop: 14, paddingBottom: 12, gap: 14 },
+  page: { paddingTop: 14, paddingBottom: 12, gap: 12 },
+  group: { gap: 12 },
   fixed: {
     flexDirection: 'row', alignItems: 'center', minHeight: 44, paddingVertical: 10, paddingHorizontal: 12,
-    borderWidth: 1, borderColor: colors.fieldLine, borderRadius: 12, backgroundColor: '#f5f4ef',
+    borderRadius: 12, backgroundColor: colors.greenSoft,
   },
   change: { fontSize: 13, color: colors.green },
-  quantities: { flexDirection: 'row', gap: 4, marginTop: 6 },
+  quantities: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 8 },
   quantity: {
-    flex: 1, minHeight: 36, alignItems: 'center', justifyContent: 'center',
-    borderWidth: 1, borderColor: colors.fieldLine, borderRadius: 10, backgroundColor: colors.white,
+    flexBasis: '30%', flexGrow: 1, minHeight: 34, alignItems: 'center', justifyContent: 'center',
+    borderWidth: 1, borderColor: colors.cardLine, borderRadius: 99, backgroundColor: colors.cream,
   },
-  quantityOn: { borderWidth: 2, borderColor: colors.green, backgroundColor: colors.greenSoft },
+  quantityOn: { borderColor: colors.green, backgroundColor: colors.green },
   quantityText: { fontSize: 12 },
   other: {
-    flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 44, paddingVertical: 10, paddingHorizontal: 12,
-    borderWidth: 1, borderColor: colors.fieldLine, borderRadius: 12,
+    flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 44, paddingTop: 10,
+    borderTopWidth: 1, borderTopColor: colors.cardLine,
   },
   otherText: { flex: 1, fontSize: 14 },
   track: { width: 40, height: 22, borderRadius: 11, padding: 2, alignItems: 'flex-start', backgroundColor: colors.fieldLine },

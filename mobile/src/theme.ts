@@ -12,6 +12,13 @@ export const colors = {
   white: '#ffffff',
   errorText: '#9b2c22',
   errorSoft: '#f6e3e1',
+  // The warm page behind cards, and the lines and headings that go with it
+  cream: '#faf7f0',
+  cardLine: '#ece6d8',
+  heading: '#7a6a4f',
+  // The ends of the green gradient used on the home screen and the top bar
+  greenLight: '#3f7552',
+  greenDeep: '#1f4230',
 } as const;
 
 // React Native needs a separate font name for each weight. These are loaded in app/_layout.tsx.

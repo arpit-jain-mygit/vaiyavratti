@@ -17,7 +17,7 @@ const FACES = ['1', '2', '11'].flatMap((id) => SADHUS.filter((s) => s.id === id)
 export default function HomeScreen() {
   const router = useRouter();
   return (
-    <ScrollView contentContainerStyle={styles.page} bounces={false}>
+    <ScrollView contentContainerStyle={styles.page} bounces={false} showsVerticalScrollIndicator={false}>
       <Hero />
       <View style={styles.section}>
         <AppText weight="semibold" accessibilityRole="header" style={styles.heading}>सेवा के क्षेत्र</AppText>

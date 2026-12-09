@@ -10,7 +10,7 @@ export default function TabsLayout() {
   return (
     <Tabs
       backBehavior="history"
-      screenOptions={{ sceneStyle: { backgroundColor: colors.white } }}
+      screenOptions={{ sceneStyle: { backgroundColor: colors.cream } }}
       tabBar={({ state }) => <BottomBar page={state.routes[state.index].name} />}
     >
       <Tabs.Screen name="index" options={{ title: 'होम', headerShown: false }} />

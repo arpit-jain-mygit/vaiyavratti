@@ -18,6 +18,11 @@ const SHAPES = {
   down: <Path d="M6 9l6 6 6-6" />,
   clear: <Path d="M6 6l12 12M18 6L6 18" />,
   check: <Path d="M5 12l5 5L20 7" />,
+  alert: <><Path d="M12 3l10 18H2z" /><Path d="M12 10v5M12 18h.01" /></>,
+  mail: <><Rect x="3" y="5" width="18" height="14" rx="2" /><Path d="M3 7l9 6 9-6" /></>,
+  search: <><Circle cx="11" cy="11" r="7" /><Path d="M20 20l-4-4" /></>,
+  clock: <><Circle cx="12" cy="12" r="9" /><Path d="M12 7v5l3 2" /></>,
+  list: <><Path d="M9 6h11M9 12h11M9 18h11" /><Path d="M4 6h.01M4 12h.01M4 18h.01" /></>,
 };
 
 export type IconName = keyof typeof SHAPES;

@@ -6,7 +6,8 @@ import { isRequestAdmin } from '@/api/auth';
 import { ApiError } from '@/api/client';
 import { updateStatus, type RequestStatus, type SavedRequest } from '@/api/requests';
 import { useRequestList } from '@/api/use-request-list';
-import { cardStyle, RequestList, RequestSummary, smallText } from '@/components/request-list';
+import { accentOf, cardStyle, RequestList, RequestSummary, smallText } from '@/components/request-list';
+import { EmptyState } from '@/components/rich';
 import { AppText, Notice } from '@/components/ui';
 import { categoryTitle } from '@/data/categories';
 import { formatMobile } from '@/data/mobile-number';
@@ -69,9 +70,9 @@ function AllRequests() {
           {problem ? <Notice tone="error">{problem}</Notice> : null}
         </>
       }
-      empty={<AppText weight="bold" style={styles.empty}>इस श्रेणी में कोई अनुरोध नहीं है</AppText>}
+      empty={<EmptyState icon="list" title="इस श्रेणी में कोई अनुरोध नहीं है" />}
       renderItem={(request) => (
-        <View style={cardStyle}>
+        <View style={[cardStyle, accentOf(request)]}>
           <RequestSummary request={request} />
           <AppText weight="semibold" style={[smallText, styles.details]}>{detailsOf(request)}</AppText>
           {/* A cancelled request has nothing left to arrange */}
@@ -105,7 +106,7 @@ const styles = StyleSheet.create({
   body: { padding: 16 },
   row: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
   filter: {
-    flexDirection: 'row', gap: 6, borderWidth: 1, borderColor: colors.fieldLine, borderRadius: 99, paddingVertical: 6, paddingHorizontal: 10, backgroundColor: colors.white,
+    flexDirection: 'row', gap: 6, borderWidth: 1, borderColor: colors.cardLine, borderRadius: 99, paddingVertical: 6, paddingHorizontal: 12, backgroundColor: colors.white, boxShadow: '0 2px 6px rgba(122,106,79,0.06)',
   },
   filterOn: { backgroundColor: colors.green, borderColor: colors.green },
   empty: { fontSize: 16, textAlign: 'center', paddingVertical: 40 },
