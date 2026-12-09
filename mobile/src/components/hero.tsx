@@ -153,17 +153,17 @@ function JaiJinendra({ size }: { size: number }) {
   );
 }
 
-// A logged-in person is greeted on a small frosted card on the right: their first letter in a gold circle,
-// "जय जिनेन्द्र 🙏" and their name
+// On the right of "वैयावृत्ति", part of the header rather than a box: "जय जिनेन्द्र 🙏" with the
+// logged-in person's name under it, and their first letter in a gold circle at the edge
 function Greeting({ name }: { name: string }) {
   return (
-    <View style={styles.card} accessible accessibilityLabel={`जय जिनेन्द्र, ${name} जी`}>
+    <View style={styles.greeting} accessible accessibilityLabel={`जय जिनेन्द्र, ${name} जी`}>
+      <View style={styles.greetingText}>
+        <JaiJinendra size={13} />
+        <AppText weight="semibold" numberOfLines={1} style={styles.greetingName}>{name} जी</AppText>
+      </View>
       <View style={styles.initial}>
         <AppText weight="bold" style={styles.initialText}>{Array.from(name)[0]}</AppText>
-      </View>
-      <View style={styles.cardText}>
-        <JaiJinendra size={14} />
-        <AppText weight="semibold" numberOfLines={1} style={styles.cardName}>{name} जी</AppText>
       </View>
     </View>
   );
@@ -186,10 +186,12 @@ export function Hero() {
           </View>
           <View style={styles.brandText}>
             <AppText weight="semibold" numberOfLines={1} style={styles.samiti}>{SAMITI}</AppText>
-            <AppText weight="display" accessibilityRole="header" style={styles.name}>वैयावृत्ति</AppText>
+            <View style={styles.titleRow}>
+              <AppText weight="display" accessibilityRole="header" style={styles.name}>वैयावृत्ति</AppText>
+              {name ? <Greeting name={name} /> : <JaiJinendra size={14} />}
+            </View>
           </View>
         </View>
-        {name ? <Greeting name={name} /> : <View style={styles.guestHello}><JaiJinendra size={16} /></View>}
         <AppText style={styles.tagline}>साधु-साध्वियों की सेवा में इस अभियान से जुड़ें।</AppText>
         <Quotes />
       </Animated.View>
@@ -210,22 +212,20 @@ const styles = StyleSheet.create({
     borderWidth: 2, borderColor: colors.goldLight, boxShadow: '0 4px 12px rgba(0,0,0,0.25)',
   },
   logo: { width: '100%', height: '100%' },
-  brandText: { flexShrink: 1 },
+  brandText: { flex: 1 },
   samiti: { color: colors.goldLight, fontSize: 13, lineHeight: 20 },
-  guestHello: { marginTop: 12, alignSelf: 'flex-end' },
+  titleRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
   hello: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   helloText: { color: colors.goldLight },
   hands: { alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(255,248,232,0.92)' },
-  card: {
-    // On the right, with the letter circle at the outer edge
-    flexDirection: 'row-reverse', alignItems: 'center', alignSelf: 'flex-end', maxWidth: '80%', gap: 10, marginTop: 12,
-    paddingVertical: 6, paddingLeft: 14, paddingRight: 6, borderRadius: 99,
-    backgroundColor: 'rgba(255,255,255,0.12)', borderWidth: 1, borderColor: 'rgba(244,215,154,0.35)',
+  greeting: { flexDirection: 'row', alignItems: 'center', gap: 8, flexShrink: 1 },
+  greetingText: { flexShrink: 1, alignItems: 'flex-end' },
+  greetingName: { color: colors.white, fontSize: 14, lineHeight: 20 },
+  initial: {
+    width: 34, height: 34, borderRadius: 17, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.goldLight,
+    borderWidth: 2, borderColor: 'rgba(255,255,255,0.6)',
   },
-  initial: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.goldLight },
-  initialText: { color: colors.green, fontSize: 18, lineHeight: 26 },
-  cardText: { flexShrink: 1, alignItems: 'flex-end' },
-  cardName: { color: colors.white, fontSize: 16, lineHeight: 23 },
+  initialText: { color: colors.green, fontSize: 15, lineHeight: 22 },
   // A tall line so the marks are not cut off; the margin brings it back to the height of a 36 pixel line
   name: { color: colors.white, fontSize: 30, lineHeight: 46, marginVertical: -5 },
   tagline: { color: colors.white, fontSize: 16, lineHeight: 24, maxWidth: 270, marginTop: 14 },
