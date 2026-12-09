@@ -1,3 +1,5 @@
 .terraform/
 *.tfstate
 *.tfstate.*
+# Placeholder Lambda code made by dev-api/main.tf on each plan
+.placeholder.zip

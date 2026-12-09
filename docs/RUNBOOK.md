@@ -12,7 +12,7 @@ How to build, check, deploy, roll back and operate the app. Keep this file curre
 
 | Environment | Where it is served | Storage | How it gets updated |
 |---|---|---|---|
-| dev | https://d1tjpx2l9q6buv.cloudfront.net | S3 `vaiyavratti-dev-<account>-ap-south-1` behind CloudFront `E2WHKGZ77I7UQU` | Automatic on every merge to `main` (workflow `deploy-dev`, PR #4) |
+| dev | https://d1tjpx2l9q6buv.cloudfront.net (prototype), `/app/` (Expo app) | S3 `vaiyavratti-dev-<account>-ap-south-1` behind CloudFront `E2WHKGZ77I7UQU`; API Lambda `vaiyavratti-dev-api` with table `vaiyavratti-dev` | Automatic on every merge to `main` (workflow `deploy-dev`) |
 | live | https://d3ienkcrbtyusa.cloudfront.net | S3 `vaiyavratti-app-<account>-ap-south-1` behind CloudFront `E2JJJILDLZW3TB` | Not wired yet. Manual, planned as part of `demo`/`prod` |
 | demo / prod | GitHub environments exist, with required reviewers | Not created yet | Not built yet |
 
@@ -64,20 +64,47 @@ Note: the README's build example still says `app`. The correct folder is `canvas
 
 ## 6. Deploy to dev
 
-Dev deploys happen automatically when a PR merges to `main`:
+Dev deploys happen automatically when a PR merges to `main` (workflow `deploy-dev`). Three jobs run:
 
-1. The `Screen checks` job runs on the PR.
-2. After merge, `deploy-dev` builds nothing new. It uploads the committed `index.html` to the dev bucket with `cache-control: max-age=300`.
-3. It invalidates `/*` on the dev CloudFront distribution.
-4. It fetches the dev URL and checks that the page contains `वैयावृत्य`.
+1. **Prototype** (`Deploy index.html to dev`): uploads the committed `index.html` to the root of the dev bucket, invalidates `/*`, and checks the page contains `वैयावृत्य`.
+2. **API** (`Deploy the API to dev`): packages `backend/` and uploads it to the Lambda `vaiyavratti-dev-api`, with its settings (table, allowed origin, mail mode, login secret). It then checks `GET /health` answers `"db":"ok"`.
+3. **App** (`Deploy the app to dev`): builds the Expo web app for `/app/`, pointed at the dev API, uploads it to `app/` in the dev bucket, and checks that `/app/` and a screen address both answer.
+
+| What | Address |
+|---|---|
+| Prototype | https://d1tjpx2l9q6buv.cloudfront.net/ |
+| Expo app | https://d1tjpx2l9q6buv.cloudfront.net/app/ |
+| API | The Function URL of `vaiyavratti-dev-api` (in the run summary, or `terraform output api_url` in `infra/dev-api`) |
 
 To check it by hand:
 
 ```bash
 curl -s https://d1tjpx2l9q6buv.cloudfront.net/ | grep -c "वैयावृत्य"
+curl -s https://d1tjpx2l9q6buv.cloudfront.net/app/ | grep -c 'id="root"'
 ```
 
 If the Actions run fails, open the run in the GitHub Actions tab and read the failing step first.
+
+### One-time setup for the API and app (AWS admin)
+
+The table, the Lambda, its role and the deploy role's extra permissions are in `infra/dev-api`. The `/app/` routing on the dev site is in `infra/dev-web`. Apply both once, before the first merge that runs the API and app jobs:
+
+```bash
+aws sso login --profile vaiyavratti
+export AWS_PROFILE=vaiyavratti
+cd infra/dev-web && terraform init && terraform plan && terraform apply
+cd ../dev-api && terraform init && terraform plan && terraform apply
+```
+
+- `dev-web`: the plan should only add the CloudFront function `vaiyavratti-dev-app-routes` and attach it to the distribution.
+- `dev-api`: the plan should only add new resources, plus the inline policy `dev-api-and-app` on the existing role `vaiyavratti-deploy`.
+- Commit `infra/dev-api/.terraform.lock.hcl` after the first `init`.
+
+### Login emails on dev
+
+- The repository variable `DEV_MAIL_MODE` decides how dev sends login codes. Unset (the default) means `log`: codes are only written to the Lambda log in CloudWatch (`/aws/lambda/vaiyavratti-dev-api`), and nobody gets an email.
+- Set `DEV_MAIL_MODE` to `ses` to send real emails from `SES_FROM_EMAIL`. While the SES account is in the sandbox, mail only reaches verified addresses. Ask AWS for production access before inviting real users.
+- A change to `DEV_MAIL_MODE` takes effect on the next deploy (re-run the latest `deploy-dev` run).
 
 ## 7. Smoke tests
 
