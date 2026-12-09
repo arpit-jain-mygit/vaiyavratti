@@ -70,6 +70,20 @@ export function savedRole(): string {
   return localStorage.getItem(ROLE_KEY) ?? '';
 }
 
+// Sent on window when the server no longer accepts the token. The app then opens the login screen.
+export const SESSION_EXPIRED_EVENT = 'vaiyavratti-session-expired';
+
+function forgetSession(): void {
+  localStorage.removeItem(TOKEN_KEY);
+  localStorage.removeItem(ROLE_KEY);
+}
+
+// Call this when the API answers 401: forgets the dead token and tells the app
+export function sessionExpired(): void {
+  forgetSession();
+  window.dispatchEvent(new Event(SESSION_EXPIRED_EVENT));
+}
+
 // Ends the session on the server, then forgets the token in this browser
 export async function signOut(): Promise<void> {
   const token = sessionToken();
@@ -81,7 +95,6 @@ export async function signOut(): Promise<void> {
       });
     }
   } finally {
-    localStorage.removeItem(TOKEN_KEY);
-    localStorage.removeItem(ROLE_KEY);
+    forgetSession();
   }
 }

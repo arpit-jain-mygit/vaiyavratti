@@ -1,0 +1,31 @@
+// The pages that show the bottom bar
+import { Tabs } from 'expo-router/js-tabs';
+import { BottomBar } from '@/components/bottom-bar';
+import { TopBar } from '@/components/top-bar';
+import { colors } from '@/theme';
+
+const HOME = { label: 'होम', to: '/' } as const;
+
+export default function TabsLayout() {
+  return (
+    <Tabs
+      backBehavior="history"
+      screenOptions={{ sceneStyle: { backgroundColor: colors.white } }}
+      tabBar={({ state }) => <BottomBar page={state.routes[state.index].name} />}
+    >
+      <Tabs.Screen name="index" options={{ title: 'होम', headerShown: false }} />
+      <Tabs.Screen name="directory" options={{ title: 'साधु सूची', header: () => <TopBar title="साधु सूची" /> }} />
+      <Tabs.Screen name="request" options={{ title: 'वैयावृत्य का अनुरोध', header: () => <TopBar title="वैयावृत्य का अनुरोध" /> }} />
+      <Tabs.Screen name="my-details" options={{ title: 'मेरी जानकारी', header: () => <TopBar title="मेरी जानकारी" back={HOME} /> }} />
+      <Tabs.Screen name="done" options={{ title: 'अनुरोध मिल गया', header: () => <TopBar title="अनुरोध मिल गया" /> }} />
+      <Tabs.Screen
+        name="request-medicine"
+        options={{ title: 'औषधि और स्वास्थ्य', header: () => <TopBar title="औषधि और स्वास्थ्य" back={{ label: 'वापस', to: '/' }} /> }}
+      />
+      <Tabs.Screen name="my-requests" options={{ title: 'मेरे अनुरोध', header: () => <TopBar title="मेरे अनुरोध" back={HOME} /> }} />
+      <Tabs.Screen name="requests/[id]" options={{ title: 'अनुरोध की स्थिति', header: () => <TopBar title="अनुरोध की स्थिति" back={HOME} /> }} />
+      {/* Draws its own bar, because the links in it depend on the sadhu */}
+      <Tabs.Screen name="sadhu/[id]" options={{ title: 'साधु परिचय', headerShown: false }} />
+    </Tabs>
+  );
+}

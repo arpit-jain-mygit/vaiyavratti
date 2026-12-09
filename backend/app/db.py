@@ -17,6 +17,17 @@ def get_table():
     return get_resource().Table(settings.table_name)
 
 
+def query_all(**kwargs) -> list[dict]:
+    """Every item a query matches, read page by page."""
+    items: list[dict] = []
+    while True:
+        result = get_table().query(**kwargs)
+        items += result.get("Items", [])
+        if not result.get("LastEvaluatedKey"):
+            return items
+        kwargs["ExclusiveStartKey"] = result["LastEvaluatedKey"]
+
+
 def create_table_if_missing():
     """Create the table for local runs. Safe to call more than once."""
     dynamodb = get_resource()

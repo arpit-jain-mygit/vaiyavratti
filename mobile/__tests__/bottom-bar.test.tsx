@@ -1,0 +1,50 @@
+import { fireEvent, render, screen } from '@testing-library/react-native';
+import { BottomBar } from '@/components/bottom-bar';
+
+const mockNavigate = jest.fn();
+const mockSignOut = jest.fn();
+let mockRole: string | null = null;
+jest.mock('expo-router', () => ({ useRouter: () => ({ navigate: mockNavigate }) }));
+jest.mock('react-native-safe-area-context', () => ({ useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }) }));
+jest.mock('@/session/session', () => ({ useSession: () => ({ info: { email: 'a@example.com', role: mockRole }, refresh: jest.fn(), signOut: mockSignOut }) }));
+const openMenu = () => fireEvent.press(screen.getByRole('button', { name: 'प्रोफ़ाइल मेनू' }));
+
+beforeEach(() => jest.clearAllMocks());
+
+it('shows my requests and log out, but no admin pages, to a person without a role', async () => {
+  mockRole = null;
+  await render(<BottomBar page="index" />);
+  await openMenu();
+  expect(screen.queryByText(/एडमिन/)).toBeNull();
+  await fireEvent.press(screen.getByText('मेरे अनुरोध'));
+  expect(mockNavigate).toHaveBeenCalledWith('/my-requests');
+  expect(screen.queryByText('मेरे अनुरोध')).toBeNull();
+  await openMenu();
+  await fireEvent.press(screen.getByText('मेरी जानकारी'));
+  expect(mockNavigate).toHaveBeenCalledWith('/my-details');
+  await openMenu();
+  await fireEvent.press(screen.getByText('लॉग आउट'));
+  expect(mockSignOut).toHaveBeenCalled();
+});
+
+it('shows the request list but not the people list to the medicine admin', async () => {
+  mockRole = 'aushadhi_admin';
+  await render(<BottomBar page="index" />);
+  await openMenu();
+  expect(screen.getByText('औषधि अनुरोध (एडमिन)')).toBeTruthy();
+  expect(screen.queryByText('जुड़े हुए लोग (एडमिन)')).toBeNull();
+});
+
+it('shows the whole menu on other pages too', async () => {
+  mockRole = 'platform_admin';
+  await render(<BottomBar page="request" />);
+  await openMenu();
+  for (const item of ['मेरे अनुरोध', 'मेरी जानकारी', 'औषधि अनुरोध (एडमिन)', 'जुड़े हुए लोग (एडमिन)', 'लॉग आउट', 'खाता हटाएँ']) {
+    expect(screen.getByText(item)).toBeTruthy();
+  }
+});
+
+it('has no join tab, because joining is part of sign-up', async () => {
+  await render(<BottomBar page="index" />);
+  expect(screen.getAllByRole('tab').map((t) => t.props.accessibilityLabel)).toEqual(['होम', 'साधु', 'अनुरोध']);
+});

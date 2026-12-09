@@ -28,3 +28,7 @@ def set_role(email: str, role: str) -> None:
 def get_role(email: str) -> str | None:
     item = get_table().get_item(Key=_key(email)).get("Item")
     return item["role"] if item else None
+
+
+def remove_role(email: str) -> None:
+    get_table().delete_item(Key=_key(email))

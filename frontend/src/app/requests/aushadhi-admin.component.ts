@@ -165,7 +165,7 @@ export class AushadhiAdminComponent implements OnInit {
 
   private fetchPage(cursor: string | undefined, first: boolean): void {
     this.loading.set(true);
-    listRequests(cursor)
+    listRequests(cursor, 'all')
       .then((page) => {
         this.all.update((list) => (first ? page.items : [...list, ...page.items]));
         this.nextCursor.set(page.nextCursor);
