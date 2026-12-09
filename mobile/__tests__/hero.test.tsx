@@ -21,7 +21,6 @@ it('greets the logged-in person by name', async () => {
   expect(await screen.findByText('अपूर्व जैन जी')).toBeTruthy();
   expect(screen.getByText('जय जिनेन्द्र')).toBeTruthy();
   expect(screen.getByText('🙏')).toBeTruthy();
-  expect(screen.getByText('अ')).toBeTruthy();
 });
 
 it('greets a guest without a name, and does not ask the server', async () => {

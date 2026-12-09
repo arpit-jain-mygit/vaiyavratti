@@ -153,18 +153,12 @@ function JaiJinendra({ size }: { size: number }) {
   );
 }
 
-// On the right of the app's name, in a small box: "जय जिनेन्द्र 🙏" with the
-// logged-in person's name under it, and their first letter in a gold circle at the edge
+// On the right of the app's name, in a small box: "जय जिनेन्द्र 🙏" with the logged-in person's name under it
 function Greeting({ name }: { name: string }) {
   return (
     <View style={styles.greeting} accessible accessibilityLabel={`जय जिनेन्द्र, ${name} जी`}>
-      <View style={styles.greetingText}>
-        <JaiJinendra size={13} />
-        <AppText weight="semibold" numberOfLines={1} style={styles.greetingName}>{name} जी</AppText>
-      </View>
-      <View style={styles.initial}>
-        <AppText weight="bold" style={styles.initialText}>{Array.from(name)[0]}</AppText>
-      </View>
+      <JaiJinendra size={13} />
+      <AppText weight="semibold" numberOfLines={1} style={styles.greetingName}>{name} जी</AppText>
     </View>
   );
 }
@@ -216,16 +210,10 @@ const styles = StyleSheet.create({
   helloText: { color: colors.goldLight },
   hands: { alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(255,248,232,0.92)' },
   greeting: {
-    flexDirection: 'row', alignItems: 'center', gap: 8, flexShrink: 1, paddingVertical: 6, paddingLeft: 10, paddingRight: 6,
+    flexShrink: 1, alignItems: 'flex-start', paddingVertical: 6, paddingHorizontal: 12,
     borderRadius: 12, backgroundColor: 'rgba(255,255,255,0.12)', borderWidth: 1, borderColor: 'rgba(244,215,154,0.4)',
   },
-  greetingText: { flexShrink: 1, alignItems: 'flex-end' },
   greetingName: { color: colors.white, fontSize: 14, lineHeight: 20 },
-  initial: {
-    width: 34, height: 34, borderRadius: 17, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.goldLight,
-    borderWidth: 2, borderColor: 'rgba(255,255,255,0.6)',
-  },
-  initialText: { color: colors.green, fontSize: 15, lineHeight: 22 },
   // A tall line so the marks are not cut off; the margin takes back the extra space
   name: { color: colors.white, fontSize: 22, lineHeight: 34, marginVertical: -4 },
   tagline: { color: colors.white, fontSize: 16, lineHeight: 24, maxWidth: 270, marginTop: 14 },
