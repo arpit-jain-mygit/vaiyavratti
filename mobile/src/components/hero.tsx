@@ -138,6 +138,19 @@ function useMyName(): string {
   return name;
 }
 
+// "जय जिनेन्द्र" with the folded hands on a light circle: an emoji keeps its own colours, and on the
+// dark green it was hard to see
+function JaiJinendra({ size }: { size: number }) {
+  return (
+    <View style={styles.hello}>
+      <AppText weight="semibold" style={[styles.helloText, { fontSize: size, lineHeight: size + 8 }]}>जय जिनेन्द्र</AppText>
+      <View style={[styles.hands, { width: size + 10, height: size + 10, borderRadius: (size + 10) / 2 }]}>
+        <AppText style={{ fontSize: size - 2, lineHeight: size + 4 }}>🙏</AppText>
+      </View>
+    </View>
+  );
+}
+
 // A logged-in person is greeted on a small frosted card: their first letter in a gold circle,
 // "जय जिनेन्द्र 🙏" and their name
 function Greeting({ name }: { name: string }) {
@@ -147,7 +160,7 @@ function Greeting({ name }: { name: string }) {
         <AppText weight="bold" style={styles.initialText}>{Array.from(name)[0]}</AppText>
       </View>
       <View style={styles.cardText}>
-        <AppText style={styles.cardHello}>जय जिनेन्द्र 🙏</AppText>
+        <JaiJinendra size={14} />
         <AppText weight="semibold" numberOfLines={1} style={styles.cardName}>{name} जी</AppText>
       </View>
     </View>
@@ -164,7 +177,7 @@ export function Hero() {
       <Mandala />
       {MOTES.map((_, i) => <Mote key={i} order={i} />)}
       <Animated.View entering={FadeInDown.delay(150).duration(600)}>
-        {name ? <Greeting name={name} /> : <AppText weight="semibold" style={styles.greeting}>जय जिनेन्द्र 🙏</AppText>}
+        {name ? <Greeting name={name} /> : <View style={styles.guestHello}><JaiJinendra size={16} /></View>}
         <AppText weight="display" accessibilityRole="header" style={styles.name}>वैयावृत्ति</AppText>
         <AppText style={styles.tagline}>साधु-साध्वियों की सेवा में इस अभियान से जुड़ें।</AppText>
         <Quotes />
@@ -180,17 +193,19 @@ const styles = StyleSheet.create({
   mandala: { position: 'absolute', right: -70, top: -60, width: 260, height: 260, opacity: 0.32, pointerEvents: 'none' },
   halo: { position: 'absolute', right: -10, top: 0, width: 140, height: 140, pointerEvents: 'none' },
   mote: { position: 'absolute', width: 4, height: 4, borderRadius: 2, backgroundColor: colors.goldLight, pointerEvents: 'none' },
-  greeting: { color: colors.goldLight, fontSize: 13 },
+  guestHello: { marginBottom: 4 },
+  hello: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  helloText: { color: colors.goldLight },
+  hands: { alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(255,248,232,0.92)' },
   card: {
     flexDirection: 'row', alignItems: 'center', alignSelf: 'flex-start', maxWidth: '80%', gap: 10, marginBottom: 12,
     paddingVertical: 6, paddingLeft: 6, paddingRight: 14, borderRadius: 99,
     backgroundColor: 'rgba(255,255,255,0.12)', borderWidth: 1, borderColor: 'rgba(244,215,154,0.35)',
   },
-  initial: { width: 34, height: 34, borderRadius: 17, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.goldLight },
-  initialText: { color: colors.green, fontSize: 16, lineHeight: 22 },
+  initial: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.goldLight },
+  initialText: { color: colors.green, fontSize: 18, lineHeight: 26 },
   cardText: { flexShrink: 1 },
-  cardHello: { color: colors.goldLight, fontSize: 11, lineHeight: 16 },
-  cardName: { color: colors.white, fontSize: 15, lineHeight: 21 },
+  cardName: { color: colors.white, fontSize: 16, lineHeight: 23 },
   // A tall line so the marks are not cut off; the margin brings it back to the height of a 36 pixel line
   name: { color: colors.white, fontSize: 30, lineHeight: 46, marginVertical: -5 },
   tagline: { color: colors.white, fontSize: 16, lineHeight: 24, maxWidth: 270, marginTop: 14 },
