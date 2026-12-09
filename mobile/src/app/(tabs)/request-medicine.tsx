@@ -12,31 +12,40 @@ import { DEFAULT_PLACE, MEDICINES, OTHER_MEDICINE, QUANTITIES } from '@/data/med
 import { formatMobile, parseMobile } from '@/data/mobile-number';
 import { SADHUS, titleOf } from '@/data/sadhus';
 import { CATEGORIES } from '@/data/categories';
+import { loginFirst, takeDraft } from '@/session/login-gate';
+import { useSession } from '@/session/session';
 import { colors } from '@/theme';
 
 const SADHU_OPTIONS = SADHUS.map((s) => ({ name: s.name, details: { photo: s.photo, letter: s.name.split(' श्री ')[1]?.[0] ?? '', note: titleOf(s) } }));
 const MEDICINE_OPTIONS = MEDICINES.map((name) => ({ name }));
 const MEDICINE_KIND = CATEGORIES.find((c) => c.key === 'medicine')!;
+const DRAFT_KEY = 'request-medicine';
 
-// Each visit starts with an empty form
+// Each visit starts with an empty form, except the return from login
 export default function RequestMedicineScreen() {
   return useIsFocused() ? <MedicineForm /> : null;
 }
 
+type Draft = { form: { sadhu: string; med: string; qty: string; place: string; name: string; mobile: string }; sadhuFixed: boolean; forOther: boolean };
+
 function MedicineForm() {
   const router = useRouter();
+  const signedIn = useSession().status === 'signedIn';
   const params = useLocalSearchParams<{ sadhu?: string }>();
-  const [sadhuFixed, setSadhuFixed] = useState(!!params.sadhu);
-  const [form, setForm] = useState({ sadhu: params.sadhu ?? '', med: '', qty: '', place: DEFAULT_PLACE, name: '', mobile: '' });
+  // A guest who went to log in comes back to what they typed
+  const [draft] = useState(() => takeDraft<Draft>(DRAFT_KEY));
+  const [sadhuFixed, setSadhuFixed] = useState(draft?.sadhuFixed ?? !!params.sadhu);
+  const [form, setForm] = useState(draft?.form ?? { sadhu: params.sadhu ?? '', med: '', qty: '', place: DEFAULT_PLACE, name: '', mobile: '' });
   // The person's own name and number, known when they have joined the seva
   const [own, setOwn] = useState({ name: '', mobile: '' });
-  const [forOther, setForOther] = useState(false);
+  const [forOther, setForOther] = useState(draft?.forOther ?? false);
   const [showErrors, setShowErrors] = useState(false);
   // replace: going back from tracking must not reopen the form and invite a second request
   const { busy, failure, send } = useSendRequest((id) => router.replace({ pathname: '/requests/[id]', params: { id } }));
   const set = (key: keyof typeof form) => (value: string) => setForm((f) => ({ ...f, [key]: value }));
 
   useEffect(() => {
+    if (!signedIn) return; // A guest has no saved details
     let closed = false;
     myRegistration().then(
       (saved) => {
@@ -51,7 +60,7 @@ function MedicineForm() {
     return () => {
       closed = true;
     };
-  }, []);
+  }, [signedIn]);
 
   function toggleForOther() {
     setForm((f) => ({ ...f, ...(forOther ? own : { name: '', mobile: '' }) }));
@@ -66,6 +75,7 @@ function MedicineForm() {
 
   function submit() {
     if (!sadhu || !med || !place || !name || !mobile) return setShowErrors(true);
+    if (!signedIn) return loginFirst(router, DRAFT_KEY, { form, sadhuFixed, forOther } satisfies Draft, '/request-medicine');
     void send({ category: 'medicine', sadhu, med: [med, form.qty.trim()].filter(Boolean).join(', '), place, name, mobile });
   }
 
@@ -133,7 +143,7 @@ function MedicineForm() {
       </Pressable>
       </Card>
       {failure ? <Notice tone="error">{failure}</Notice> : null}
-      <Button label="अनुरोध भेजें" onPress={submit} busy={busy} style={styles.send} />
+      <Button label={signedIn ? 'अनुरोध भेजें' : 'लॉगिन करके अनुरोध भेजें'} onPress={submit} busy={busy} style={styles.send} />
     </FormPage>
   );
 }

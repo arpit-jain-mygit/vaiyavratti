@@ -29,7 +29,7 @@ type MenuName = 'request' | 'profile';
 export function BottomBar({ page }: { page: string }) {
   const router = useRouter();
   const { bottom } = useSafeAreaInsets();
-  const { info, refresh } = useSession();
+  const { status, info, refresh } = useSession();
   // Which menu is open, and the page it was opened on, so moving to another page closes it
   const [menu, setMenu] = useState<{ name: MenuName; page: string } | null>(null);
   const openMenu = menu?.page === page ? menu.name : null;
@@ -39,7 +39,7 @@ export function BottomBar({ page }: { page: string }) {
   function toggle(name: MenuName) {
     setMenu(openMenu === name ? null : { name, page });
     // The role is missing when the app was opened without internet
-    if (name === 'profile' && openMenu !== name && !info) void refresh();
+    if (name === 'profile' && openMenu !== name && status === 'signedIn' && !info) void refresh();
   }
 
   const requestOn = REQUEST_PAGES.includes(page);
@@ -97,15 +97,24 @@ function RequestMenu({ close }: { close: () => void }) {
   );
 }
 
-// The same menu on every page
+// The same menu on every page. A guest is offered login and joining.
 function ProfileMenu({ close }: { close: () => void }) {
   const router = useRouter();
-  const { info, signOut } = useSession();
+  const { status, info, signOut } = useSession();
   const role = info?.role ?? null;
   const go = (to: Href) => () => {
     close();
     router.navigate(to);
   };
+  if (status !== 'signedIn') {
+    return (
+      <View style={[styles.menu, styles.profileMenu]}>
+        <AppText style={styles.role}>अपने अनुरोध देखने के लिए</AppText>
+        <MenuItem label="लॉगिन करें" color={colors.green} onPress={go('/login')} />
+        <MenuItem label="अभियान से जुड़ें" color={colors.text} onPress={go('/signup')} />
+      </View>
+    );
+  }
   return (
     <View style={[styles.menu, styles.profileMenu]}>
       {role ? <AppText style={styles.role}>{ROLE_NAMES[role]}</AppText> : null}

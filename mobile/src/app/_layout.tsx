@@ -1,14 +1,15 @@
-// Root of the app: loads fonts and the saved sign-in, then shows login or the app
+// Root of the app: loads fonts and the saved sign-in, then shows the app. Guests can look around; actions need login.
 import { NotoSansDevanagari_400Regular } from '@expo-google-fonts/noto-sans-devanagari/400Regular';
 import { NotoSansDevanagari_600SemiBold } from '@expo-google-fonts/noto-sans-devanagari/600SemiBold';
 import { NotoSansDevanagari_700Bold } from '@expo-google-fonts/noto-sans-devanagari/700Bold';
 import { TiroDevanagariHindi_400Regular } from '@expo-google-fonts/tiro-devanagari-hindi/400Regular';
 import { useFonts } from 'expo-font';
-import { SplashScreen, Stack } from 'expo-router';
+import { SplashScreen, Stack, usePathname, useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { Platform, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { TopBar } from '@/components/top-bar';
+import { forgetDraft, pageAfterLogin } from '@/session/login-gate';
 import { SessionProvider, useSession } from '@/session/session';
 import { colors } from '@/theme';
 
@@ -20,6 +21,7 @@ export const unstable_settings = { anchor: '(tabs)' };
 const HOME = { label: 'होम', to: '/' } as const;
 // A browser window wider than this is on a computer. The app is then shown as a phone in the middle.
 const PHONE_MAX_WIDTH = 480;
+const LOGIN_PAGES = ['/login', '/signup'];
 
 export default function RootLayout() {
   return (
@@ -45,6 +47,26 @@ function Screens() {
     if (ready) void SplashScreen.hideAsync();
   }, [ready]);
 
+  // Guests may look around, so logging out leaves the page open. It goes to login instead, as people expect.
+  // The same after an expired session or a deleted account, where the login screen says what happened.
+  const router = useRouter();
+  const before = useRef(status);
+  useEffect(() => {
+    if (before.current === 'signedIn' && status === 'signedOut') router.replace('/login');
+    // A guest sent to login by an action goes back to the form they filled
+    if (before.current === 'signedOut' && status === 'signedIn') {
+      const page = pageAfterLogin();
+      if (page) router.replace(page);
+    }
+    before.current = status;
+  }, [status, router]);
+
+  // A guest who leaves login and sign-up without logging in has given up on the form they filled
+  const pathname = usePathname();
+  useEffect(() => {
+    if (status === 'signedOut' && !LOGIN_PAGES.includes(pathname)) forgetDraft();
+  }, [status, pathname]);
+
   if (!ready) return null;
   const signedIn = status === 'signedIn';
 
@@ -53,22 +75,22 @@ function Screens() {
       <StatusBar style="light" />
       <View style={[styles.app, Platform.OS === 'web' && width > PHONE_MAX_WIDTH && styles.phone]}>
         <Stack screenOptions={{ contentStyle: { backgroundColor: colors.white } }}>
-          {/* Signed out (logout, an expired session, a deleted account), these pages go to login,
-              not to the first open page, which would be the vision page */}
+          {/* Open to guests too: they can look around, and an action such as sending a request asks them to log in */}
+          <Stack.Screen name="(tabs)" options={{ headerShown: false, title: 'होम' }} />
+          {/* Signed out, these pages go to login */}
           <Stack.Protected guard={signedIn} redirectTo="/login">
-            <Stack.Screen name="(tabs)" options={{ headerShown: false, title: 'होम' }} />
             <Stack.Screen name="aushadhi" options={{ title: 'औषधि अनुरोध', header: () => <TopBar title="औषधि अनुरोध" back={HOME} /> }} />
             <Stack.Screen name="volunteers" options={{ title: 'जुड़े हुए लोग', header: () => <TopBar title="जुड़े हुए लोग" back={HOME} /> }} />
             <Stack.Screen name="delete-account" options={{ title: 'खाता हटाएँ', header: () => <TopBar title="खाता हटाएँ" back={HOME} /> }} />
           </Stack.Protected>
           <Stack.Protected guard={!signedIn}>
-            <Stack.Screen name="login" options={{ title: 'लॉगिन', header: () => <TopBar title="लॉगिन" /> }} />
-            <Stack.Screen name="signup" options={{ title: 'जुड़ें', header: () => <TopBar title="जुड़ें" /> }} />
+            <Stack.Screen name="login" options={{ title: 'लॉगिन', header: () => <TopBar title="लॉगिन" back={HOME} /> }} />
+            <Stack.Screen name="signup" options={{ title: 'जुड़ें', header: () => <TopBar title="जुड़ें" back={HOME} /> }} />
           </Stack.Protected>
           {/* Open to everyone, so it can be shared as a link or a QR code */}
           <Stack.Screen
             name="about"
-            options={{ title: 'हमारा उद्देश्य', header: () => <TopBar title="हमारा उद्देश्य" back={signedIn ? HOME : { label: 'लॉगिन', to: '/login' }} /> }}
+            options={{ title: 'हमारा उद्देश्य', header: () => <TopBar title="हमारा उद्देश्य" back={HOME} /> }}
           />
         </Stack>
       </View>

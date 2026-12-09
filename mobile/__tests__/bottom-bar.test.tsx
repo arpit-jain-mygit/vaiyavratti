@@ -4,12 +4,29 @@ import { BottomBar } from '@/components/bottom-bar';
 const mockNavigate = jest.fn();
 const mockSignOut = jest.fn();
 let mockRole: string | null = null;
+let mockStatus = 'signedIn';
 jest.mock('expo-router', () => ({ useRouter: () => ({ navigate: mockNavigate }) }));
 jest.mock('react-native-safe-area-context', () => ({ useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }) }));
-jest.mock('@/session/session', () => ({ useSession: () => ({ info: { email: 'a@example.com', role: mockRole }, refresh: jest.fn(), signOut: mockSignOut }) }));
+jest.mock('@/session/session', () => ({ useSession: () => ({ status: mockStatus, info: { email: 'a@example.com', role: mockRole }, refresh: jest.fn(), signOut: mockSignOut }) }));
 const openMenu = () => fireEvent.press(screen.getByRole('button', { name: 'प्रोफ़ाइल मेनू' }));
 
-beforeEach(() => jest.clearAllMocks());
+beforeEach(() => {
+  jest.clearAllMocks();
+  mockStatus = 'signedIn';
+});
+
+it('offers a guest login and joining, and none of the personal pages', async () => {
+  mockStatus = 'signedOut';
+  await render(<BottomBar page="index" />);
+  await openMenu();
+  expect(screen.queryByText('मेरे अनुरोध')).toBeNull();
+  expect(screen.queryByText('लॉग आउट')).toBeNull();
+  await fireEvent.press(screen.getByText('लॉगिन करें'));
+  expect(mockNavigate).toHaveBeenCalledWith('/login');
+  await openMenu();
+  await fireEvent.press(screen.getByText('अभियान से जुड़ें'));
+  expect(mockNavigate).toHaveBeenCalledWith('/signup');
+});
 
 it('shows my requests and log out, but no admin pages, to a person without a role', async () => {
   mockRole = null;

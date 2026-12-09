@@ -8,19 +8,26 @@ import { useSendRequest } from '@/api/use-send-request';
 import { FormPage } from '@/components/form-page';
 import { Card, KindBanner, SectionTitle } from '@/components/rich';
 import { Button, Field, Notice } from '@/components/ui';
-import { generalKind } from '@/data/categories';
+import { generalKind, requestPathFor } from '@/data/categories';
 import { parseMobile } from '@/data/mobile-number';
+import { loginFirst, takeDraft } from '@/session/login-gate';
+import { useSession } from '@/session/session';
 
-// Each visit, and each change of kind, starts with an empty form
+// Each visit, and each change of kind, starts with an empty form, except the return from login
 export default function RequestScreen() {
   const kind = generalKind(useLocalSearchParams<{ category?: string }>().category);
   return useIsFocused() ? <RequestForm key={kind.key} kind={kind} /> : null;
 }
 
+const EMPTY = { sadhu: '', need: '', name: '', mobile: '' };
+
 function RequestForm({ kind }: { kind: ReturnType<typeof generalKind> }) {
   const category = kind.key;
   const router = useRouter();
-  const [form, setForm] = useState({ sadhu: '', need: '', name: '', mobile: '' });
+  const signedIn = useSession().status === 'signedIn';
+  const draftKey = `request:${category}`;
+  // A guest who went to log in comes back to what they typed
+  const [form, setForm] = useState(() => takeDraft<typeof EMPTY>(draftKey) ?? EMPTY);
   const [showErrors, setShowErrors] = useState(false);
   const { busy, failure, send } = useSendRequest(() => router.replace('/done'));
   const set = (key: keyof typeof form) => (value: string) => setForm((f) => ({ ...f, [key]: value }));
@@ -32,6 +39,7 @@ function RequestForm({ kind }: { kind: ReturnType<typeof generalKind> }) {
 
   function submit() {
     if (!sadhu || !need || !name || !mobile) return setShowErrors(true);
+    if (!signedIn) return loginFirst(router, draftKey, form, requestPathFor(category));
     void send({ category, sadhu, med: need, place: '', name, mobile });
   }
 
@@ -61,7 +69,7 @@ function RequestForm({ kind }: { kind: ReturnType<typeof generalKind> }) {
         />
       </Card>
       {failure ? <Notice tone="error">{failure}</Notice> : null}
-      <Button label="अनुरोध भेजें" onPress={submit} busy={busy} style={styles.send} />
+      <Button label={signedIn ? 'अनुरोध भेजें' : 'लॉगिन करके अनुरोध भेजें'} onPress={submit} busy={busy} style={styles.send} />
     </FormPage>
   );
 }

@@ -13,6 +13,8 @@ jest.mock('expo-router', () => ({ useRouter: () => ({ replace: mockReplace, navi
 jest.mock('react-native-safe-area-context', () => ({ useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }) }));
 jest.mock('@/api/requests', () => ({ newRequestId: () => 'SS-2026-ABCDEF', saveRequest: jest.fn() }));
 jest.mock('@/api/volunteers', () => ({ myRegistration: jest.fn() }));
+let mockStatus = 'signedIn';
+jest.mock('@/session/session', () => ({ useSession: () => ({ status: mockStatus }) }));
 const save = jest.mocked(saveRequest);
 const registration = jest.mocked(myRegistration);
 
@@ -22,6 +24,7 @@ const type = (label: string, text: string) => fireEvent.changeText(screen.getByL
 beforeEach(() => {
   jest.clearAllMocks();
   mockParams = {};
+  mockStatus = 'signedIn';
   registration.mockResolvedValue(null);
   save.mockResolvedValue({ id: 'SS-2026-ABCDEF' } as never);
 });
@@ -134,5 +137,35 @@ describe('kinds of seva', () => {
     mockParams = { category: 'other' };
     await render(<RequestScreen />);
     expect(screen.queryByRole('radio')).toBeNull();
+  });
+});
+
+describe('a guest', () => {
+  it('fills the form, logs in, and comes back to what they typed', async () => {
+    mockStatus = 'signedOut';
+    mockParams = { category: 'shastra' };
+    const first = await render(<RequestScreen />);
+    await type('साधु', 'योगसागर');
+    await type('क्या चाहिए', 'समयसार ग्रंथ');
+    await type('आपका नाम', 'परीक्षण');
+    await type('आपका मोबाइल नंबर', '9821012345');
+    await fireEvent.press(screen.getByRole('button', { name: 'लॉगिन करके अनुरोध भेजें' }));
+    expect(mockNavigate).toHaveBeenCalledWith('/login');
+    expect(save).not.toHaveBeenCalled();
+    await first.unmount();
+
+    // Logged in, back on the same form
+    mockStatus = 'signedIn';
+    await render(<RequestScreen />);
+    expect(screen.getByDisplayValue('समयसार ग्रंथ')).toBeTruthy();
+    await send();
+    expect(save).toHaveBeenCalledWith(expect.objectContaining({ category: 'shastra', sadhu: 'योगसागर', name: 'परीक्षण' }));
+  });
+
+  it('does not ask a guest for their saved details on the medicine form', async () => {
+    mockStatus = 'signedOut';
+    await render(<RequestMedicineScreen />);
+    expect(screen.getByRole('button', { name: 'लॉगिन करके अनुरोध भेजें' })).toBeTruthy();
+    expect(registration).not.toHaveBeenCalled();
   });
 });
