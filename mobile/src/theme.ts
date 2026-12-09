@@ -12,7 +12,7 @@ export const colors = {
   white: '#ffffff',
   errorText: '#9b2c22',
   errorSoft: '#f6e3e1',
-  // The warm page behind cards, and the lines and headings that go with it
+  // A warm tint for small fills, and the card lines and headings (pages themselves are white)
   cream: '#faf7f0',
   cardLine: '#ece6d8',
   heading: '#7a6a4f',

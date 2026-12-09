@@ -52,7 +52,7 @@ function Screens() {
     <View style={styles.page}>
       <StatusBar style="light" />
       <View style={[styles.app, Platform.OS === 'web' && width > PHONE_MAX_WIDTH && styles.phone]}>
-        <Stack screenOptions={{ contentStyle: { backgroundColor: colors.cream } }}>
+        <Stack screenOptions={{ contentStyle: { backgroundColor: colors.white } }}>
           <Stack.Protected guard={signedIn}>
             <Stack.Screen name="(tabs)" options={{ headerShown: false, title: 'होम' }} />
             <Stack.Screen name="aushadhi" options={{ title: 'औषधि अनुरोध', header: () => <TopBar title="औषधि अनुरोध" back={HOME} /> }} />
@@ -76,6 +76,6 @@ function Screens() {
 
 const styles = StyleSheet.create({
   page: { flex: 1, backgroundColor: '#e9e7e1', alignItems: 'center', justifyContent: 'center' },
-  app: { flex: 1, width: '100%', backgroundColor: colors.cream, overflow: 'hidden' },
+  app: { flex: 1, width: '100%', backgroundColor: colors.white, overflow: 'hidden' },
   phone: { width: 390, maxHeight: 844, boxShadow: '0 4px 24px rgba(0,0,0,0.12)' },
 });

@@ -40,7 +40,7 @@ export function TopBar({ title, back, children }: Props) {
 }
 
 const styles = StyleSheet.create({
-  under: { backgroundColor: colors.cream },
+  under: { backgroundColor: colors.white },
   bar: {
     paddingHorizontal: 16, paddingBottom: 16, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center',
     borderBottomLeftRadius: 20, borderBottomRightRadius: 20, overflow: 'hidden', backgroundColor: colors.green,
