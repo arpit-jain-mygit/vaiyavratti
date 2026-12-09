@@ -69,7 +69,8 @@ function MedicineForm() {
 
   return (
     <FormPage style={styles.page}>
-      <Card>
+      {/* Each card sits above the next, so an open suggestion list covers the cards below it */}
+      <Card style={styles.top}>
       {sadhuFixed ? (
         <View style={styles.fixed}>
           <AppText style={styles.fill}>{form.sadhu}</AppText>
@@ -84,7 +85,7 @@ function MedicineForm() {
         />
       )}
       </Card>
-      <Card style={styles.group}>
+      <Card style={[styles.group, styles.middle]}>
       <SuggestField
         label="दवा या वस्तु का नाम" placeholder="दवा या वस्तु का नाम *" options={MEDICINE_OPTIONS} listHeight={240} maxLength={240}
         value={form.med} onChange={(value) => set('med')(value === OTHER_MEDICINE ? '' : value)}
@@ -138,6 +139,8 @@ const styles = StyleSheet.create({
   fill: { flex: 1 },
   page: { paddingTop: 12, paddingBottom: 12, gap: 10 },
   group: { gap: 10 },
+  top: { zIndex: 3 },
+  middle: { zIndex: 2 },
   fixed: {
     flexDirection: 'row', alignItems: 'center', minHeight: 44, paddingVertical: 10, paddingHorizontal: 12,
     borderRadius: 12, backgroundColor: colors.greenSoft,
