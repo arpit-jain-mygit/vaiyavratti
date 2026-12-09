@@ -4,12 +4,12 @@ import { NotoSansDevanagari_600SemiBold } from '@expo-google-fonts/noto-sans-dev
 import { NotoSansDevanagari_700Bold } from '@expo-google-fonts/noto-sans-devanagari/700Bold';
 import { TiroDevanagariHindi_400Regular } from '@expo-google-fonts/tiro-devanagari-hindi/400Regular';
 import { useFonts } from 'expo-font';
-import { SplashScreen, Stack, useRouter } from 'expo-router';
+import { SplashScreen, Stack, usePathname, useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useRef } from 'react';
 import { Platform, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { TopBar } from '@/components/top-bar';
-import { pageAfterLogin } from '@/session/login-gate';
+import { forgetDraft, pageAfterLogin } from '@/session/login-gate';
 import { SessionProvider, useSession } from '@/session/session';
 import { colors } from '@/theme';
 
@@ -21,6 +21,7 @@ export const unstable_settings = { anchor: '(tabs)' };
 const HOME = { label: 'होम', to: '/' } as const;
 // A browser window wider than this is on a computer. The app is then shown as a phone in the middle.
 const PHONE_MAX_WIDTH = 480;
+const LOGIN_PAGES = ['/login', '/signup'];
 
 export default function RootLayout() {
   return (
@@ -59,6 +60,12 @@ function Screens() {
     }
     before.current = status;
   }, [status, router]);
+
+  // A guest who leaves login and sign-up without logging in has given up on the form they filled
+  const pathname = usePathname();
+  useEffect(() => {
+    if (status === 'signedOut' && !LOGIN_PAGES.includes(pathname)) forgetDraft();
+  }, [status, pathname]);
 
   if (!ready) return null;
   const signedIn = status === 'signedIn';

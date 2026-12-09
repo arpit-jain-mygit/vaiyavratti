@@ -17,6 +17,11 @@ export function pageAfterLogin(): Href | null {
   return saved?.page ?? null;
 }
 
+// The guest left login and sign-up without logging in: a later login must not reopen the old form
+export function forgetDraft(): void {
+  saved = null;
+}
+
 // The draft kept for this form, given once
 export function takeDraft<T>(form: string): T | undefined {
   if (saved?.form !== form) return undefined;
