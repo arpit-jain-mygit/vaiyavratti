@@ -81,6 +81,7 @@ function Screens() {
           <Stack.Protected guard={signedIn} redirectTo="/login">
             <Stack.Screen name="aushadhi" options={{ title: 'औषधि अनुरोध', header: () => <TopBar title="औषधि अनुरोध" back={HOME} /> }} />
             <Stack.Screen name="volunteers" options={{ title: 'जुड़े हुए लोग', header: () => <TopBar title="जुड़े हुए लोग" back={HOME} /> }} />
+            <Stack.Screen name="all-suggestions" options={{ title: 'आए हुए सुझाव', header: () => <TopBar title="आए हुए सुझाव" back={HOME} /> }} />
             <Stack.Screen name="delete-account" options={{ title: 'खाता हटाएँ', header: () => <TopBar title="खाता हटाएँ" back={HOME} /> }} />
           </Stack.Protected>
           <Stack.Protected guard={!signedIn}>

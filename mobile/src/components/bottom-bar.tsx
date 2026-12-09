@@ -124,6 +124,7 @@ function ProfileMenu({ close }: { close: () => void }) {
       <MenuItem label="सुझाव दें" color={colors.text} onPress={go('/suggestion')} />
       {isRequestAdmin(role) ? <MenuItem label="औषधि अनुरोध (एडमिन)" color={colors.green} onPress={go('/aushadhi')} /> : null}
       {role === 'platform_admin' ? <MenuItem label="जुड़े हुए लोग (एडमिन)" color={colors.green} onPress={go('/volunteers')} /> : null}
+      {role === 'platform_admin' ? <MenuItem label="आए हुए सुझाव (एडमिन)" color={colors.green} onPress={go('/all-suggestions')} /> : null}
       <View style={styles.line}>
         <MenuItem label="लॉग आउट" color={colors.errorText} onPress={() => { close(); void signOut(); }} />
         <MenuItem label="खाता हटाएँ" color={colors.errorText} onPress={go('/delete-account')} />

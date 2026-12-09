@@ -67,7 +67,7 @@ it('shows the whole menu on other pages too', async () => {
   mockRole = 'platform_admin';
   await render(<BottomBar page="request" />);
   await openMenu();
-  for (const item of ['मेरे अनुरोध', 'मेरी जानकारी', 'औषधि अनुरोध (एडमिन)', 'जुड़े हुए लोग (एडमिन)', 'लॉग आउट', 'खाता हटाएँ']) {
+  for (const item of ['मेरे अनुरोध', 'मेरी जानकारी', 'औषधि अनुरोध (एडमिन)', 'जुड़े हुए लोग (एडमिन)', 'आए हुए सुझाव (एडमिन)', 'लॉग आउट', 'खाता हटाएँ']) {
     expect(screen.getByText(item)).toBeTruthy();
   }
 });
