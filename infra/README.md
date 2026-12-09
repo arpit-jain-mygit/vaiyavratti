@@ -4,7 +4,10 @@ Every AWS resource the project owns is defined here, so it can be rebuilt from s
 
 ## Layout
 
-- `dev-web/`: the dev site (private S3 bucket + CloudFront + OAC). More slices (demo, prod, the real app) are added as their own folders.
+- `dev-web/`: the dev site (private S3 bucket + CloudFront + OAC), and the routing that serves the Expo app under `/app/`.
+- `dev-api/`: the dev API: DynamoDB table, Lambda with a public Function URL, its role, and what the deploy role may do with them. The workflow uploads the code; Terraform only creates the pieces.
+
+More slices (demo, prod) are added as their own folders.
 
 ## Run it
 
@@ -12,7 +15,7 @@ Log in first: `aws sso login --profile vaiyavratti`
 
 ```bash
 export AWS_PROFILE=vaiyavratti
-cd infra/dev-web
+cd infra/dev-web      # or infra/dev-api
 terraform init
 terraform plan
 ```

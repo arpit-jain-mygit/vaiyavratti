@@ -94,6 +94,12 @@ resource "aws_cloudfront_distribution" "site" {
 
     # AWS managed "CachingOptimized" policy
     cache_policy_id = "658327ea-f89d-4fab-a63d-7e88639e58f6"
+
+    # Screens of the app under /app/ are all served by /app/index.html
+    function_association {
+      event_type   = "viewer-request"
+      function_arn = aws_cloudfront_function.app_routes.arn
+    }
   }
 
   restrictions {
@@ -105,4 +111,15 @@ resource "aws_cloudfront_distribution" "site" {
   viewer_certificate {
     cloudfront_default_certificate = true
   }
+}
+
+# ---------------------------------------------------------------------------
+# Routing for the Expo app under /app/ (see app-routes.js)
+# ---------------------------------------------------------------------------
+resource "aws_cloudfront_function" "app_routes" {
+  name    = "${var.site_name}-${var.environment}-app-routes"
+  runtime = "cloudfront-js-2.0"
+  comment = "Serve /app/index.html for app screens"
+  publish = true
+  code    = file("${path.module}/app-routes.js")
 }
