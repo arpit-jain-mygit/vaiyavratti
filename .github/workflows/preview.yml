@@ -190,7 +190,7 @@ jobs:
           aws s3 sync mobile/dist "s3://$PREVIEW_BUCKET/$SLUG/expo/" --delete --cache-control "no-cache" --only-show-errors
           # The preview site has no routing rule, so the app's one page is also stored at its start address
           # and at each fixed screen address. Screens with an ID (a request, a sadhu) open by tapping, not by reloading.
-          for screen in "" login signup about directory request request-medicine my-requests my-details done aushadhi volunteers delete-account; do
+          for screen in "" login signup about suggestion directory request request-medicine my-requests my-details done aushadhi volunteers delete-account; do
             aws s3api put-object --bucket "$PREVIEW_BUCKET" --key "$SLUG/expo/$screen" --body mobile/dist/index.html \
               --content-type "text/html; charset=utf-8" --cache-control "no-cache" >/dev/null
           done

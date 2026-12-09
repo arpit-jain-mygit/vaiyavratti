@@ -26,6 +26,17 @@ it('offers a guest login and joining, and none of the personal pages', async () 
   await openMenu();
   await fireEvent.press(screen.getByText('अभियान से जुड़ें'));
   expect(mockNavigate).toHaveBeenCalledWith('/signup');
+  await openMenu();
+  await fireEvent.press(screen.getByText('सुझाव दें'));
+  expect(mockNavigate).toHaveBeenCalledWith('/suggestion');
+});
+
+it('offers suggestions to a logged-in person too', async () => {
+  mockRole = null;
+  await render(<BottomBar page="index" />);
+  await openMenu();
+  await fireEvent.press(screen.getByText('सुझाव दें'));
+  expect(mockNavigate).toHaveBeenCalledWith('/suggestion');
 });
 
 it('shows my requests and log out, but no admin pages, to a person without a role', async () => {

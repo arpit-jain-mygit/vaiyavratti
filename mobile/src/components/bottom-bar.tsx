@@ -112,6 +112,7 @@ function ProfileMenu({ close }: { close: () => void }) {
         <AppText style={styles.role}>अपने अनुरोध देखने के लिए</AppText>
         <MenuItem label="लॉगिन करें" color={colors.green} onPress={go('/login')} />
         <MenuItem label="अभियान से जुड़ें" color={colors.text} onPress={go('/signup')} />
+        <View style={styles.line}><MenuItem label="सुझाव दें" color={colors.text} onPress={go('/suggestion')} /></View>
       </View>
     );
   }
@@ -120,6 +121,7 @@ function ProfileMenu({ close }: { close: () => void }) {
       {role ? <AppText style={styles.role}>{ROLE_NAMES[role]}</AppText> : null}
       <MenuItem label="मेरे अनुरोध" color={colors.text} onPress={go('/my-requests')} />
       <MenuItem label="मेरी जानकारी" color={colors.text} onPress={go('/my-details')} />
+      <MenuItem label="सुझाव दें" color={colors.text} onPress={go('/suggestion')} />
       {isRequestAdmin(role) ? <MenuItem label="औषधि अनुरोध (एडमिन)" color={colors.green} onPress={go('/aushadhi')} /> : null}
       {role === 'platform_admin' ? <MenuItem label="जुड़े हुए लोग (एडमिन)" color={colors.green} onPress={go('/volunteers')} /> : null}
       <View style={styles.line}>
