@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { FlatList, Linking, Pressable, StyleSheet, View } from 'react-native';
 import { Avatar } from '@/components/avatar';
 import { Icon } from '@/components/icon';
+import { card, EmptyState, Reveal } from '@/components/rich';
 import { Select } from '@/components/select';
 import { AppText, Field } from '@/components/ui';
 import { SADHUS, TEMPLE, titleLetter, travelLabel, UNCONFIRMED, type Sadhu } from '@/data/sadhus';
@@ -33,6 +34,7 @@ export default function DirectoryScreen() {
 
   return (
     <FlatList
+      showsVerticalScrollIndicator={false}
       data={found}
       keyExtractor={(s) => s.id}
       contentContainerStyle={styles.list}
@@ -50,8 +52,8 @@ export default function DirectoryScreen() {
           </View>
         </View>
       }
-      ListEmptyComponent={<AppText style={styles.empty}>कोई नाम नहीं मिला। खोज या फ़िल्टर बदलकर देखें।</AppText>}
-      renderItem={({ item }) => <SadhuCard sadhu={item} />}
+      ListEmptyComponent={<EmptyState icon="search" title="कोई नाम नहीं मिला। खोज या फ़िल्टर बदलकर देखें।" />}
+      renderItem={({ item, index }) => <Reveal order={index}><SadhuCard sadhu={item} /></Reveal>}
     />
   );
 }
@@ -60,11 +62,19 @@ function SadhuCard({ sadhu }: { sadhu: Sadhu }) {
   const router = useRouter();
   return (
     <View style={styles.card}>
-      <Pressable accessibilityRole="link" onPress={() => router.navigate({ pathname: '/sadhu/[id]', params: { id: sadhu.id } })} style={styles.main}>
-        <Avatar letter={titleLetter(sadhu)} photo={sadhu.photo} size={52} />
+      <Pressable
+        accessibilityRole="link" onPress={() => router.navigate({ pathname: '/sadhu/[id]', params: { id: sadhu.id } })}
+        style={({ pressed }) => [styles.main, pressed && styles.pressed]}
+      >
+        <View style={styles.ring}><Avatar letter={titleLetter(sadhu)} photo={sadhu.photo} size={52} /></View>
         <View style={styles.fill}>
           <AppText weight="bold">{sadhu.name}</AppText>
-          <AppText style={styles.small}>{sadhu.city ?? UNCONFIRMED} · {travelLabel(sadhu)}</AppText>
+          <View style={styles.meta}>
+            <View style={[styles.status, { backgroundColor: sadhu.travelling ? colors.goldSoft : colors.greenSoft }]}>
+              <AppText weight="semibold" style={{ fontSize: 11.5, color: sadhu.travelling ? colors.gold : colors.green }}>{travelLabel(sadhu)}</AppText>
+            </View>
+            <AppText style={styles.small}>{sadhu.city ?? UNCONFIRMED}</AppText>
+          </View>
           {sadhu.contact ? <AppText style={styles.small}>प्रतिनिधि: {sadhu.contact.name}</AppText> : null}
         </View>
       </Pressable>
@@ -72,7 +82,7 @@ function SadhuCard({ sadhu }: { sadhu: Sadhu }) {
         accessibilityRole="link" accessibilityLabel="DJCHC मंदिर का नक्शा खोलें" hitSlop={8}
         onPress={() => void Linking.openURL(TEMPLE.mapUrl)} style={styles.map}
       >
-        <Icon name="map" color={colors.green} size={20} />
+        <View style={styles.mapIcon}><Icon name="map" color={colors.green} size={18} /></View>
       </Pressable>
     </View>
   );
@@ -85,8 +95,12 @@ const styles = StyleSheet.create({
   search: { paddingHorizontal: 14 },
   filters: { flexDirection: 'row', gap: 8 },
   small: { fontSize: 13, color: colors.muted },
-  empty: { textAlign: 'center', color: colors.muted, paddingVertical: 40 },
-  card: { flexDirection: 'row', borderWidth: 1, borderColor: colors.line, borderRadius: 14 },
+  card: { ...card, flexDirection: 'row', paddingVertical: 0, paddingHorizontal: 0 },
   main: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 12, padding: 12 },
-  map: { alignSelf: 'flex-start', paddingTop: 12, paddingRight: 14, paddingLeft: 4 },
+  pressed: { opacity: 0.8 },
+  ring: { padding: 2, borderRadius: 30, borderWidth: 2, borderColor: colors.goldLight },
+  meta: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 3, marginBottom: 2 },
+  status: { borderRadius: 99, paddingHorizontal: 8, paddingVertical: 1 },
+  map: { alignSelf: 'flex-start', paddingTop: 12, paddingRight: 12, paddingLeft: 4 },
+  mapIcon: { width: 34, height: 34, borderRadius: 17, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.greenSoft },
 });

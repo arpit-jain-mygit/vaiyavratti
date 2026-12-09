@@ -5,10 +5,11 @@ import Animated, { interpolate, useAnimatedStyle } from 'react-native-reanimated
 import { Avatar } from '@/components/avatar';
 import { Hero } from '@/components/hero';
 import { Icon } from '@/components/icon';
+import { IconBadge } from '@/components/rich';
 import { ServiceTile } from '@/components/service-tile';
 import { AppText } from '@/components/ui';
 import { useLoop } from '@/components/use-loop';
-import { CATEGORIES } from '@/data/categories';
+import { CATEGORIES, requestPathFor } from '@/data/categories';
 import { SADHUS, titleLetter } from '@/data/sadhus';
 import { colors } from '@/theme';
 
@@ -17,7 +18,7 @@ const FACES = ['1', '2', '11'].flatMap((id) => SADHUS.filter((s) => s.id === id)
 export default function HomeScreen() {
   const router = useRouter();
   return (
-    <ScrollView contentContainerStyle={styles.page} bounces={false}>
+    <ScrollView contentContainerStyle={styles.page} bounces={false} showsVerticalScrollIndicator={false}>
       <Hero />
       <View style={styles.section}>
         <AppText weight="semibold" accessibilityRole="header" style={styles.heading}>सेवा के क्षेत्र</AppText>
@@ -25,7 +26,7 @@ export default function HomeScreen() {
           {CATEGORIES.map(({ key, ...tile }, order) => (
             <ServiceTile
               key={key} {...tile} order={order} featured={key === 'medicine'}
-              onPress={() => router.navigate(key === 'medicine' ? '/request-medicine' : { pathname: '/request', params: { category: key } })}
+              onPress={() => router.navigate(requestPathFor(key))}
             />
           ))}
         </View>
@@ -40,6 +41,14 @@ export default function HomeScreen() {
             <AppText style={styles.small}>विहार और दर्शन की जानकारी</AppText>
           </View>
           <Arrow />
+        </Pressable>
+        <Pressable accessibilityRole="link" accessibilityLabel="हमारा उद्देश्य" onPress={() => router.navigate('/about')} style={styles.directory}>
+          <IconBadge name="heart" tone="gold" size={36} />
+          <View style={styles.fill}>
+            <AppText weight="bold">हमारा उद्देश्य</AppText>
+            <AppText style={styles.small}>अभियान के बारे में जानें और साझा करें</AppText>
+          </View>
+          <Icon name="next" color={colors.gold} size={20} />
         </Pressable>
       </View>
     </ScrollView>

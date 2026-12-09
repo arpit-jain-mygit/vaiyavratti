@@ -32,9 +32,9 @@ export function CodeStep({ email, code, setCode, busy, confirm, back }: Props) {
 }
 
 export const loginStyles = StyleSheet.create({
-  body: { paddingVertical: 28, paddingHorizontal: 22 },
-  logo: { width: 132, height: 132, alignSelf: 'center', marginTop: 4 },
-  title: { fontSize: 22, marginTop: 8 },
+  body: { paddingTop: 12, paddingBottom: 24, paddingHorizontal: 18 },
+  card: { gap: 12, paddingVertical: 20, paddingHorizontal: 16 },
+  title: { fontSize: 22 },
   hint: { fontSize: 14, lineHeight: 21, color: colors.muted },
   label: { fontSize: 13, marginTop: 6 },
   field: { paddingHorizontal: 14, fontSize: 16 },

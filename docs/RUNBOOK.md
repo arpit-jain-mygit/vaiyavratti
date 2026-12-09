@@ -102,8 +102,14 @@ cd ../dev-api && terraform init && terraform plan && terraform apply
 
 ### Login emails on dev
 
-- The repository variable `DEV_MAIL_MODE` decides how dev sends login codes. Unset (the default) means `log`: codes are only written to the Lambda log in CloudWatch (`/aws/lambda/vaiyavratti-dev-api`), and nobody gets an email.
-- Set `DEV_MAIL_MODE` to `ses` to send real emails from `SES_FROM_EMAIL`. While the SES account is in the sandbox, mail only reaches verified addresses. Ask AWS for production access before inviting real users.
+- Dev sends real login emails through Amazon SES, from the repository variable `SES_FROM_EMAIL`. While the SES account is in the sandbox, mail only reaches verified addresses. Ask AWS for production access before inviting real users.
+- Set the repository variable `DEV_MAIL_MODE` to `log` to stop sending: codes are then only written to the Lambda log in CloudWatch (`/aws/lambda/vaiyavratti-dev-api`).
+
+### Sign-up on dev (for now)
+
+- Sign-up asks for no email code yet: name, place, mobile and email, and the person is in (`POST /volunteers/signup`).
+- It only works for an email that has not joined: an email with a registration, a role or a login record gets "already joined, log in" (409), so nobody can enter someone else's account this way. Existing people log in with the email code.
+- Turn the code back on before real use, since anyone can join with an email that is not theirs.
 - A change to `DEV_MAIL_MODE` takes effect on the next deploy (re-run the latest `deploy-dev` run).
 
 ## 7. Smoke tests

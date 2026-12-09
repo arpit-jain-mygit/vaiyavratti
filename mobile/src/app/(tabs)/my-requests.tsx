@@ -2,8 +2,11 @@
 import { useRouter } from 'expo-router';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { useRequestList } from '@/api/use-request-list';
-import { cardStyle, RequestList, RequestSummary, smallText } from '@/components/request-list';
+import { Icon } from '@/components/icon';
+import { accentOf, cardStyle, RequestList, RequestSummary, smallText } from '@/components/request-list';
+import { EmptyState } from '@/components/rich';
 import { AppText, Button } from '@/components/ui';
+import { colors } from '@/theme';
 
 export default function MyRequestsScreen() {
   const router = useRouter();
@@ -12,16 +15,21 @@ export default function MyRequestsScreen() {
     <RequestList
       list={list}
       empty={
-        <View style={styles.empty}>
-          <AppText weight="bold" style={styles.title}>अभी कोई अनुरोध नहीं है</AppText>
-          <AppText weight="semibold" style={[smallText, styles.text]}>जब आप औषधि का अनुरोध करेंगे, वह यहाँ दिखेगा।</AppText>
+        <EmptyState icon="list" title="अभी कोई अनुरोध नहीं है" text="जब आप औषधि का अनुरोध करेंगे, वह यहाँ दिखेगा।">
           <Button label="नया अनुरोध करें" kind="small" onPress={() => router.navigate('/request')} style={styles.ask} />
-        </View>
+        </EmptyState>
       }
       renderItem={(request) => (
-        <Pressable accessibilityRole="link" onPress={() => router.navigate({ pathname: '/requests/[id]', params: { id: request.id } })} style={cardStyle}>
+        <Pressable
+          accessibilityRole="link" onPress={() => router.navigate({ pathname: '/requests/[id]', params: { id: request.id } })}
+          style={({ pressed }) => [cardStyle, accentOf(request), pressed && styles.pressed]}
+        >
           <RequestSummary request={request} canCopy />
-          <AppText weight="semibold" style={[smallText, styles.text]}>{request.sent}</AppText>
+          <View style={styles.foot}>
+            <Icon name="clock" color={colors.muted} size={13} />
+            <AppText weight="semibold" style={[smallText, styles.fill]}>{request.sent}</AppText>
+            <Icon name="next" color={colors.gold} size={18} />
+          </View>
         </Pressable>
       )}
     />
@@ -29,8 +37,8 @@ export default function MyRequestsScreen() {
 }
 
 const styles = StyleSheet.create({
-  empty: { alignItems: 'center', paddingVertical: 40, paddingHorizontal: 12 },
-  title: { fontSize: 16 },
-  text: { marginTop: 6 },
-  ask: { marginTop: 14 },
+  fill: { flex: 1 },
+  ask: { marginTop: 10, borderWidth: 1, borderColor: colors.green },
+  foot: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 8, paddingTop: 8, borderTopWidth: 1, borderTopColor: colors.cardLine },
+  pressed: { opacity: 0.85, transform: [{ scale: 0.99 }] },
 });

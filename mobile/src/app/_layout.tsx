@@ -53,7 +53,9 @@ function Screens() {
       <StatusBar style="light" />
       <View style={[styles.app, Platform.OS === 'web' && width > PHONE_MAX_WIDTH && styles.phone]}>
         <Stack screenOptions={{ contentStyle: { backgroundColor: colors.white } }}>
-          <Stack.Protected guard={signedIn}>
+          {/* Signed out (logout, an expired session, a deleted account), these pages go to login,
+              not to the first open page, which would be the vision page */}
+          <Stack.Protected guard={signedIn} redirectTo="/login">
             <Stack.Screen name="(tabs)" options={{ headerShown: false, title: 'होम' }} />
             <Stack.Screen name="aushadhi" options={{ title: 'औषधि अनुरोध', header: () => <TopBar title="औषधि अनुरोध" back={HOME} /> }} />
             <Stack.Screen name="volunteers" options={{ title: 'जुड़े हुए लोग', header: () => <TopBar title="जुड़े हुए लोग" back={HOME} /> }} />
@@ -63,6 +65,11 @@ function Screens() {
             <Stack.Screen name="login" options={{ title: 'लॉगिन', header: () => <TopBar title="लॉगिन" /> }} />
             <Stack.Screen name="signup" options={{ title: 'जुड़ें', header: () => <TopBar title="जुड़ें" /> }} />
           </Stack.Protected>
+          {/* Open to everyone, so it can be shared as a link or a QR code */}
+          <Stack.Screen
+            name="about"
+            options={{ title: 'हमारा उद्देश्य', header: () => <TopBar title="हमारा उद्देश्य" back={signedIn ? HOME : { label: 'लॉगिन', to: '/login' }} /> }}
+          />
         </Stack>
       </View>
     </View>

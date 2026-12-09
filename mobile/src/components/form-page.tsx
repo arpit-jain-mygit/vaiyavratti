@@ -9,7 +9,7 @@ export function FormPage({ children, style }: { children: ReactNode; style?: Vie
   const { top } = useSafeAreaInsets();
   return (
     <KeyboardAvoidingView style={styles.fill} behavior={Platform.OS === 'ios' ? 'padding' : undefined} keyboardVerticalOffset={top + BAR_HEIGHT}>
-      <ScrollView contentContainerStyle={[styles.body, style]} keyboardShouldPersistTaps="handled">{children}</ScrollView>
+      <ScrollView contentContainerStyle={[styles.body, style]} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>{children}</ScrollView>
     </KeyboardAvoidingView>
   );
 }

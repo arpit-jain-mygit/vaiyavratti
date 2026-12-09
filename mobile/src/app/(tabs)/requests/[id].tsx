@@ -1,4 +1,5 @@
 // One request: its details and how far it has come
+import { LinearGradient } from 'expo-linear-gradient';
 import { useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, View } from 'react-native';
@@ -6,6 +7,7 @@ import { ApiError } from '@/api/client';
 import { cancelRequest, findRequest, type SavedRequest } from '@/api/requests';
 import { CopyButton } from '@/components/copy-button';
 import { Icon } from '@/components/icon';
+import { Card, Mandala, Reveal } from '@/components/rich';
 import { AppText, Button, Notice } from '@/components/ui';
 import { categoryTitle } from '@/data/categories';
 import { STAGES } from '@/data/status';
@@ -77,37 +79,47 @@ function TrackRequest({ id }: { id: string }) {
   const reached = STAGES.findIndex((s) => s.key === request.status);
 
   return (
-    <ScrollView contentContainerStyle={styles.body}>
-      <View style={styles.idCard}>
-        <AppText weight="semibold" style={styles.key}>ट्रैकिंग आईडी</AppText>
-        <View style={styles.idRow}>
-          <AppText weight="bold" selectable style={styles.id}>{request.id}</AppText>
-          <CopyButton text={request.id} label="ट्रैकिंग आईडी कॉपी करें" />
-        </View>
-      </View>
+    <ScrollView contentContainerStyle={styles.body} showsVerticalScrollIndicator={false}>
+      <Reveal>
+        <LinearGradient
+          colors={[colors.greenLight, colors.green, colors.greenDeep]} locations={[0, 0.55, 1]}
+          start={{ x: 0.9, y: 0 }} end={{ x: 0.1, y: 1 }} style={styles.idCard}
+        >
+          <Mandala color={colors.goldLight} style={styles.idMandala} />
+          <AppText weight="semibold" style={styles.idKey}>ट्रैकिंग आईडी</AppText>
+          <View style={styles.idRow}>
+            <AppText weight="bold" selectable style={styles.id}>{request.id}</AppText>
+            <CopyButton text={request.id} label="ट्रैकिंग आईडी कॉपी करें" />
+          </View>
+        </LinearGradient>
+      </Reveal>
 
-      <View style={styles.details}>
-        <Detail label="साधु" value={request.sadhu} />
-        <Detail label={request.category === 'medicine' ? 'औषधि' : categoryTitle(request.category)} value={request.med} />
-        {request.place ? <Detail label="पहुँचाने का स्थान" value={request.place} wide /> : null}
-        <Detail label="अनुरोधकर्ता" value={request.name} />
-        <Detail label="भेजा गया" value={request.sent} />
-      </View>
+      <Reveal order={1}>
+        <Card style={styles.details}>
+          <Detail label="साधु" value={request.sadhu} />
+          <Detail label={request.category === 'medicine' ? 'औषधि' : categoryTitle(request.category)} value={request.med} />
+          {request.place ? <Detail label="पहुँचाने का स्थान" value={request.place} wide /> : null}
+          <Detail label="अनुरोधकर्ता" value={request.name} />
+          <Detail label="भेजा गया" value={request.sent} />
+        </Card>
+      </Reveal>
 
-      <View style={styles.steps}>
-        <Step number={1} label="भेजा गया" note={request.sent} look="done" />
-        {STAGES.map((stage, i) => {
-          // The last stage has nothing after it, so reaching it means done
-          const done = i < reached || (i === reached && i === STAGES.length - 1);
-          const look = done ? 'done' : i === reached ? 'now' : 'later';
-          const note = i > reached ? 'अभी नहीं' : i < reached ? 'पूरा हुआ' : stage.note;
-          return <Step key={stage.key} number={i + 2} label={stage.label} note={note} look={look} />;
-        })}
-      </View>
+      <Reveal order={2}>
+        <Card>
+          <Step number={1} label="भेजा गया" note={request.sent} look="done" />
+          {STAGES.map((stage, i) => {
+            // The last stage has nothing after it, so reaching it means done
+            const done = i < reached || (i === reached && i === STAGES.length - 1);
+            const look = done ? 'done' : i === reached ? 'now' : 'later';
+            const note = i > reached ? 'अभी नहीं' : i < reached ? 'पूरा हुआ' : stage.note;
+            return <Step key={stage.key} number={i + 2} label={stage.label} note={note} look={look} last={i === STAGES.length - 1} />;
+          })}
+        </Card>
+      </Reveal>
 
       {problem ? <Notice tone="error">{problem}</Notice> : null}
       {request.status === 'review' || request.status === 'cancelled' ? (
-        <CancelButton cancelled={request.status === 'cancelled'} busy={cancelling} onPress={() => void cancel()} />
+        <Reveal order={3}><CancelButton cancelled={request.status === 'cancelled'} busy={cancelling} onPress={() => void cancel()} /></Reveal>
       ) : null}
     </ScrollView>
   );
@@ -144,14 +156,18 @@ const LOOKS = {
   later: { bg: colors.line, fg: colors.muted, border: colors.line, text: colors.muted },
 };
 
-function Step({ number, label, note, look }: { number: number; label: string; note: string; look: keyof typeof LOOKS }) {
+// One stage on the timeline, joined to the next by a line that is green once this stage is done
+function Step({ number, label, note, look, last = false }: { number: number; label: string; note: string; look: keyof typeof LOOKS; last?: boolean }) {
   const c = LOOKS[look];
   return (
     <View style={styles.step} accessible accessibilityLabel={`${label}: ${note}`}>
-      <View style={[styles.dot, { backgroundColor: c.bg, borderColor: c.border }]}>
-        {look === 'done' ? <Icon name="check" color={c.fg} size={16} strokeWidth={3} /> : <AppText weight="bold" style={{ color: c.fg, fontSize: 14 }}>{number}</AppText>}
+      <View style={styles.rail}>
+        <View style={[styles.dot, { backgroundColor: c.bg, borderColor: c.border }, look === 'now' && styles.dotNow]}>
+          {look === 'done' ? <Icon name="check" color={c.fg} size={16} strokeWidth={3} /> : <AppText weight="bold" style={{ color: c.fg, fontSize: 14 }}>{number}</AppText>}
+        </View>
+        {last ? null : <View style={[styles.line, { backgroundColor: look === 'done' ? colors.green : colors.line }]} />}
       </View>
-      <View style={styles.fill}>
+      <View style={[styles.fill, !last && styles.stepGap]}>
         <AppText weight="bold" style={{ color: c.text, fontSize: 16 }}>{label}</AppText>
         <AppText weight="semibold" style={styles.key}>{note}</AppText>
       </View>
@@ -163,18 +179,20 @@ const styles = StyleSheet.create({
   fill: { flex: 1 },
   loading: { marginTop: 60 },
   body: { paddingVertical: 14, paddingHorizontal: 16, gap: 12 },
-  idCard: { backgroundColor: colors.greenSoft, borderRadius: 14, paddingVertical: 12, paddingHorizontal: 14 },
-  idRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 2 },
-  id: { fontSize: 20, letterSpacing: 0.5, color: colors.green },
-  details: {
-    flexDirection: 'row', flexWrap: 'wrap', rowGap: 10, columnGap: 12,
-    borderWidth: 1, borderColor: colors.line, borderRadius: 14, paddingVertical: 12, paddingHorizontal: 14,
-  },
+  idCard: { borderRadius: 18, paddingVertical: 16, paddingHorizontal: 16, overflow: 'hidden', boxShadow: '0 8px 20px rgba(45,90,61,0.25)' },
+  idMandala: { right: -50, top: -60, width: 170, height: 170, opacity: 0.25 },
+  idKey: { fontSize: 12, color: colors.goldLight },
+  idRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 4 },
+  id: { fontSize: 21, letterSpacing: 0.8, color: colors.white },
+  details: { flexDirection: 'row', flexWrap: 'wrap', rowGap: 12, columnGap: 12 },
   half: { flexBasis: '45%', flexGrow: 1 },
   wide: { width: '100%' },
   key: { fontSize: 12, color: colors.muted },
-  steps: { gap: 14 },
   step: { flexDirection: 'row', gap: 12 },
+  rail: { alignItems: 'center' },
+  line: { flex: 1, width: 2, minHeight: 14, marginVertical: 3, borderRadius: 1 },
+  stepGap: { paddingBottom: 16 },
+  dotNow: { boxShadow: '0 0 0 5px rgba(168,116,28,0.15)' },
   cancel: {
     minHeight: 48, borderRadius: 12, borderWidth: 1, borderColor: colors.gold, backgroundColor: colors.white,
     alignItems: 'center', justifyContent: 'center', paddingHorizontal: 16, marginTop: 4,

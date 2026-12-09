@@ -6,6 +6,7 @@ import { useState } from 'react';
 import { Linking, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { CopyButton } from '@/components/copy-button';
 import { Icon } from '@/components/icon';
+import { Card, IconBadge, Mandala, Reveal } from '@/components/rich';
 import { TopBar } from '@/components/top-bar';
 import { AppText, Notice } from '@/components/ui';
 import { formatMobile } from '@/data/mobile-number';
@@ -51,20 +52,32 @@ function Profile({ sadhu }: { sadhu: Sadhu }) {
   const city = sadhu.city ?? UNCONFIRMED;
   return (
     <ScrollView contentContainerStyle={styles.body} showsVerticalScrollIndicator={false}>
-      {sadhu.photo ? (
-        <View style={styles.photo}><Image source={sadhu.photo} style={styles.fill} contentFit="contain" accessibilityLabel={sadhu.name} /></View>
-      ) : (
-        <LinearGradient colors={['#cfe3df', '#eee3c9']} style={styles.noPhoto}>
-          <AppText weight="bold" style={styles.letter}>{titleLetter(sadhu)}</AppText>
+      <Reveal>
+        <LinearGradient colors={['#f4e3bd', '#fbf6ea', '#dfeee3']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.frame}>
+          <Mandala color={colors.gold} style={styles.frameMandala} />
+          {sadhu.photo ? (
+            <View style={styles.photo}><Image source={sadhu.photo} style={styles.fill} contentFit="contain" accessibilityLabel={sadhu.name} /></View>
+          ) : (
+            <View style={styles.noPhoto}><AppText weight="bold" style={styles.letter}>{titleLetter(sadhu)}</AppText></View>
+          )}
         </LinearGradient>
-      )}
-      <AppText weight="bold" accessibilityRole="header" style={styles.name}>{sadhu.name}</AppText>
-      <AppText style={styles.place}>{city} · {travelLabel(sadhu)}</AppText>
+        <AppText weight="bold" accessibilityRole="header" style={styles.name}>{sadhu.name}</AppText>
+        <View style={styles.meta}>
+          <View style={[styles.status, { backgroundColor: sadhu.travelling ? colors.goldSoft : colors.greenSoft }]}>
+            <AppText weight="semibold" style={{ fontSize: 12.5, color: sadhu.travelling ? colors.gold : colors.green }}>{travelLabel(sadhu)}</AppText>
+          </View>
+          <AppText style={styles.place}>{city}</AppText>
+        </View>
+      </Reveal>
 
       <View style={styles.cards}>
-        <View style={styles.card}>
+        <Reveal order={1}>
+        <Card>
           <View style={styles.between}>
-            <AppText weight="semibold" style={styles.key}>वर्तमान स्थान</AppText>
+            <View style={styles.heading}>
+              <IconBadge name="map" size={30} />
+              <AppText weight="semibold" style={styles.key}>वर्तमान स्थान</AppText>
+            </View>
             <CopyButton text={TEMPLE.address} label="पता कॉपी करें" />
           </View>
           <AppText>{city}</AppText>
@@ -82,10 +95,15 @@ function Profile({ sadhu }: { sadhu: Sadhu }) {
           <Pressable accessibilityRole="link" accessibilityLabel="नक्शे पर खोलें" onPress={openMap}>
             <Image source={require('@/assets/map-djchc.jpg')} style={styles.map} contentFit="contain" />
           </Pressable>
-        </View>
+        </Card>
+        </Reveal>
 
-        <View style={styles.card}>
-          <AppText weight="semibold" style={styles.key}>प्रतिनिधि</AppText>
+        <Reveal order={2}>
+        <Card>
+          <View style={styles.heading}>
+            <IconBadge name="person" tone="gold" size={30} />
+            <AppText weight="semibold" style={styles.key}>प्रतिनिधि</AppText>
+          </View>
           {contact ? (
             <>
               <View style={styles.contact}>
@@ -105,12 +123,18 @@ function Profile({ sadhu }: { sadhu: Sadhu }) {
           ) : (
             <AppText>{UNCONFIRMED}</AppText>
           )}
-        </View>
+        </Card>
+        </Reveal>
 
-        <View style={styles.card}>
-          <AppText weight="semibold" style={styles.key}>अंतिम स्थान अपडेट</AppText>
+        <Reveal order={3}>
+        <Card>
+          <View style={styles.heading}>
+            <IconBadge name="clock" size={30} />
+            <AppText weight="semibold" style={styles.key}>अंतिम स्थान अपडेट</AppText>
+          </View>
           <AppText>{UNCONFIRMED}</AppText>
-        </View>
+        </Card>
+        </Reveal>
       </View>
     </ScrollView>
   );
@@ -121,20 +145,24 @@ const styles = StyleSheet.create({
   links: { flexDirection: 'row', alignItems: 'center', gap: 16 },
   ask: { color: colors.white, fontSize: 14 },
   body: { padding: 16 },
-  photo: { height: 150, borderRadius: 18, overflow: 'hidden', backgroundColor: '#efebe1' },
-  noPhoto: { height: 130, borderRadius: 18, alignItems: 'center', justifyContent: 'center' },
+  frame: { borderRadius: 20, padding: 8, overflow: 'hidden', borderWidth: 1, borderColor: colors.cardLine, boxShadow: '0 6px 18px rgba(122,106,79,0.12)' },
+  frameMandala: { right: -50, top: -50, width: 170, height: 170, opacity: 0.12 },
+  photo: { height: 124, borderRadius: 14, overflow: 'hidden' },
+  noPhoto: { height: 120, alignItems: 'center', justifyContent: 'center' },
   letter: { color: colors.green, fontSize: 44 },
-  name: { fontSize: 22, marginTop: 14, marginBottom: 4 },
-  place: { fontSize: 14, color: colors.muted, marginBottom: 12 },
+  name: { fontSize: 22, marginTop: 10, marginBottom: 4 },
+  meta: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 12 },
+  status: { borderRadius: 99, paddingHorizontal: 10, paddingVertical: 2 },
+  place: { fontSize: 14, color: colors.muted },
   cards: { gap: 10 },
-  card: { borderWidth: 1, borderColor: colors.line, borderRadius: 12, paddingVertical: 12, paddingHorizontal: 14 },
+  heading: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 6 },
   between: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   key: { fontSize: 13, color: colors.muted },
   address: { flexDirection: 'row', gap: 8, marginTop: 4 },
   strong: { fontSize: 14 },
   more: { alignSelf: 'flex-start', marginTop: 4 },
   moreText: { fontSize: 13, color: colors.green },
-  map: { width: '100%', height: 120, marginTop: 8 },
+  map: { width: '100%', height: 96, marginTop: 6 },
   contact: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   call: { borderWidth: 1, borderColor: colors.green, borderRadius: 8, padding: 6 },
   phone: { marginTop: 4 },

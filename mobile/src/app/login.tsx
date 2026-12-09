@@ -1,5 +1,5 @@
 // Login in two steps: type your email, then the 6-digit code from the email. New people sign up instead.
-import { Image } from 'expo-image';
+import { Card, Emblem } from '@/components/rich';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { Pressable } from 'react-native';
@@ -53,7 +53,8 @@ export default function LoginScreen() {
 
   return (
     <FormPage style={styles.body}>
-      <Image source={require('@/assets/logo.png')} style={styles.logo} accessibilityLabel="वैयावृत्ति" />
+      <Emblem />
+      <Card style={styles.card}>
       {step === 'email' ? (
         <>
           <AppText weight="bold" accessibilityRole="header" style={styles.title}>अपना ईमेल लिखें</AppText>
@@ -74,7 +75,11 @@ export default function LoginScreen() {
           back={() => { setStep('email'); setCode(''); setNotice(null); }}
         />
       )}
+      </Card>
       {notice ? <Notice tone={notice.tone}>{notice.text}</Notice> : null}
+      <Pressable accessibilityRole="link" onPress={() => router.navigate('/about')} style={styles.link}>
+        <AppText weight="semibold" style={styles.linkText}>हमारा उद्देश्य जानें</AppText>
+      </Pressable>
     </FormPage>
   );
 }

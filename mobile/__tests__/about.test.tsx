@@ -1,0 +1,31 @@
+import { fireEvent, render, screen } from '@testing-library/react-native';
+import AboutScreen from '@/app/about';
+
+const mockNavigate = jest.fn();
+let mockStatus = 'signedOut';
+jest.mock('expo-router', () => ({ useRouter: () => ({ navigate: mockNavigate }) }));
+jest.mock('react-native-safe-area-context', () => ({ useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }) }));
+jest.mock('@/session/session', () => ({ useSession: () => ({ status: mockStatus }) }));
+
+beforeEach(() => {
+  jest.resetAllMocks();
+  mockStatus = 'signedOut';
+});
+
+it('shows the vision and sends a visitor to the sign-up page to join', async () => {
+  await render(<AboutScreen />);
+  expect(screen.getByText(/उनकी हर आवश्यकता समय पर/)).toBeTruthy();
+  expect(screen.getByText('हम क्या करते हैं')).toBeTruthy();
+  expect(screen.queryByLabelText('ईमेल')).toBeNull();
+  await fireEvent.press(screen.getByRole('button', { name: 'अभी जुड़ें' }));
+  expect(mockNavigate).toHaveBeenCalledWith('/signup');
+});
+
+it('tells someone already signed in that they have joined', async () => {
+  mockStatus = 'signedIn';
+  await render(<AboutScreen />);
+  expect(screen.getByText('आप इस अभियान से जुड़े हुए हैं')).toBeTruthy();
+  expect(screen.queryByRole('button', { name: 'अभी जुड़ें' })).toBeNull();
+  await fireEvent.press(screen.getByRole('button', { name: 'होम पर जाएँ' }));
+  expect(mockNavigate).toHaveBeenCalledWith('/');
+});

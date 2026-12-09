@@ -97,8 +97,8 @@ jobs:
       - name: Upload the code and settings
         env:
           OTP_SECRET: ${{ secrets.OTP_SECRET }}
-          # "ses" sends real emails; anything else only writes the codes to the Lambda log
-          MAIL_MODE: ${{ vars.DEV_MAIL_MODE || 'log' }}
+          # Real emails through Amazon SES, from SES_FROM_EMAIL. Set DEV_MAIL_MODE to "log" to only write codes to the Lambda log.
+          MAIL_MODE: ${{ vars.DEV_MAIL_MODE || 'ses' }}
           SES_FROM_EMAIL: ${{ vars.SES_FROM_EMAIL }}
         run: |
           set -euo pipefail

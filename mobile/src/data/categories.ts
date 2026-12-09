@@ -10,3 +10,10 @@ export const CATEGORIES: { key: Category; title: string; subtitle: string; icon:
 ];
 
 export const categoryTitle = (key: Category) => CATEGORIES.find((c) => c.key === key)?.title ?? '';
+
+// The kind shown by the general request form (/request?category=...). Medicine has its own form, so it is never one.
+export const generalKind = (category?: string) => CATEGORIES.find((c) => c.key === category && c.key !== 'medicine') ?? CATEGORIES[0];
+
+// Where each kind of seva is asked for. Medicine has its own form; the others share /request.
+export const requestPathFor = (key: Category) =>
+  key === 'medicine' ? ('/request-medicine' as const) : ({ pathname: '/request', params: { category: key } } as const);
