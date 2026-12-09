@@ -4,6 +4,7 @@ import { saveRequest } from '@/api/requests';
 import { myRegistration } from '@/api/volunteers';
 import RequestScreen from '@/app/(tabs)/request';
 import RequestMedicineScreen from '@/app/(tabs)/request-medicine';
+import { generalKind } from '@/data/categories';
 
 const mockReplace = jest.fn();
 const mockNavigate = jest.fn();
@@ -123,16 +124,15 @@ describe('general form', () => {
 });
 
 describe('kinds of seva', () => {
-  it('shows the kind chosen in the menu, with no tiles to choose again', async () => {
-    mockParams = { category: 'shastra' };
-    await render(<RequestScreen />);
-    expect(screen.getByRole('header', { name: 'शास्त्र और सामग्री' })).toBeTruthy();
-    expect(screen.queryByRole('radio')).toBeNull();
+  it('uses the kind from the address, never medicine, and starts on आहार और विहार', () => {
+    expect(generalKind('shastra').title).toBe('शास्त्र और सामग्री');
+    expect(generalKind('medicine').key).toBe('ahar_vihar');
+    expect(generalKind(undefined).key).toBe('ahar_vihar');
   });
 
-  it('starts on आहार और विहार when no kind is given, and never shows the medicine kind here', async () => {
-    mockParams = { category: 'medicine' };
+  it('shows no tiles to choose the kind again', async () => {
+    mockParams = { category: 'other' };
     await render(<RequestScreen />);
-    expect(screen.getByRole('header', { name: 'आहार और विहार' })).toBeTruthy();
+    expect(screen.queryByRole('radio')).toBeNull();
   });
 });

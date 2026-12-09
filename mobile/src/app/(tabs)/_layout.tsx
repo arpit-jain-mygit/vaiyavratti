@@ -2,6 +2,7 @@
 import { Tabs } from 'expo-router/js-tabs';
 import { BottomBar } from '@/components/bottom-bar';
 import { TopBar } from '@/components/top-bar';
+import { generalKind } from '@/data/categories';
 import { colors } from '@/theme';
 
 const HOME = { label: 'होम', to: '/' } as const;
@@ -15,7 +16,14 @@ export default function TabsLayout() {
     >
       <Tabs.Screen name="index" options={{ title: 'होम', headerShown: false }} />
       <Tabs.Screen name="directory" options={{ title: 'साधु सूची', header: () => <TopBar title="साधु सूची" /> }} />
-      <Tabs.Screen name="request" options={{ title: 'वैयावृत्य का अनुरोध', header: () => <TopBar title="वैयावृत्य का अनुरोध" /> }} />
+      {/* Titled with the kind of seva, like the medicine form */}
+      <Tabs.Screen
+        name="request"
+        options={({ route }) => {
+          const { title } = generalKind((route.params as { category?: string } | undefined)?.category);
+          return { title, header: () => <TopBar title={title} back={{ label: 'वापस', to: '/' }} /> };
+        }}
+      />
       <Tabs.Screen name="my-details" options={{ title: 'मेरी जानकारी', header: () => <TopBar title="मेरी जानकारी" back={HOME} /> }} />
       <Tabs.Screen name="done" options={{ title: 'अनुरोध मिल गया', header: () => <TopBar title="अनुरोध मिल गया" /> }} />
       <Tabs.Screen
