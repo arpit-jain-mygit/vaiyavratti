@@ -153,7 +153,7 @@ function JaiJinendra({ size }: { size: number }) {
   );
 }
 
-// On the right of "वैयावृत्ति", part of the header rather than a box: "जय जिनेन्द्र 🙏" with the
+// On the right of the app's name, in a small box: "जय जिनेन्द्र 🙏" with the
 // logged-in person's name under it, and their first letter in a gold circle at the edge
 function Greeting({ name }: { name: string }) {
   return (
@@ -179,18 +179,16 @@ export function Hero() {
       <Mandala />
       {MOTES.map((_, i) => <Mote key={i} order={i} />)}
       <Animated.View entering={FadeInDown.delay(150).duration(600)}>
-        {/* The group's logo and name, with the app's name under it */}
+        {/* The group's name in the middle; under it the app's logo and name on the left, the greeting on the right */}
+        <AppText weight="display" numberOfLines={1} adjustsFontSizeToFit style={styles.samiti}>{SAMITI}</AppText>
         <View style={styles.brand}>
-          <View style={styles.logoDisc}>
-            <Image source={require('@/assets/logo.png')} style={styles.logo} accessibilityIgnoresInvertColors aria-hidden />
-          </View>
-          <View style={styles.brandText}>
-            <AppText weight="semibold" numberOfLines={1} style={styles.samiti}>{SAMITI}</AppText>
-            <View style={styles.titleRow}>
-              <AppText weight="display" accessibilityRole="header" style={styles.name}>वैयावृत्ति</AppText>
-              {name ? <Greeting name={name} /> : <JaiJinendra size={14} />}
+          <View style={styles.app}>
+            <View style={styles.logoDisc}>
+              <Image source={require('@/assets/logo.png')} style={styles.logo} accessibilityIgnoresInvertColors aria-hidden />
             </View>
+            <AppText weight="display" accessibilityRole="header" style={styles.name}>वैयावृत्ति</AppText>
           </View>
+          {name ? <Greeting name={name} /> : <JaiJinendra size={14} />}
         </View>
         <AppText style={styles.tagline}>साधु-साध्वियों की सेवा में इस अभियान से जुड़ें।</AppText>
         <Quotes />
@@ -206,19 +204,21 @@ const styles = StyleSheet.create({
   mandala: { position: 'absolute', right: -70, top: -60, width: 260, height: 260, opacity: 0.32, pointerEvents: 'none' },
   halo: { position: 'absolute', right: -10, top: 0, width: 140, height: 140, pointerEvents: 'none' },
   mote: { position: 'absolute', width: 4, height: 4, borderRadius: 2, backgroundColor: colors.goldLight, pointerEvents: 'none' },
-  brand: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  samiti: { color: colors.goldLight, fontSize: 20, lineHeight: 32, textAlign: 'center', marginBottom: 12 },
+  brand: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 },
+  app: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   logoDisc: {
-    width: 58, height: 58, borderRadius: 29, overflow: 'hidden', backgroundColor: colors.white,
+    width: 44, height: 44, borderRadius: 22, overflow: 'hidden', backgroundColor: colors.white,
     borderWidth: 2, borderColor: colors.goldLight, boxShadow: '0 4px 12px rgba(0,0,0,0.25)',
   },
   logo: { width: '100%', height: '100%' },
-  brandText: { flex: 1 },
-  samiti: { color: colors.goldLight, fontSize: 13, lineHeight: 20 },
-  titleRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
   hello: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   helloText: { color: colors.goldLight },
   hands: { alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(255,248,232,0.92)' },
-  greeting: { flexDirection: 'row', alignItems: 'center', gap: 8, flexShrink: 1 },
+  greeting: {
+    flexDirection: 'row', alignItems: 'center', gap: 8, flexShrink: 1, paddingVertical: 6, paddingLeft: 10, paddingRight: 6,
+    borderRadius: 12, backgroundColor: 'rgba(255,255,255,0.12)', borderWidth: 1, borderColor: 'rgba(244,215,154,0.4)',
+  },
   greetingText: { flexShrink: 1, alignItems: 'flex-end' },
   greetingName: { color: colors.white, fontSize: 14, lineHeight: 20 },
   initial: {
@@ -226,8 +226,8 @@ const styles = StyleSheet.create({
     borderWidth: 2, borderColor: 'rgba(255,255,255,0.6)',
   },
   initialText: { color: colors.green, fontSize: 15, lineHeight: 22 },
-  // A tall line so the marks are not cut off; the margin brings it back to the height of a 36 pixel line
-  name: { color: colors.white, fontSize: 30, lineHeight: 46, marginVertical: -5 },
+  // A tall line so the marks are not cut off; the margin takes back the extra space
+  name: { color: colors.white, fontSize: 22, lineHeight: 34, marginVertical: -4 },
   tagline: { color: colors.white, fontSize: 16, lineHeight: 24, maxWidth: 270, marginTop: 14 },
   quote: {
     marginTop: 18, height: 78, paddingHorizontal: 12, paddingVertical: 10, borderLeftWidth: 3, borderLeftColor: '#e3b96a',
