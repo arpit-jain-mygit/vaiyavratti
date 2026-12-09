@@ -138,19 +138,33 @@ function useMyName(): string {
   return name;
 }
 
+// A logged-in person is greeted on a small frosted card: their first letter in a gold circle,
+// "जय जिनेन्द्र 🙏" and their name
+function Greeting({ name }: { name: string }) {
+  return (
+    <View style={styles.card} accessible accessibilityLabel={`जय जिनेन्द्र, ${name} जी`}>
+      <View style={styles.initial}>
+        <AppText weight="bold" style={styles.initialText}>{Array.from(name)[0]}</AppText>
+      </View>
+      <View style={styles.cardText}>
+        <AppText style={styles.cardHello}>जय जिनेन्द्र 🙏</AppText>
+        <AppText weight="semibold" numberOfLines={1} style={styles.cardName}>{name} जी</AppText>
+      </View>
+    </View>
+  );
+}
+
 export function Hero() {
   const { top } = useSafeAreaInsets();
   const name = useMyName();
   return (
-    <View style={[styles.hero, { paddingTop: top + 28 }]}>
+    <View style={[styles.hero, { paddingTop: top + (name ? 16 : 28) }]}>
       <Background />
       <Halo />
       <Mandala />
       {MOTES.map((_, i) => <Mote key={i} order={i} />)}
       <Animated.View entering={FadeInDown.delay(150).duration(600)}>
-        <AppText weight="semibold" numberOfLines={1} style={styles.greeting}>
-          जय जिनेन्द्र 🙏{name ? ` ${name} जी` : ''}
-        </AppText>
+        {name ? <Greeting name={name} /> : <AppText weight="semibold" style={styles.greeting}>जय जिनेन्द्र 🙏</AppText>}
         <AppText weight="display" accessibilityRole="header" style={styles.name}>वैयावृत्ति</AppText>
         <AppText style={styles.tagline}>साधु-साध्वियों की सेवा में इस अभियान से जुड़ें।</AppText>
         <Quotes />
@@ -167,6 +181,16 @@ const styles = StyleSheet.create({
   halo: { position: 'absolute', right: -10, top: 0, width: 140, height: 140, pointerEvents: 'none' },
   mote: { position: 'absolute', width: 4, height: 4, borderRadius: 2, backgroundColor: colors.goldLight, pointerEvents: 'none' },
   greeting: { color: colors.goldLight, fontSize: 13 },
+  card: {
+    flexDirection: 'row', alignItems: 'center', alignSelf: 'flex-start', maxWidth: '80%', gap: 10, marginBottom: 12,
+    paddingVertical: 6, paddingLeft: 6, paddingRight: 14, borderRadius: 99,
+    backgroundColor: 'rgba(255,255,255,0.12)', borderWidth: 1, borderColor: 'rgba(244,215,154,0.35)',
+  },
+  initial: { width: 34, height: 34, borderRadius: 17, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.goldLight },
+  initialText: { color: colors.green, fontSize: 16, lineHeight: 22 },
+  cardText: { flexShrink: 1 },
+  cardHello: { color: colors.goldLight, fontSize: 11, lineHeight: 16 },
+  cardName: { color: colors.white, fontSize: 15, lineHeight: 21 },
   // A tall line so the marks are not cut off; the margin brings it back to the height of a 36 pixel line
   name: { color: colors.white, fontSize: 30, lineHeight: 46, marginVertical: -5 },
   tagline: { color: colors.white, fontSize: 16, lineHeight: 24, maxWidth: 270, marginTop: 14 },
