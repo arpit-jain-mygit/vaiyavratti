@@ -70,10 +70,10 @@ it('asks someone who joined before gender was asked to choose it, and shows a sa
   expect(save).toHaveBeenCalledWith(expect.objectContaining({ gender: 'male' }));
 });
 
-it('writes the name on the card with its title, following the chosen gender', async () => {
+it('writes the name on the card with जी (the titles are hidden for now)', async () => {
   load.mockResolvedValue({ name: 'कीर्ति जैन', city: 'पुणे', country: 'भारत', mobile: '+919821012345', gender: 'female' });
   await render(<MyDetailsScreen />);
-  expect(await screen.findByText('श्री कीर्ति जैन जी')).toBeTruthy();
+  expect(await screen.findByText('कीर्ति जैन जी')).toBeTruthy();
   await fireEvent.press(screen.getByRole('radio', { name: 'पुरुष' }));
-  expect(screen.getByText('प्रज्ञ श्री कीर्ति जैन जी')).toBeTruthy();
+  expect(screen.getByText('कीर्ति जैन जी')).toBeTruthy();
 });

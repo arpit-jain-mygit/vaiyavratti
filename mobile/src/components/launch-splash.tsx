@@ -43,20 +43,34 @@ export function LaunchSplash({ onDone, ms = SPLASH_MS, animated = false, inPage 
       >
         <AppText weight="bold" style={styles.closeText}>✕</AppText>
       </Pressable>
-      <View style={styles.middle}>{animated ? <Animated.View entering={ZoomIn.duration(800)} style={styles.stage}><Halo />{logo}</Animated.View> : logo}</View>
+      <View style={styles.middle}>{animated ? <Animated.View entering={ZoomIn.duration(800)} style={styles.stage}><Halo size={320} />{logo}</Animated.View> : logo}</View>
     </Animated.View>
   );
 }
 
-function Halo() {
+// The logo the way "हमारा उद्देश्य" opens with it, to sit in a page (the home screen): it grows in, with the
+// breathing gold glow and the turning mandala behind it
+export function GlowingLogo({ size }: { size: number }) {
+  return (
+    <Animated.View entering={ZoomIn.duration(800)} style={[styles.stage, { width: size, height: size * 1.06 }]}>
+      <Halo size={size} />
+      <Image source={require('@/assets/logo-full.png')} style={[styles.logo, { width: size }]} contentFit="contain" accessibilityIgnoresInvertColors aria-hidden />
+    </Animated.View>
+  );
+}
+
+// The glow and mandala are sized from the logo's width
+function Halo({ size }: { size: number }) {
   const turn = useLoop(20_000);
   const spin = useAnimatedStyle(() => ({ transform: [{ rotate: `${turn.get() * 360}deg` }] }));
   const glow = useLoop(1000, { backAndForth: true });
   const breathe = useAnimatedStyle(() => ({ opacity: 0.75 - glow.get() * 0.35, transform: [{ scale: 0.95 + glow.get() * 0.1 }] }));
+  const glowSize = Math.round(size * 0.94);
+  const mandalaSize = Math.round(size * 1.06);
   return (
     <>
-      <Animated.View style={[styles.glow, breathe]} aria-hidden />
-      <Animated.View style={[styles.mandala, spin]} aria-hidden><Mandala color={colors.gold} style={StyleSheet.absoluteFill} /></Animated.View>
+      <Animated.View style={[styles.glow, { width: glowSize, height: glowSize, borderRadius: glowSize / 2 }, breathe]} aria-hidden />
+      <Animated.View style={[styles.mandala, { width: mandalaSize, height: mandalaSize }, spin]} aria-hidden><Mandala color={colors.gold} style={StyleSheet.absoluteFill} /></Animated.View>
     </>
   );
 }
@@ -66,8 +80,8 @@ const styles = StyleSheet.create({
   middle: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24 },
   stage: { width: '100%', maxWidth: 320, alignItems: 'center', justifyContent: 'center' },
   logo: { width: '100%', maxWidth: 320, aspectRatio: 895 / 918 },
-  glow: { position: 'absolute', width: 300, height: 300, borderRadius: 150, backgroundColor: colors.goldSoft, boxShadow: '0 0 60px rgba(244,215,154,0.9)' },
-  mandala: { position: 'absolute', width: 340, height: 340, opacity: 0.25 },
+  glow: { position: 'absolute', backgroundColor: colors.goldSoft, boxShadow: '0 0 60px rgba(244,215,154,0.9)' },
+  mandala: { position: 'absolute', opacity: 0.25 },
   close: {
     position: 'absolute', right: 16, zIndex: 1, width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center',
     backgroundColor: 'rgba(45,90,61,0.08)',
