@@ -4,7 +4,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { loginStyles } from '@/components/code-step';
 import { FormPage } from '@/components/form-page';
 import { JoinForm } from '@/components/join-form';
-import { Card, Emblem } from '@/components/rich';
+import { Card } from '@/components/rich';
 import { AppText } from '@/components/ui';
 import { colors } from '@/theme';
 
@@ -12,7 +12,6 @@ export default function SignupScreen() {
   const router = useRouter();
   return (
     <FormPage style={styles.body}>
-      <Emblem small />
       <Card style={styles.card}>
         <AppText weight="bold" accessibilityRole="header" style={loginStyles.title}>इस अभियान से जुड़ें</AppText>
         <JoinForm />
@@ -31,7 +30,7 @@ export default function SignupScreen() {
 }
 
 const styles = StyleSheet.create({
-  body: { ...loginStyles.body, paddingTop: 4, gap: 8 },
+  body: { ...loginStyles.body, paddingTop: 4, gap: 6 },
   card: { ...loginStyles.card, gap: 7, paddingVertical: 16 },
   links: { flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: 4 },
   link: { paddingVertical: 6, paddingHorizontal: 6 },
