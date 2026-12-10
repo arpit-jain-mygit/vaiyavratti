@@ -18,7 +18,7 @@ it('greets the logged-in person by name', async () => {
   mockStatus = 'signedIn';
   registration.mockResolvedValue({ name: ' अपूर्व जैन ', city: 'हैदराबाद', country: 'भारत', mobile: '9821012345', gender: 'male' });
   await render(<Hero />);
-  expect(await screen.findByText('अपूर्व जैन जी')).toBeTruthy();
+  expect(await screen.findByText('प्रज्ञा श्री अपूर्व जैन जी')).toBeTruthy();
   expect(screen.getByText('जय जिनेन्द्र')).toBeTruthy();
   expect(screen.getByText('🙏')).toBeTruthy();
 });
