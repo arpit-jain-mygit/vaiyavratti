@@ -152,7 +152,7 @@ resource "aws_lambda_permission" "public_invoke" {
 # Added to the existing role as its own inline policy, so its other permissions are untouched.
 # ---------------------------------------------------------------------------
 resource "aws_iam_role_policy" "deploy" {
-  name = "dev-api-and-app"
+  name = var.deploy_policy_name
   role = var.deploy_role_name
   policy = jsonencode({
     Version = "2012-10-17"

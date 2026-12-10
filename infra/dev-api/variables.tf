@@ -18,6 +18,12 @@ variable "site_name" {
   default     = "vaiyavratti"
 }
 
+variable "deploy_policy_name" {
+  description = "Name of the inline policy this stack adds to the deploy role. Each environment needs its own name, since the role is shared."
+  type        = string
+  default     = "dev-api-and-app"
+}
+
 variable "deploy_role_name" {
   description = "The GitHub Actions role that deploys to dev (docs/RUNBOOK.md, AWS access). It may update this API and upload the app."
   type        = string
