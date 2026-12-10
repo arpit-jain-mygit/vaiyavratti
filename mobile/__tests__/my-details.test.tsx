@@ -75,5 +75,5 @@ it('writes the name on the card with its title, following the chosen gender', as
   await render(<MyDetailsScreen />);
   expect(await screen.findByText('श्री कीर्ति जैन जी')).toBeTruthy();
   await fireEvent.press(screen.getByRole('radio', { name: 'पुरुष' }));
-  expect(screen.getByText('प्रज्ञा श्री कीर्ति जैन जी')).toBeTruthy();
+  expect(screen.getByText('प्रज्ञ श्री कीर्ति जैन जी')).toBeTruthy();
 });
