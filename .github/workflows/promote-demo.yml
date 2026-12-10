@@ -1,7 +1,7 @@
 name: Promote to demo
 
 # Manual only. Copies the same three parts that deploy-dev.yml ships, from main, to the demo site:
-#  - prototype: the committed index.html at the root
+#  - root: the demo root (/) is a small redirect page that sends visitors to the app under /app/
 #  - api: the backend as the demo Lambda, with the demo table (both made by infra/dev-api with demo.tfvars)
 #  - app: the Expo web app under /app/, built to talk to the demo API (made by infra/dev-web with demo.tfvars)
 # The `demo` GitHub environment requires a reviewer to approve each run,
@@ -115,15 +115,22 @@ jobs:
           node -e "const fs=require('fs');const c=JSON.parse(fs.readFileSync('app.json','utf8'));c.expo.experiments.baseUrl='/app';fs.writeFileSync('app.json',JSON.stringify(c,null,2))"
           npx expo export --platform web --output-dir dist
 
-      # ---- site: prototype and app, then one cache clear ----
-      - name: Upload the prototype and the app
+      # ---- site: redirect at the root and the app under /app/, then one cache clear ----
+      - name: Upload the root redirect and the app
         working-directory: .
         run: |
           set -euo pipefail
-          aws s3 cp index.html "s3://$DEMO_BUCKET/index.html" \
-            --content-type "text/html; charset=utf-8" \
-            --cache-control "public, max-age=300" \
-            --only-show-errors
+          # The root sends visitors (including the poster's QR code) to the app
+          cat > "$RUNNER_TEMP/root.html" <<'HTML'
+          <!DOCTYPE html>
+          <html lang="hi"><head><meta charset="utf-8">
+          <title>वैयावृत्ति</title>
+          <meta http-equiv="refresh" content="0; url=/app/">
+          <script>location.replace('/app/' + location.search + location.hash)</script>
+          </head><body><a href="/app/">वैयावृत्ति खोलें</a></body></html>
+          HTML
+          aws s3 cp "$RUNNER_TEMP/root.html" "s3://$DEMO_BUCKET/index.html" \
+            --content-type "text/html; charset=utf-8" --cache-control "no-cache" --only-show-errors
           # Files with a hash in their name never change, so they are cached long; index.html is not
           aws s3 sync mobile/dist "s3://$DEMO_BUCKET/app/" --delete --exclude index.html \
             --cache-control "public, max-age=31536000, immutable" --only-show-errors
@@ -140,7 +147,7 @@ jobs:
         run: |
           set -euo pipefail
           curl -fsS "$DEMO_URL/" -o demo.html
-          grep -q "वैयावृत्य" demo.html
+          grep -q 'url=/app/' demo.html
           for path in /app/ /app/requests/SS-0000-TEST01; do
             curl -fsS "$DEMO_URL$path" -o demo-app.html
             grep -q 'id="root"' demo-app.html
