@@ -21,6 +21,10 @@ export default function HomeScreen() {
   return (
     <ScrollView contentContainerStyle={styles.page} bounces={false} showsVerticalScrollIndicator={false}>
       <Hero />
+      {/* Between the green top and the tiles: the logo as "हमारा उद्देश्य" opens with it; it leads there too */}
+      <Pressable accessibilityRole="link" accessibilityLabel="वैयावृत्ति — हमारा उद्देश्य" onPress={() => router.navigate('/about')} style={styles.logo}>
+        <GlowingLogo size={220} />
+      </Pressable>
       <View style={styles.section}>
         <AppText weight="semibold" accessibilityRole="header" style={styles.heading}>सेवा के क्षेत्र</AppText>
         <View style={styles.grid}>
@@ -51,10 +55,6 @@ export default function HomeScreen() {
           </View>
           <Icon name="next" color={colors.gold} size={20} />
         </Pressable>
-        {/* The logo as "हमारा उद्देश्य" opens with it; it leads there too */}
-        <Pressable accessibilityRole="link" accessibilityLabel="वैयावृत्ति — हमारा उद्देश्य" onPress={() => router.navigate('/about')} style={styles.logo}>
-          <GlowingLogo size={260} />
-        </Pressable>
       </View>
     </ScrollView>
   );
@@ -77,7 +77,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: 12, paddingVertical: 12, paddingHorizontal: 14,
     backgroundColor: colors.white, borderWidth: 1, borderColor: '#ece6d8', borderRadius: 16,
   },
-  logo: { alignItems: 'center', marginTop: 28, marginBottom: 12 },
+  logo: { alignItems: 'center', marginTop: 14, marginBottom: -6 },
   faces: { flexDirection: 'row' },
   face: { borderWidth: 2, borderColor: colors.white, borderRadius: 19, boxShadow: '0 0 0 1px #e3d7bd', backgroundColor: colors.white },
   small: { fontSize: 12.5, color: colors.muted },
