@@ -43,6 +43,7 @@ export function BottomBar({ page }: { page: string }) {
   }
 
   const requestOn = REQUEST_PAGES.includes(page);
+  const suggestionOn = page === 'suggestion';
   return (
     <View style={[styles.bar, { paddingBottom: Math.max(8, bottom) }]}>
       {openMenu === 'request' ? <RequestMenu close={close} /> : null}
@@ -66,6 +67,13 @@ export function BottomBar({ page }: { page: string }) {
       >
         <Icon name="heart" color={requestOn ? colors.green : colors.muted} size={iconSize} />
         <AppText weight="semibold" style={[styles.label, { color: requestOn ? colors.green : colors.muted }]}>अनुरोध</AppText>
+      </Pressable>
+      <Pressable
+        accessibilityRole="tab" accessibilityLabel="सुझाव" accessibilityState={{ selected: suggestionOn }}
+        onPress={() => { close(); router.navigate('/suggestion'); }} style={styles.tab}
+      >
+        <Icon name="message" color={suggestionOn ? colors.green : colors.muted} size={iconSize} />
+        <AppText weight="semibold" style={[styles.label, { color: suggestionOn ? colors.green : colors.muted }]}>सुझाव</AppText>
       </Pressable>
       <Pressable
         accessibilityRole="button" accessibilityLabel="प्रोफ़ाइल मेनू" accessibilityState={{ expanded: openMenu === 'profile' }}
@@ -122,6 +130,7 @@ function ProfileMenu({ close }: { close: () => void }) {
       <MenuItem label="मेरी जानकारी" color={colors.text} onPress={go('/my-details')} />
       {isRequestAdmin(role) ? <MenuItem label="औषधि अनुरोध (एडमिन)" color={colors.green} onPress={go('/aushadhi')} /> : null}
       {role === 'platform_admin' ? <MenuItem label="जुड़े हुए लोग (एडमिन)" color={colors.green} onPress={go('/volunteers')} /> : null}
+      {role === 'platform_admin' ? <MenuItem label="आए हुए सुझाव (एडमिन)" color={colors.green} onPress={go('/all-suggestions')} /> : null}
       <View style={styles.line}>
         <MenuItem label="लॉग आउट" color={colors.errorText} onPress={() => { close(); void signOut(); }} />
         <MenuItem label="खाता हटाएँ" color={colors.errorText} onPress={go('/delete-account')} />

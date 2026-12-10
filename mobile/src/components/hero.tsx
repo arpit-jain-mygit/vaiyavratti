@@ -1,16 +1,21 @@
-// Top of the home screen: a slowly turning mandala, the name, and a quote that changes
-import { useEffect, useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+// Top of the home screen: the group's logo and name, a greeting, a slowly turning mandala, and a quote that changes
+import { useFocusEffect } from 'expo-router';
+import { useCallback, useEffect, useState } from 'react';
+import { Image, StyleSheet, View } from 'react-native';
 import Animated, {
   FadeInDown, interpolate, useAnimatedStyle, useReducedMotion, useSharedValue, withDelay, withSequence, withTiming,
 } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Circle, Defs, Ellipse, Path, RadialGradient, Rect, Stop } from 'react-native-svg';
+import { myRegistration } from '@/api/volunteers';
 import { QUOTES } from '@/data/quotes';
+import { useSession } from '@/session/session';
 import { colors } from '@/theme';
 import { AppText } from './ui';
 import { useLoop } from './use-loop';
 
+// The group that runs the seva
+const SAMITI = 'अहिंसा संस्कार साधु सेवा समिति';
 const QUOTE_MS = 2000;
 const FADE_MS = 400;
 
@@ -109,17 +114,76 @@ function Quote({ text, meaning, still }: { text: string; meaning: string; still:
   );
 }
 
+// The logged-in person's name from their registration, read again each time home opens, so a change on
+// मेरी जानकारी shows at once. Empty for a guest, and until the server answers.
+function useMyName(): string {
+  const signedIn = useSession().status === 'signedIn';
+  const [name, setName] = useState('');
+  useFocusEffect(
+    useCallback(() => {
+      if (!signedIn) {
+        setName('');
+        return;
+      }
+      let closed = false;
+      myRegistration().then(
+        (saved) => {
+          if (!closed) setName(saved?.name.trim() ?? '');
+        },
+        () => {}, // Without an answer the greeting stays without a name
+      );
+      return () => {
+        closed = true;
+      };
+    }, [signedIn]),
+  );
+  return name;
+}
+
+// "जय जिनेन्द्र" with the folded hands on a light circle: an emoji keeps its own colours, and on the
+// dark green it was hard to see
+function JaiJinendra({ size }: { size: number }) {
+  return (
+    <View style={styles.hello}>
+      <AppText weight="semibold" style={[styles.helloText, { fontSize: size, lineHeight: size + 8 }]}>जय जिनेन्द्र</AppText>
+      <View style={[styles.hands, { width: size + 10, height: size + 10, borderRadius: (size + 10) / 2 }]}>
+        <AppText style={{ fontSize: size - 2, lineHeight: size + 4 }}>🙏</AppText>
+      </View>
+    </View>
+  );
+}
+
+// On the right of the app's name, in a small box: "जय जिनेन्द्र 🙏" with the logged-in person's name under it
+function Greeting({ name }: { name: string }) {
+  return (
+    <View style={styles.greeting} accessible accessibilityLabel={`जय जिनेन्द्र, ${name} जी`}>
+      <JaiJinendra size={13} />
+      <AppText weight="semibold" numberOfLines={1} style={styles.greetingName}>{name} जी</AppText>
+    </View>
+  );
+}
+
 export function Hero() {
   const { top } = useSafeAreaInsets();
+  const name = useMyName();
   return (
-    <View style={[styles.hero, { paddingTop: top + 28 }]}>
+    <View style={[styles.hero, { paddingTop: top + 18 }]}>
       <Background />
       <Halo />
       <Mandala />
       {MOTES.map((_, i) => <Mote key={i} order={i} />)}
       <Animated.View entering={FadeInDown.delay(150).duration(600)}>
-        <AppText weight="semibold" style={styles.greeting}>जय जिनेन्द्र</AppText>
-        <AppText weight="display" accessibilityRole="header" style={styles.name}>वैयावृत्ति</AppText>
+        {/* The group's name in the middle; under it the app's logo and name on the left, the greeting on the right */}
+        <AppText weight="display" numberOfLines={1} adjustsFontSizeToFit style={styles.samiti}>{SAMITI}</AppText>
+        <View style={styles.brand}>
+          <View style={styles.app}>
+            <View style={styles.logoDisc}>
+              <Image source={require('@/assets/logo.png')} style={styles.logo} accessibilityIgnoresInvertColors aria-hidden />
+            </View>
+            <AppText weight="display" accessibilityRole="header" style={styles.name}>वैयावृत्ति</AppText>
+          </View>
+          {name ? <Greeting name={name} /> : <JaiJinendra size={14} />}
+        </View>
         <AppText style={styles.tagline}>साधु-साध्वियों की सेवा में इस अभियान से जुड़ें।</AppText>
         <Quotes />
       </Animated.View>
@@ -134,9 +198,24 @@ const styles = StyleSheet.create({
   mandala: { position: 'absolute', right: -70, top: -60, width: 260, height: 260, opacity: 0.32, pointerEvents: 'none' },
   halo: { position: 'absolute', right: -10, top: 0, width: 140, height: 140, pointerEvents: 'none' },
   mote: { position: 'absolute', width: 4, height: 4, borderRadius: 2, backgroundColor: colors.goldLight, pointerEvents: 'none' },
-  greeting: { color: colors.goldLight, fontSize: 13 },
-  // A tall line so the marks are not cut off; the margin brings it back to the height of a 36 pixel line
-  name: { color: colors.white, fontSize: 30, lineHeight: 46, marginVertical: -5 },
+  samiti: { color: colors.goldLight, fontSize: 20, lineHeight: 32, textAlign: 'center', marginBottom: 12 },
+  brand: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 },
+  app: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  logoDisc: {
+    width: 44, height: 44, borderRadius: 22, overflow: 'hidden', backgroundColor: colors.white,
+    borderWidth: 2, borderColor: colors.goldLight, boxShadow: '0 4px 12px rgba(0,0,0,0.25)',
+  },
+  logo: { width: '100%', height: '100%' },
+  hello: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  helloText: { color: colors.goldLight },
+  hands: { alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(255,248,232,0.92)' },
+  greeting: {
+    flexShrink: 1, alignItems: 'flex-start', paddingVertical: 6, paddingHorizontal: 12,
+    borderRadius: 12, backgroundColor: 'rgba(255,255,255,0.12)', borderWidth: 1, borderColor: 'rgba(244,215,154,0.4)',
+  },
+  greetingName: { color: colors.white, fontSize: 14, lineHeight: 20 },
+  // A tall line so the marks are not cut off; the margin takes back the extra space
+  name: { color: colors.white, fontSize: 22, lineHeight: 34, marginVertical: -4 },
   tagline: { color: colors.white, fontSize: 16, lineHeight: 24, maxWidth: 270, marginTop: 14 },
   quote: {
     marginTop: 18, height: 78, paddingHorizontal: 12, paddingVertical: 10, borderLeftWidth: 3, borderLeftColor: '#e3b96a',

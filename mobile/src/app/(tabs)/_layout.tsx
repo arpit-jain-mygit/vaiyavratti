@@ -39,6 +39,8 @@ export default function TabsLayout() {
         <Tabs.Screen name="my-requests" options={{ title: 'मेरे अनुरोध', header: () => <TopBar title="मेरे अनुरोध" back={HOME} /> }} />
         <Tabs.Screen name="requests/[id]" options={{ title: 'अनुरोध की स्थिति', header: () => <TopBar title="अनुरोध की स्थिति" back={HOME} /> }} />
       </Tabs.Protected>
+      {/* Open to everyone, logged in or not */}
+      <Tabs.Screen name="suggestion" options={{ title: 'सुझाव दें', header: () => <TopBar title="सुझाव दें" back={HOME} /> }} />
       {/* Draws its own bar, because the links in it depend on the sadhu */}
       <Tabs.Screen name="sadhu/[id]" options={{ title: 'साधु परिचय', headerShown: false }} />
     </Tabs>
