@@ -84,7 +84,7 @@ describe('medicine form', () => {
   });
 
   it('fills in my own details, and clears them when I ask for someone else', async () => {
-    registration.mockResolvedValue({ name: 'रमेश', city: 'पुणे', country: 'भारत', mobile: '+919821012345' });
+    registration.mockResolvedValue({ name: 'रमेश', city: 'पुणे', country: 'भारत', mobile: '+919821012345', gender: 'male' });
     await render(<RequestMedicineScreen />);
     await waitFor(() => expect(screen.getByLabelText('आपका नाम').props.value).toBe('रमेश'));
     const other = screen.getByRole('switch');

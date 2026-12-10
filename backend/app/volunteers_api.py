@@ -6,6 +6,7 @@ Storage: the single DynamoDB table (see db.py).
   PK = "VOLUNTEER", SK = "<email>"   (one partition, so the admin list is one query)
 """
 from datetime import datetime, timezone
+from typing import Literal
 
 from boto3.dynamodb.conditions import Key
 from botocore.exceptions import ClientError
@@ -30,10 +31,16 @@ class VolunteerIn(BaseModel):
     city: str = Field(min_length=1, max_length=100)
     country: str = Field(default=DEFAULT_COUNTRY, min_length=1, max_length=100)
     mobile: str = Field(pattern=r"^\+?[0-9]{10,15}$")
+    # The app asks for it. Empty from older apps, and then a saved gender is kept.
+    gender: Literal["male", "female", ""] = ""
 
 
 def _public(item: dict) -> dict:
-    return {"name": item["name"], "city": item["city"], "country": item.get("country", DEFAULT_COUNTRY), "mobile": item["mobile"]}
+    return {
+        "name": item["name"], "city": item["city"], "country": item.get("country", DEFAULT_COUNTRY), "mobile": item["mobile"],
+        # People who joined before gender was asked have none
+        "gender": item.get("gender", ""),
+    }
 
 
 def _key(email: str) -> dict:
@@ -64,14 +71,17 @@ def save_registration(body: VolunteerIn, authorization: str | None = Header(defa
     if not email:
         return _not_signed_in()
     now = datetime.now(timezone.utc).isoformat()
-    get_table().update_item(
-        Key=_key(email),
-        # joined_at keeps the first date when the person changes their details later
-        UpdateExpression="SET #n = :n, city = :c, country = :k, mobile = :m, updated_at = :t, joined_at = if_not_exists(joined_at, :t)",
-        ExpressionAttributeNames={"#n": "name"},
-        ExpressionAttributeValues={":n": body.name, ":c": body.city, ":k": body.country, ":m": body.mobile, ":t": now},
-    )
-    return {"registration": body.model_dump()}
+    # joined_at keeps the first date when the person changes their details later
+    update = "SET #n = :n, city = :c, country = :k, mobile = :m, updated_at = :t, joined_at = if_not_exists(joined_at, :t)"
+    values = {":n": body.name, ":c": body.city, ":k": body.country, ":m": body.mobile, ":t": now}
+    if body.gender:
+        update += ", gender = :g"
+        values[":g"] = body.gender
+    saved = get_table().update_item(
+        Key=_key(email), UpdateExpression=update, ExpressionAttributeNames={"#n": "name"},
+        ExpressionAttributeValues=values, ReturnValues="ALL_NEW",
+    )["Attributes"]
+    return {"registration": _public(saved)}
 
 
 class SignupIn(VolunteerIn):
@@ -98,10 +108,10 @@ def sign_up(body: SignupIn):
     if _email_is_known(email):
         return JSONResponse(status_code=409, content={"detail": "This email has already joined. Log in instead."})
     now = datetime.now(timezone.utc).isoformat()
-    details = {"name": body.name, "city": body.city, "country": body.country, "mobile": body.mobile}
+    details = {"name": body.name, "city": body.city, "country": body.country, "mobile": body.mobile, "gender": body.gender}
     try:
         get_table().put_item(
-            Item={**_key(email), **details, "joined_at": now, "updated_at": now},
+            Item={**_key(email), **{k: v for k, v in details.items() if v}, "joined_at": now, "updated_at": now},
             # Two sign-ups for the same email at once: only the first one counts
             ConditionExpression="attribute_not_exists(PK)",
         )

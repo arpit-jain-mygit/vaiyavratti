@@ -14,6 +14,9 @@ import { colors } from '@/theme';
 
 type State = 'loading' | 'failed' | 'refused' | Volunteer[];
 
+// People who joined before gender was asked show none
+const GENDER_NAMES: Record<string, string> = { male: 'पुरुष', female: 'महिला' };
+
 const joinedOn = (iso: string) => new Date(iso).toLocaleDateString('hi-IN', { day: 'numeric', month: 'long', year: 'numeric' });
 
 export default function VolunteersScreen() {
@@ -68,7 +71,9 @@ export default function VolunteersScreen() {
               <View style={styles.initial}><AppText weight="bold" style={styles.initialText}>{item.name.trim()[0] ?? '?'}</AppText></View>
               <View style={styles.fill}>
                 <AppText weight="bold" style={styles.name}>{item.name}</AppText>
-                <AppText>{item.country && item.country !== INDIA ? `${item.city}, ${item.country}` : item.city}</AppText>
+                <AppText>
+                  {[GENDER_NAMES[item.gender], item.country && item.country !== INDIA ? `${item.city}, ${item.country}` : item.city].filter(Boolean).join(' · ')}
+                </AppText>
                 <AppText selectable style={styles.small}>{item.email}</AppText>
               </View>
             </View>

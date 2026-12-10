@@ -53,7 +53,7 @@ it('asks for the suggestion, and for a real number only when one is typed', asyn
 
 it('fills in a logged-in person\'s name and number', async () => {
   mockStatus = 'signedIn';
-  registration.mockResolvedValue({ name: 'अपूर्व जैन', city: 'हैदराबाद', country: 'भारत', mobile: '+919821012345' });
+  registration.mockResolvedValue({ name: 'अपूर्व जैन', city: 'हैदराबाद', country: 'भारत', mobile: '+919821012345', gender: 'male' });
   await render(<SuggestionScreen />);
   expect(await screen.findByDisplayValue('अपूर्व जैन')).toBeTruthy();
   expect(screen.getByDisplayValue('+91 98210 12345')).toBeTruthy();
