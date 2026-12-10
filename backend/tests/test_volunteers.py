@@ -4,7 +4,7 @@ from app.main import app
 from app.roles import set_role
 from app.session import create_session
 
-BODY = {"name": "रमेश", "city": "हैदराबाद", "country": "भारत", "mobile": "+919000000000"}
+BODY = {"name": "रमेश", "city": "हैदराबाद", "country": "भारत", "mobile": "+919000000000", "gender": "male"}
 
 
 def test_join_then_read_and_change_it(aws, signed_in):
@@ -69,3 +69,20 @@ def test_country_is_kept_and_older_registrations_are_in_india(aws, signed_in):
     no_country = {k: v for k, v in BODY.items() if k != "country"}
     client.put("/volunteers/me", json=no_country, headers=old)
     assert client.get("/volunteers/me", headers=old).json()["registration"]["country"] == "भारत"
+
+
+def test_gender_is_kept_when_an_older_app_leaves_it_out(aws, signed_in):
+    client = TestClient(app)
+    client.put("/volunteers/me", json={**BODY, "gender": "female"}, headers=signed_in)
+    no_gender = {k: v for k, v in BODY.items() if k != "gender"}
+    saved = client.put("/volunteers/me", json={**no_gender, "city": "भोपाल"}, headers=signed_in).json()["registration"]
+    assert (saved["gender"], saved["city"]) == ("female", "भोपाल")
+    assert client.get("/volunteers/me", headers=signed_in).json()["registration"]["gender"] == "female"
+
+
+def test_gender_is_empty_for_people_who_joined_before_and_must_be_male_or_female(aws, signed_in):
+    client = TestClient(app)
+    no_gender = {k: v for k, v in BODY.items() if k != "gender"}
+    client.put("/volunteers/me", json=no_gender, headers=signed_in)
+    assert client.get("/volunteers/me", headers=signed_in).json()["registration"]["gender"] == ""
+    assert client.put("/volunteers/me", json={**BODY, "gender": "other"}, headers=signed_in).status_code == 422

@@ -4,7 +4,7 @@ from app.main import app
 from app.roles import set_role
 from app.session import create_session
 
-BODY = {"name": "रमेश", "city": "हैदराबाद", "country": "भारत", "mobile": "+919000000000", "email": "New@Example.com"}
+BODY = {"name": "रमेश", "city": "हैदराबाद", "country": "भारत", "mobile": "+919000000000", "gender": "male", "email": "New@Example.com"}
 DETAILS = {k: v for k, v in BODY.items() if k != "email"}
 
 

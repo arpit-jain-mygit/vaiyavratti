@@ -93,12 +93,10 @@ export function EmptyState({ icon, title, text, children }: { icon: IconName; ti
   );
 }
 
-// The logo on the login and sign-up pages.
-// The login page shows the whole logo, with the samiti's name and line, on a white card with a breathing gold glow.
-// "small" is for pages with a long form (sign-up): the round mark only, scaled down, so the page still fits one screen.
-export function Emblem({ small = false }: { small?: boolean }) {
-  // Everything is drawn at full size and scaled; the margins give back the space the scaling frees
-  return small ? <View style={styles.emblemSmall}><EmblemArt /></View> : <FullLogo />;
+// The logo on the login page: the whole logo, with the samiti's name and line, on a white card with a breathing gold glow.
+// (The sign-up page has no room for it; the top bar's logo is right above its form.)
+export function Emblem() {
+  return <FullLogo />;
 }
 
 function FullLogo() {
@@ -113,20 +111,6 @@ function FullLogo() {
           accessibilityLabel="वैयावृत्ति — अहिंसा संस्कार साधु सेवा समिति"
         />
       </View>
-    </Animated.View>
-  );
-}
-
-function EmblemArt() {
-  const turn = useLoop(120_000);
-  const spin = useAnimatedStyle(() => ({ transform: [{ rotate: `${turn.get() * 360}deg` }] }));
-  const glow = useLoop(4000, { backAndForth: true });
-  const breathe = useAnimatedStyle(() => ({ opacity: 0.6 - glow.get() * 0.3, transform: [{ scale: 1 + glow.get() * 0.08 }] }));
-  return (
-    <Animated.View entering={FadeInDown.duration(600)} style={styles.emblem}>
-      <Animated.View style={[styles.emblemGlow, breathe]} aria-hidden />
-      <Animated.View style={[styles.emblemMandala, spin]} aria-hidden><Mandala color={colors.gold} style={StyleSheet.absoluteFill} /></Animated.View>
-      <View style={styles.logoDisc}><Image source={require('@/assets/logo.png')} style={styles.logo} accessibilityLabel="वैयावृत्ति" /></View>
     </Animated.View>
   );
 }
@@ -161,15 +145,6 @@ const styles = StyleSheet.create({
   emptyTitle: { fontSize: 16, textAlign: 'center' },
   emptyText: { fontSize: 13, color: colors.muted, textAlign: 'center' },
   mandala: { position: 'absolute', pointerEvents: 'none' },
-  emblemSmall: { alignSelf: 'center', transform: [{ scale: 0.4 }], marginVertical: -51 },
-  emblem: { width: 190, height: 170, alignSelf: 'center', alignItems: 'center', justifyContent: 'center' },
-  emblemGlow: { position: 'absolute', width: 150, height: 150, borderRadius: 75, backgroundColor: colors.goldSoft, boxShadow: '0 0 40px rgba(244,215,154,0.9)' },
-  emblemMandala: { position: 'absolute', width: 180, height: 180, opacity: 0.22 },
-  logoDisc: {
-    width: 136, height: 136, borderRadius: 68, alignItems: 'center', justifyContent: 'center', overflow: 'hidden',
-    backgroundColor: colors.white, borderWidth: 2, borderColor: colors.goldLight, boxShadow: '0 6px 18px rgba(168,116,28,0.18)',
-  },
-  logo: { width: 118, height: 118 },
   full: { width: 236, height: 236, alignSelf: 'center', alignItems: 'center', justifyContent: 'center' },
   fullGlow: { position: 'absolute', width: 220, height: 220, borderRadius: 40, backgroundColor: colors.goldSoft, boxShadow: '0 0 40px rgba(244,215,154,0.9)' },
   fullCard: {

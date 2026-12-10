@@ -8,6 +8,7 @@ import Animated, {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Circle, Defs, Ellipse, Path, RadialGradient, Rect, Stop } from 'react-native-svg';
 import { myRegistration } from '@/api/volunteers';
+import { respectfulName } from '@/data/respectful-name';
 import { QUOTES } from '@/data/quotes';
 import { useSession } from '@/session/session';
 import { colors } from '@/theme';
@@ -128,7 +129,7 @@ function useMyName(): string {
       let closed = false;
       myRegistration().then(
         (saved) => {
-          if (!closed) setName(saved?.name.trim() ?? '');
+          if (!closed) setName(saved?.name.trim() ? respectfulName(saved.name, saved.gender) : '');
         },
         () => {}, // Without an answer the greeting stays without a name
       );
@@ -153,12 +154,13 @@ function JaiJinendra({ size }: { size: number }) {
   );
 }
 
-// On the right of the app's name, in a small box: "जय जिनेन्द्र 🙏" with the logged-in person's name under it
+// On the right of the app's name, in a small box: "जय जिनेन्द्र 🙏" with the logged-in person's name under it,
+// already written with its title and "जी"
 function Greeting({ name }: { name: string }) {
   return (
-    <View style={styles.greeting} accessible accessibilityLabel={`जय जिनेन्द्र, ${name} जी`}>
+    <View style={styles.greeting} accessible accessibilityLabel={`जय जिनेन्द्र, ${name}`}>
       <JaiJinendra size={13} />
-      <AppText weight="semibold" numberOfLines={1} style={styles.greetingName}>{name} जी</AppText>
+      <AppText weight="semibold" numberOfLines={1} adjustsFontSizeToFit style={styles.greetingName}>{name}</AppText>
     </View>
   );
 }

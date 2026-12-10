@@ -8,6 +8,7 @@ import { DetailsFields, detailsFormOf, EMPTY_DETAILS, registrationOf, type Detai
 import { FormPage } from '@/components/form-page';
 import { Card, Mandala, Reveal } from '@/components/rich';
 import { AppText, Button, Notice } from '@/components/ui';
+import { respectfulName } from '@/data/respectful-name';
 import { useSession } from '@/session/session';
 import { colors } from '@/theme';
 
@@ -55,7 +56,7 @@ export default function MyDetailsScreen() {
           <Mandala color={colors.goldLight} style={styles.mandala} />
           <View style={styles.initial}><AppText weight="bold" style={styles.initialText}>{(form.name.trim() || info?.email || '?')[0].toUpperCase()}</AppText></View>
           <View style={styles.fill}>
-            <AppText weight="bold" numberOfLines={1} style={styles.name}>{form.name.trim() || 'जय जिनेन्द्र'}</AppText>
+            <AppText weight="bold" numberOfLines={1} style={styles.name}>{form.name.trim() ? respectfulName(form.name, form.gender) : 'जय जिनेन्द्र'}</AppText>
             <AppText numberOfLines={1} style={styles.email}>{info?.email ?? ''}</AppText>
           </View>
         </LinearGradient>

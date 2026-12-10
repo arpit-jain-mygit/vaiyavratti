@@ -7,7 +7,11 @@ export interface Registration {
   // In Hindi, like भारत. Older registrations come back as भारत.
   country: string;
   mobile: string;
+  // Empty for people who joined before it was asked
+  gender: Gender | '';
 }
+
+export type Gender = 'male' | 'female';
 
 interface Answer {
   registration: Registration | null;

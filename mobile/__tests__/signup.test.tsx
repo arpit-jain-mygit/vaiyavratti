@@ -25,6 +25,7 @@ const pressJoin = () => fireEvent.press(screen.getByRole('button', { name: 'ज�
 
 async function fillIn() {
   await fireEvent.changeText(screen.getByLabelText('पूरा नाम'), ' रमेश ');
+  await fireEvent.press(screen.getByRole('radio', { name: 'पुरुष' }));
   await fireEvent.changeText(screen.getByLabelText('शहर'), 'आग');
   await fireEvent.press(screen.getByRole('button', { name: 'आगरा' }));
   await fireEvent.changeText(screen.getByLabelText('मोबाइल नंबर'), '98210 12345');
@@ -35,6 +36,7 @@ it('asks for every detail before joining', async () => {
   await render(<SignupScreen />);
   await pressJoin();
   expect(screen.getByText('अपना नाम लिखें।')).toBeTruthy();
+  expect(screen.getByText('पुरुष या महिला चुनें।')).toBeTruthy();
   expect(screen.getByText('कृपया सही ईमेल लिखें।')).toBeTruthy();
   expect(join).not.toHaveBeenCalled();
 });
@@ -44,7 +46,7 @@ it('saves the details and lets the person in, with no email code', async () => {
   await fillIn();
   await pressJoin();
   await waitFor(() => expect(mockSignIn).toHaveBeenCalledWith('t1'));
-  expect(join).toHaveBeenCalledWith({ name: 'रमेश', city: 'आगरा', country: 'भारत', mobile: '+919821012345' }, 'a@example.com');
+  expect(join).toHaveBeenCalledWith({ name: 'रमेश', gender: 'male', city: 'आगरा', country: 'भारत', mobile: '+919821012345' }, 'a@example.com');
   expect(screen.queryByLabelText('कोड')).toBeNull();
 });
 
@@ -76,6 +78,7 @@ it('links people who already have an account to login', async () => {
 it('lists the cities of the chosen country and takes a number with its country code', async () => {
   await render(<SignupScreen />);
   await fireEvent.changeText(screen.getByLabelText('पूरा नाम'), 'रमेश');
+  await fireEvent.press(screen.getByRole('radio', { name: 'पुरुष' }));
   await choose('देश', 'ब्रिटेन');
   await fireEvent.changeText(screen.getByLabelText('शहर'), 'लेस्टर');
   await fireEvent.changeText(screen.getByLabelText('मोबाइल नंबर'), '07700 900123');
@@ -84,7 +87,7 @@ it('lists the cities of the chosen country and takes a number with its country c
   expect(screen.getByText(/देश कोड के साथ नंबर लिखें/)).toBeTruthy();
   await fireEvent.changeText(screen.getByLabelText('मोबाइल नंबर'), '+44 7700 900123');
   await pressJoin();
-  await waitFor(() => expect(join).toHaveBeenCalledWith({ name: 'रमेश', city: 'लेस्टर', country: 'ब्रिटेन', mobile: '+447700900123' }, 'a@example.com'));
+  await waitFor(() => expect(join).toHaveBeenCalledWith({ name: 'रमेश', gender: 'male', city: 'लेस्टर', country: 'ब्रिटेन', mobile: '+447700900123' }, 'a@example.com'));
 });
 
 it('takes a typed country and city after choosing अन्य', async () => {
