@@ -1,6 +1,9 @@
 name: Promote to demo
 
-# Manual only. Copies the committed index.html from main to the demo site.
+# Manual only. Copies the same three parts that deploy-dev.yml ships, from main, to the demo site:
+#  - prototype: the committed index.html at the root
+#  - api: the backend as the demo Lambda, with the demo table (both made by infra/dev-api with demo.tfvars)
+#  - app: the Expo web app under /app/, built to talk to the demo API (made by infra/dev-web with demo.tfvars)
 # The `demo` GitHub environment requires a reviewer to approve each run,
 # so nothing reaches demo without a person clicking approve.
 on:
@@ -18,13 +21,19 @@ env:
   AWS_REGION: ap-south-1
   DEMO_BUCKET: vaiyavratti-demo-552808407801-ap-south-1
   DEMO_DISTRIBUTION_ID: E2OVT0AOR23U3A
-  DEMO_URL: https://d21xxeaocxhwnh.cloudfront.net/
+  DEMO_URL: https://d21xxeaocxhwnh.cloudfront.net
+  # Made by infra/dev-api with demo.tfvars
+  API_FUNCTION: vaiyavratti-demo-api
+  API_TABLE: vaiyavratti-demo
 
 jobs:
   promote:
-    name: Upload index.html to demo
+    name: Promote the dev build to demo
     runs-on: ubuntu-latest
-    environment: demo   # reviewer approval happens here
+    environment: demo   # reviewer approval happens here, once for all three parts
+    defaults:
+      run:
+        working-directory: mobile
     steps:
       - name: Check out code
         uses: actions/checkout@v4
@@ -36,12 +45,90 @@ jobs:
           role-session-name: promote-demo-${{ github.run_id }}
           aws-region: ${{ env.AWS_REGION }}
 
-      - name: Upload index.html
+      # ---- api: same packaging as deploy-dev.yml ----
+      - name: Set up Python (for the API package)
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Package the API for Lambda
+        working-directory: backend
         run: |
+          set -euo pipefail
+          rm -rf "$RUNNER_TEMP/pkg" && mkdir -p "$RUNNER_TEMP/pkg"
+          python -m pip install -q --target "$RUNNER_TEMP/pkg" \
+            --platform manylinux2014_x86_64 --implementation cp --python-version 3.12 \
+            --only-binary=:all: -r requirements.txt
+          cp -R app "$RUNNER_TEMP/pkg/"
+          find "$RUNNER_TEMP/pkg" -name __pycache__ -type d -prune -exec rm -rf {} +
+          (cd "$RUNNER_TEMP/pkg" && zip -qr "$RUNNER_TEMP/function.zip" .)
+
+      - name: Upload the API code and settings
+        working-directory: .
+        env:
+          OTP_SECRET: ${{ secrets.OTP_SECRET }}
+          # Real emails through Amazon SES unless DEMO_MAIL_MODE says otherwise (see deploy-dev.yml)
+          MAIL_MODE: ${{ vars.DEMO_MAIL_MODE || 'ses' }}
+          SES_FROM_EMAIL: ${{ vars.SES_FROM_EMAIL }}
+        run: |
+          set -euo pipefail
+          if [ -z "$OTP_SECRET" ]; then
+            echo "OTP_SECRET is not set in GitHub secrets; not changing the Lambda." >&2
+            exit 1
+          fi
+          # Environment as a file: the CLI shorthand breaks on commas
+          python3 -c 'import json, os; print(json.dumps({"Variables": {"TABLE_NAME": os.environ["API_TABLE"], "ALLOWED_ORIGINS": os.environ["DEMO_URL"], "MAIL_MODE": os.environ["MAIL_MODE"], "SES_FROM_EMAIL": os.environ["SES_FROM_EMAIL"], "OTP_SECRET": os.environ["OTP_SECRET"]}}))' > "$RUNNER_TEMP/env.json"
+          aws lambda update-function-code --function-name "$API_FUNCTION" \
+            --zip-file "fileb://$RUNNER_TEMP/function.zip" >/dev/null
+          aws lambda wait function-updated-v2 --function-name "$API_FUNCTION"
+          aws lambda update-function-configuration --function-name "$API_FUNCTION" \
+            --environment "file://$RUNNER_TEMP/env.json" >/dev/null
+          aws lambda wait function-updated-v2 --function-name "$API_FUNCTION"
+          echo "Lambda $API_FUNCTION is updated"
+
+      - name: Find the API address and check it
+        id: url
+        run: |
+          set -euo pipefail
+          API_URL=$(aws lambda get-function-url-config --function-name "$API_FUNCTION" --query FunctionUrl --output text)
+          API_URL=${API_URL%/}
+          echo "api_url=$API_URL" >> "$GITHUB_OUTPUT"
+          health=$(curl -fsS "$API_URL/health")
+          echo "$health"
+          echo "$health" | grep -q '"db":"ok"'
+
+      # ---- app: same build as deploy-dev.yml, pointed at the demo API ----
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: mobile/package-lock.json
+
+      - name: Build the web app for /app/
+        env:
+          EXPO_PUBLIC_API_URL: ${{ steps.url.outputs.api_url }}
+        run: |
+          set -euo pipefail
+          npm ci
+          # The app lives under /app/ on the demo site (the file is changed here, not committed)
+          node -e "const fs=require('fs');const c=JSON.parse(fs.readFileSync('app.json','utf8'));c.expo.experiments.baseUrl='/app';fs.writeFileSync('app.json',JSON.stringify(c,null,2))"
+          npx expo export --platform web --output-dir dist
+
+      # ---- site: prototype and app, then one cache clear ----
+      - name: Upload the prototype and the app
+        working-directory: .
+        run: |
+          set -euo pipefail
           aws s3 cp index.html "s3://$DEMO_BUCKET/index.html" \
             --content-type "text/html; charset=utf-8" \
             --cache-control "public, max-age=300" \
             --only-show-errors
+          # Files with a hash in their name never change, so they are cached long; index.html is not
+          aws s3 sync mobile/dist "s3://$DEMO_BUCKET/app/" --delete --exclude index.html \
+            --cache-control "public, max-age=31536000, immutable" --only-show-errors
+          aws s3 cp mobile/dist/index.html "s3://$DEMO_BUCKET/app/index.html" \
+            --content-type "text/html; charset=utf-8" --cache-control "no-cache" --only-show-errors
 
       - name: Clear CloudFront cache
         run: |
@@ -51,6 +138,17 @@ jobs:
 
       - name: Smoke test the demo site
         run: |
-          curl -fsS "$DEMO_URL" -o demo.html
+          set -euo pipefail
+          curl -fsS "$DEMO_URL/" -o demo.html
           grep -q "वैयावृत्य" demo.html
-          echo "Demo site responds with the app."
+          for path in /app/ /app/requests/SS-0000-TEST01; do
+            curl -fsS "$DEMO_URL$path" -o demo-app.html
+            grep -q 'id="root"' demo-app.html
+          done
+          {
+            echo "### Demo promoted"
+            echo "Site: $DEMO_URL/"
+            echo "App: $DEMO_URL/app/"
+            echo "API: ${{ steps.url.outputs.api_url }}"
+          } >> "$GITHUB_STEP_SUMMARY"
+          echo "Demo answers at $DEMO_URL"

@@ -122,14 +122,15 @@ cd ../dev-api && terraform init && terraform plan && terraform apply
 
 ## 8. Promote to demo or prod
 
-Not automated yet. The plan:
+Demo is promoted by hand: run the `Promote to demo` workflow (`.github/workflows/promote-demo.yml`) from `main`. It uploads the same three parts that dev gets (prototype `index.html`, the API Lambda with its table, and the app under `/app/`) to the demo site. The `demo` GitHub environment needs a reviewer to approve the run first.
 
-1. Add a `demo` workflow that is triggered manually and waits for a reviewer in the `demo` GitHub environment.
-2. Upload to the demo bucket or path.
-3. Run the smoke tests with `SMOKE_URL` set to the demo URL.
-4. Repeat for `prod`, with its own reviewers.
+- The demo stack is the same Terraform as dev, in a separate workspace: `terraform workspace new demo` (or `select demo`), then `terraform plan -var-file=demo.tfvars` in `infra/dev-web` and in `infra/dev-api`.
+- Demo starts with an empty table. Promotion copies code, not dev data.
+- Demo mail follows the repository variable `DEMO_MAIL_MODE` (default `ses`).
 
-The environments `demo` and `prod` already have required reviewers (Arpit and Apoorv) and branch restrictions. The workflows and buckets are not created yet.
+Prod is not started yet. It will get its own reviewers and workflow.
+
+The `demo` and `prod` GitHub environments already exist with required reviewers (Arpit and Apoorv) and branch restrictions.
 
 ## 9. Roll back
 

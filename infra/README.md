@@ -7,7 +7,7 @@ Every AWS resource the project owns is defined here, so it can be rebuilt from s
 - `dev-web/`: the dev site (private S3 bucket + CloudFront + OAC), and the routing that serves the Expo app under `/app/`.
 - `dev-api/`: the dev API: DynamoDB table, Lambda with a public Function URL, its role, and what the deploy role may do with them. The workflow uploads the code; Terraform only creates the pieces.
 
-More slices (demo, prod) are added as their own folders.
+The same two stacks serve demo. Use the `demo` workspace with `demo.tfvars` (see docs/RUNBOOK.md, section 8). Prod is not written yet.
 
 ## Run it
 
@@ -30,4 +30,5 @@ State is kept locally (`terraform.tfstate`) and is git-ignored. A remote state b
 
 - Per-branch preview Lambdas and tables: created and removed by the workflows, not here.
 - The GitHub OIDC provider and the deploy roles: shared, not yet written.
-- The demo and prod environments.
+- The prod environment.
+- The demo stack has not been applied yet. The IDs in `promote-demo.yml` (bucket, distribution `E2OVT0AOR23U3A`) may point at resources made by hand before this code existed; check before applying.
