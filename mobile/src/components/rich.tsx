@@ -161,7 +161,7 @@ const styles = StyleSheet.create({
   emptyTitle: { fontSize: 16, textAlign: 'center' },
   emptyText: { fontSize: 13, color: colors.muted, textAlign: 'center' },
   mandala: { position: 'absolute', pointerEvents: 'none' },
-  emblemSmall: { alignSelf: 'center', transform: [{ scale: 0.62 }], marginVertical: -32 },
+  emblemSmall: { alignSelf: 'center', transform: [{ scale: 0.4 }], marginVertical: -51 },
   emblem: { width: 190, height: 170, alignSelf: 'center', alignItems: 'center', justifyContent: 'center' },
   emblemGlow: { position: 'absolute', width: 150, height: 150, borderRadius: 75, backgroundColor: colors.goldSoft, boxShadow: '0 0 40px rgba(244,215,154,0.9)' },
   emblemMandala: { position: 'absolute', width: 180, height: 180, opacity: 0.22 },
