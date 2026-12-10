@@ -167,7 +167,7 @@ export function Hero() {
   const { top } = useSafeAreaInsets();
   const name = useMyName();
   return (
-    <View style={[styles.hero, { paddingTop: top + 18 }]}>
+    <View style={[styles.hero, { paddingTop: top + 14 }]}>
       <Background />
       <Halo />
       <Mandala />
@@ -192,7 +192,7 @@ export function Hero() {
 
 const styles = StyleSheet.create({
   hero: {
-    paddingHorizontal: 20, paddingBottom: 28, borderBottomLeftRadius: 28, borderBottomRightRadius: 28, overflow: 'hidden', backgroundColor: colors.green,
+    paddingHorizontal: 20, paddingBottom: 18, borderBottomLeftRadius: 28, borderBottomRightRadius: 28, overflow: 'hidden', backgroundColor: colors.green,
   },
   mandala: { position: 'absolute', right: -70, top: -60, width: 260, height: 260, opacity: 0.32, pointerEvents: 'none' },
   halo: { position: 'absolute', right: -10, top: 0, width: 140, height: 140, pointerEvents: 'none' },
@@ -214,9 +214,9 @@ const styles = StyleSheet.create({
   greetingName: { color: colors.white, fontSize: 14, lineHeight: 20 },
   // A tall line so the marks are not cut off; the margin takes back the extra space
   name: { color: colors.white, fontSize: 22, lineHeight: 34, marginVertical: -4 },
-  tagline: { color: colors.white, fontSize: 16, lineHeight: 24, maxWidth: 270, marginTop: 14 },
+  tagline: { color: colors.white, fontSize: 16, lineHeight: 24, maxWidth: 270, marginTop: 10 },
   quote: {
-    marginTop: 18, height: 78, paddingHorizontal: 12, paddingVertical: 10, borderLeftWidth: 3, borderLeftColor: '#e3b96a',
+    marginTop: 12, height: 78, paddingHorizontal: 12, paddingVertical: 10, borderLeftWidth: 3, borderLeftColor: '#e3b96a',
     backgroundColor: 'rgba(255,255,255,0.08)', borderTopRightRadius: 10, borderBottomRightRadius: 10,
   },
   quoteMain: { color: colors.white, fontSize: 17 },

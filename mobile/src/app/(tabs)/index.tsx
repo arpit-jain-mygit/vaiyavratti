@@ -26,7 +26,6 @@ export default function HomeScreen() {
         <GlowingLogo size={220} />
       </Pressable>
       <View style={styles.section}>
-        <AppText weight="semibold" accessibilityRole="header" style={styles.heading}>सेवा के क्षेत्र</AppText>
         <View style={styles.grid}>
           {CATEGORIES.map(({ key, ...tile }, order) => (
             <ServiceTile
@@ -70,14 +69,13 @@ function Arrow() {
 const styles = StyleSheet.create({
   fill: { flex: 1 },
   page: { paddingBottom: 16 },
-  section: { paddingHorizontal: 16, paddingTop: 20 },
-  heading: { fontSize: 13, letterSpacing: 0.3, color: '#7a6a4f', marginBottom: 10 },
+  section: { paddingHorizontal: 16, paddingTop: 8 },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
   directory: {
     flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: 12, paddingVertical: 12, paddingHorizontal: 14,
     backgroundColor: colors.white, borderWidth: 1, borderColor: '#ece6d8', borderRadius: 16,
   },
-  logo: { alignItems: 'center', marginTop: 14, marginBottom: -6 },
+  logo: { alignItems: 'center', marginTop: 6, marginBottom: -4 },
   faces: { flexDirection: 'row' },
   face: { borderWidth: 2, borderColor: colors.white, borderRadius: 19, boxShadow: '0 0 0 1px #e3d7bd', backgroundColor: colors.white },
   small: { fontSize: 12.5, color: colors.muted },
