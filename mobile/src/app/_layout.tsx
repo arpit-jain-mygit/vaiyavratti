@@ -6,8 +6,9 @@ import { TiroDevanagariHindi_400Regular } from '@expo-google-fonts/tiro-devanaga
 import { useFonts } from 'expo-font';
 import { SplashScreen, Stack, usePathname, useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { useEffect, useRef } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Platform, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { LaunchSplash } from '@/components/launch-splash';
 import { TopBar } from '@/components/top-bar';
 import { forgetDraft, pageAfterLogin } from '@/session/login-gate';
 import { SessionProvider, useSession } from '@/session/session';
@@ -46,6 +47,10 @@ function Screens() {
   useEffect(() => {
     if (ready) void SplashScreen.hideAsync();
   }, [ready]);
+
+  // The logo for a second each time the app opens
+  const [splash, setSplash] = useState(true);
+  const hideSplash = useCallback(() => setSplash(false), []);
 
   // Guests may look around, so logging out leaves the page open. It goes to login instead, as people expect.
   // The same after an expired session or a deleted account, where the login screen says what happened.
@@ -94,6 +99,7 @@ function Screens() {
             options={{ title: 'हमारा उद्देश्य', header: () => <TopBar title="हमारा उद्देश्य" back={HOME} /> }}
           />
         </Stack>
+        {splash ? <LaunchSplash onDone={hideSplash} /> : null}
       </View>
     </View>
   );
