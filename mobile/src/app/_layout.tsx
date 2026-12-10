@@ -4,10 +4,12 @@ import { NotoSansDevanagari_600SemiBold } from '@expo-google-fonts/noto-sans-dev
 import { NotoSansDevanagari_700Bold } from '@expo-google-fonts/noto-sans-devanagari/700Bold';
 import { TiroDevanagariHindi_400Regular } from '@expo-google-fonts/tiro-devanagari-hindi/400Regular';
 import { useFonts } from 'expo-font';
-import { SplashScreen, Stack, usePathname, useRouter } from 'expo-router';
+import { SplashScreen, Stack, usePathname, useRouter, useSegments } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { useEffect, useRef } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Platform, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { BottomBar } from '@/components/bottom-bar';
+import { LaunchSplash } from '@/components/launch-splash';
 import { TopBar } from '@/components/top-bar';
 import { forgetDraft, pageAfterLogin } from '@/session/login-gate';
 import { SessionProvider, useSession } from '@/session/session';
@@ -47,6 +49,7 @@ function Screens() {
     if (ready) void SplashScreen.hideAsync();
   }, [ready]);
 
+
   // Guests may look around, so logging out leaves the page open. It goes to login instead, as people expect.
   // The same after an expired session or a deleted account, where the login screen says what happened.
   const router = useRouter();
@@ -63,6 +66,13 @@ function Screens() {
 
   // A guest who leaves login and sign-up without logging in has given up on the form they filled
   const pathname = usePathname();
+
+  // The logo for a second each time the app opens.
+  // Not when it opens on "हमारा उद्देश्य" (a shared link or QR code): that page opens with the logo itself.
+  const [splash, setSplash] = useState(() => pathname !== '/about');
+  const hideSplash = useCallback(() => setSplash(false), []);
+  // The bottom bar is on every page: the tab pages draw their own; the pages outside them get it here
+  const inTabs = useSegments()[0] === '(tabs)';
   useEffect(() => {
     if (status === 'signedOut' && !LOGIN_PAGES.includes(pathname)) forgetDraft();
   }, [status, pathname]);
@@ -94,6 +104,8 @@ function Screens() {
             options={{ title: 'हमारा उद्देश्य', header: () => <TopBar title="हमारा उद्देश्य" back={HOME} /> }}
           />
         </Stack>
+        {inTabs ? null : <BottomBar page={pathname.slice(1)} />}
+        {splash ? <LaunchSplash onDone={hideSplash} /> : null}
       </View>
     </View>
   );

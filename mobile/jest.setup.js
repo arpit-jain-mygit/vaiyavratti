@@ -14,6 +14,7 @@ jest.mock('react-native-reanimated', () => {
     ...Animated,
     FadeInDown: entering,
     FadeIn: entering,
+    FadeOut: entering,
     ZoomIn: entering,
     useSharedValue: shared,
     useAnimatedStyle: () => ({}),

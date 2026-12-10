@@ -31,8 +31,8 @@ export default function SignupScreen() {
 }
 
 const styles = StyleSheet.create({
-  body: { ...loginStyles.body, paddingTop: 4, gap: 8 },
-  card: { ...loginStyles.card, gap: 10, paddingVertical: 16 },
+  body: { ...loginStyles.body, paddingTop: 4, gap: 6 },
+  card: { ...loginStyles.card, gap: 9, paddingVertical: 16 },
   links: { flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: 4 },
   link: { paddingVertical: 6, paddingHorizontal: 6 },
   dot: { color: colors.muted },

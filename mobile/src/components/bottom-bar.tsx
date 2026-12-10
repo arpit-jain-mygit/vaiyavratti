@@ -148,7 +148,11 @@ function MenuItem({ label, color, onPress }: { label: string; color: string; onP
 }
 
 const styles = StyleSheet.create({
-  bar: { flexDirection: 'row', backgroundColor: colors.white, borderTopWidth: 1, borderTopColor: colors.line, zIndex: 5 },
+  // A light green tint and a soft shadow above it, so the bar stands out from the white page
+  bar: {
+    flexDirection: 'row', backgroundColor: colors.greenSoft, borderTopWidth: 1, borderTopColor: 'rgba(45,90,61,0.18)', zIndex: 5,
+    boxShadow: '0 -3px 12px rgba(31,66,48,0.10)',
+  },
   tab: { flex: 1, alignItems: 'center', paddingTop: 12, paddingBottom: 4, gap: 2 },
   label: { fontSize: 13 },
   menu: {
