@@ -15,8 +15,6 @@ import { colors } from '@/theme';
 import { AppText } from './ui';
 import { useLoop } from './use-loop';
 
-// The group that runs the seva
-const SAMITI = 'अहिंसा संस्कार साधु सेवा समिति';
 const QUOTE_MS = 2000;
 const FADE_MS = 400;
 
@@ -175,8 +173,7 @@ export function Hero() {
       <Mandala />
       {MOTES.map((_, i) => <Mote key={i} order={i} />)}
       <Animated.View entering={FadeInDown.delay(150).duration(600)}>
-        {/* The group's name in the middle; under it the app's logo and name on the left, the greeting on the right */}
-        <AppText weight="display" numberOfLines={1} adjustsFontSizeToFit style={styles.samiti}>{SAMITI}</AppText>
+        {/* The app's logo and name on the left, the greeting on the right (the samiti's name is in the big logo below) */}
         <View style={styles.brand}>
           <View style={styles.app}>
             <View style={styles.logoDisc}>
@@ -200,7 +197,6 @@ const styles = StyleSheet.create({
   mandala: { position: 'absolute', right: -70, top: -60, width: 260, height: 260, opacity: 0.32, pointerEvents: 'none' },
   halo: { position: 'absolute', right: -10, top: 0, width: 140, height: 140, pointerEvents: 'none' },
   mote: { position: 'absolute', width: 4, height: 4, borderRadius: 2, backgroundColor: colors.goldLight, pointerEvents: 'none' },
-  samiti: { color: colors.goldLight, fontSize: 20, lineHeight: 32, textAlign: 'center', marginBottom: 12 },
   brand: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 },
   app: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   logoDisc: {
