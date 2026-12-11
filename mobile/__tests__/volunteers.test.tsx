@@ -77,3 +77,13 @@ it('says so when the role cannot be saved', async () => {
   await fireEvent.press(screen.getByRole('button', { name: 'सहेजें' }));
   expect(await screen.findByText('भूमिका नहीं बदली जा सकी। कुछ देर बाद फिर कोशिश करें।')).toBeTruthy();
 });
+
+it('says when the role is fixed in the settings', async () => {
+  list.mockResolvedValue([RAVI]);
+  change.mockRejectedValue(new ApiError(409));
+  await render(<VolunteersScreen />);
+  await fireEvent.press(await screen.findByRole('button', { name: 'भूमिका बदलें' }));
+  await fireEvent.press(screen.getByRole('radio', { name: 'साधु प्रतिनिधि' }));
+  await fireEvent.press(screen.getByRole('button', { name: 'सहेजें' }));
+  expect(await screen.findByText('इनकी भूमिका ऐप से नहीं बदल सकती। यह सेटिंग में तय है।')).toBeTruthy();
+});

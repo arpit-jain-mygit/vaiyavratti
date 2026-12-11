@@ -97,6 +97,8 @@ jobs:
           OTP_SECRET: ${{ secrets.OTP_SECRET }}
           # Real emails through Amazon SES, as on dev. Set MAIL_MODE to "log" to only write codes to the Lambda log.
           MAIL_MODE: ${{ vars.MAIL_MODE || 'ses' }}
+          # Emails that are always platform admins (comma-separated); empty adds none
+          ADMIN_EMAILS: ${{ secrets.ADMIN_EMAILS }}
           SES_FROM_EMAIL: ${{ vars.SES_FROM_EMAIL }}
         run: |
           set -euo pipefail
@@ -106,7 +108,7 @@ jobs:
             exit 1
           fi
           # Environment as a file: the CLI shorthand breaks on commas
-          python3 -c 'import json, os, sys; print(json.dumps({"Variables": {"TABLE_NAME": sys.argv[1], "ALLOWED_ORIGINS": sys.argv[2], "MAIL_MODE": os.environ["MAIL_MODE"], "SES_FROM_EMAIL": os.environ["SES_FROM_EMAIL"], "OTP_SECRET": os.environ["OTP_SECRET"]}}))' "$TABLE" "$PREVIEW_BASE_URL" > "$RUNNER_TEMP/env.json"
+          python3 -c 'import json, os, sys; print(json.dumps({"Variables": {"TABLE_NAME": sys.argv[1], "ALLOWED_ORIGINS": sys.argv[2], "MAIL_MODE": os.environ["MAIL_MODE"], "SES_FROM_EMAIL": os.environ["SES_FROM_EMAIL"], "OTP_SECRET": os.environ["OTP_SECRET"], "ADMIN_EMAILS": os.environ.get("ADMIN_EMAILS", "")}}))' "$TABLE" "$PREVIEW_BASE_URL" > "$RUNNER_TEMP/env.json"
 
           if aws lambda get-function --function-name "$FUNC" >/dev/null 2>&1; then
             aws lambda update-function-code --function-name "$FUNC" \

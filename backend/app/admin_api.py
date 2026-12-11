@@ -17,7 +17,7 @@ from pydantic import BaseModel, EmailStr
 from app import activity
 from app.db import query_all
 from app.otp import normalise_email
-from app.roles import PLATFORM_ADMIN, ROLES, get_role, remove_role, set_role
+from app.roles import PLATFORM_ADMIN, ROLES, get_role, is_fixed_admin, remove_role, set_role
 from app.session import email_from_header
 
 router = APIRouter(prefix="/admin", tags=["admin"])
@@ -135,6 +135,8 @@ def change_role(body: RoleIn, authorization: str | None = Header(default=None)):
     if person == email:
         # So the last platform admin cannot lock everyone out by mistake
         return JSONResponse(status_code=409, content={"detail": "You cannot change your own role."})
+    if is_fixed_admin(person):
+        return JSONResponse(status_code=409, content={"detail": "This person is an admin through the deployment settings (ADMIN_EMAILS)."})
     before = get_role(person)
     if body.role is None:
         remove_role(person)

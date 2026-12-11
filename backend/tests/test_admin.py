@@ -243,3 +243,23 @@ def test_a_failing_timeline_write_does_not_stop_the_action(aws, monkeypatch):
 
     monkeypatch.setattr("app.activity.get_table", broken)
     assert client.post("/suggestions", json={"text": "फिर भी सहेजा जाए"}).status_code == 201
+
+
+def test_admin_emails_from_the_settings_are_platform_admins(aws, monkeypatch):
+    monkeypatch.setenv("ADMIN_EMAILS", " Boss@Example.com , second@example.com,")
+    client = TestClient(app)
+    boss = _as("boss@example.com")
+    assert get_role("BOSS@example.com") == PLATFORM_ADMIN
+    assert get_role("second@example.com") == PLATFORM_ADMIN
+    assert get_role("other@example.com") is None
+    assert client.get("/admin/overview", headers=boss).json()["role"] == PLATFORM_ADMIN
+    # Another admin cannot take the role away in the app; it lives in the settings
+    other = _as("other@example.com", PLATFORM_ADMIN)
+    answer = client.put("/admin/roles", json={"email": "second@example.com", "role": None}, headers=other)
+    assert answer.status_code == 409
+    assert get_role("second@example.com") == PLATFORM_ADMIN
+
+
+def test_no_admin_emails_adds_no_admins(aws, monkeypatch):
+    monkeypatch.setenv("ADMIN_EMAILS", "")
+    assert get_role("boss@example.com") is None

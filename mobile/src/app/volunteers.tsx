@@ -136,7 +136,13 @@ function RoleEditor({ person, onSaved }: { person: Volunteer; onSaved: (email: s
       onSaved(person.email, role);
       setOpen(false);
     } catch (err) {
-      setProblem(err instanceof ApiError && err.status === 403 ? 'केवल प्लेटफ़ॉर्म एडमिन भूमिका बदल सकते हैं।' : 'भूमिका नहीं बदली जा सकी। कुछ देर बाद फिर कोशिश करें।');
+      const status = err instanceof ApiError ? err.status : 0;
+      setProblem(
+        status === 403 ? 'केवल प्लेटफ़ॉर्म एडमिन भूमिका बदल सकते हैं।'
+        // Someone made admin in the deployment settings
+        : status === 409 ? 'इनकी भूमिका ऐप से नहीं बदल सकती। यह सेटिंग में तय है।'
+        : 'भूमिका नहीं बदली जा सकी। कुछ देर बाद फिर कोशिश करें।',
+      );
     } finally {
       setBusy(false);
     }

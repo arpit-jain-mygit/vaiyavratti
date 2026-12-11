@@ -69,6 +69,8 @@ jobs:
           OTP_SECRET: ${{ secrets.OTP_SECRET }}
           # Real emails through Amazon SES unless DEMO_MAIL_MODE says otherwise (see deploy-dev.yml)
           MAIL_MODE: ${{ vars.DEMO_MAIL_MODE || 'ses' }}
+          # Emails that are always platform admins (comma-separated); empty adds none
+          ADMIN_EMAILS: ${{ secrets.ADMIN_EMAILS }}
           SES_FROM_EMAIL: ${{ vars.SES_FROM_EMAIL }}
         run: |
           set -euo pipefail
@@ -77,7 +79,7 @@ jobs:
             exit 1
           fi
           # Environment as a file: the CLI shorthand breaks on commas
-          python3 -c 'import json, os; print(json.dumps({"Variables": {"TABLE_NAME": os.environ["API_TABLE"], "ALLOWED_ORIGINS": os.environ["DEMO_URL"], "MAIL_MODE": os.environ["MAIL_MODE"], "SES_FROM_EMAIL": os.environ["SES_FROM_EMAIL"], "OTP_SECRET": os.environ["OTP_SECRET"]}}))' > "$RUNNER_TEMP/env.json"
+          python3 -c 'import json, os; print(json.dumps({"Variables": {"TABLE_NAME": os.environ["API_TABLE"], "ALLOWED_ORIGINS": os.environ["DEMO_URL"], "MAIL_MODE": os.environ["MAIL_MODE"], "SES_FROM_EMAIL": os.environ["SES_FROM_EMAIL"], "OTP_SECRET": os.environ["OTP_SECRET"], "ADMIN_EMAILS": os.environ.get("ADMIN_EMAILS", "")}}))' > "$RUNNER_TEMP/env.json"
           aws lambda update-function-code --function-name "$API_FUNCTION" \
             --zip-file "fileb://$RUNNER_TEMP/function.zip" >/dev/null
           aws lambda wait function-updated-v2 --function-name "$API_FUNCTION"
