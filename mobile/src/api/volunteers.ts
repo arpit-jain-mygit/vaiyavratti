@@ -1,4 +1,5 @@
 // Joining the seva as a volunteer. The server keeps one registration for each signed-in email.
+import type { Role } from './auth';
 import { callApi } from './client';
 
 export interface Registration {
@@ -29,6 +30,7 @@ export const signUp = (registration: Registration, email: string) =>
 export interface Volunteer extends Registration {
   email: string;
   joined_at: string;
+  role: Role | null;
 }
 
 // Platform admin only. Everyone who joined, newest first.

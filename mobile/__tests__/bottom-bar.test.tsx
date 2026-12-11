@@ -56,19 +56,27 @@ it('shows my requests and log out, but no admin pages, to a person without a rol
   expect(mockSignOut).toHaveBeenCalled();
 });
 
-it('shows the request list but not the people list to the medicine admin', async () => {
-  mockRole = 'aushadhi_admin';
+it('opens the admin home for both admin roles, and not for the sadhu pratinidhi', async () => {
+  for (const role of ['aushadhi_admin', 'platform_admin']) {
+    mockRole = role;
+    const { unmount } = await render(<BottomBar page="index" />);
+    await openMenu();
+    await fireEvent.press(screen.getByRole('button', { name: 'एडमिन' }));
+    expect(mockNavigate).toHaveBeenLastCalledWith('/admin');
+    await unmount();
+  }
+  mockRole = 'sadhu_pratinidhi';
   await render(<BottomBar page="index" />);
   await openMenu();
-  expect(screen.getByText('औषधि अनुरोध (एडमिन)')).toBeTruthy();
-  expect(screen.queryByText('जुड़े हुए लोग (एडमिन)')).toBeNull();
+  expect(screen.getByText('साधु प्रतिनिधि')).toBeTruthy();
+  expect(screen.queryByRole('button', { name: 'एडमिन' })).toBeNull();
 });
 
 it('shows the whole menu on other pages too', async () => {
   mockRole = 'platform_admin';
   await render(<BottomBar page="request" />);
   await openMenu();
-  for (const item of ['मेरे अनुरोध', 'मेरी जानकारी', 'औषधि अनुरोध (एडमिन)', 'जुड़े हुए लोग (एडमिन)', 'आए हुए सुझाव (एडमिन)', 'लॉग आउट', 'खाता हटाएँ']) {
+  for (const item of ['मेरे अनुरोध', 'मेरी जानकारी', 'एडमिन', 'लॉग आउट', 'खाता हटाएँ']) {
     expect(screen.getByText(item)).toBeTruthy();
   }
 });

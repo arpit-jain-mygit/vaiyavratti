@@ -1,6 +1,6 @@
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import { ApiError } from '@/api/client';
-import { listSuggestions } from '@/api/suggestions';
+import { listSuggestions, type Suggestion } from '@/api/suggestions';
 import AllSuggestionsScreen from '@/app/all-suggestions';
 
 jest.mock('expo-router', () => {
@@ -10,8 +10,8 @@ jest.mock('expo-router', () => {
 jest.mock('@/api/suggestions', () => ({ listSuggestions: jest.fn() }));
 const list = jest.mocked(listSuggestions);
 
-const FROM_GUEST = { text: 'रविवार को भी सेवा हो', name: '', mobile: '', email: '', sent_at: '2026-12-09T10:00:00Z' };
-const FROM_RAMESH = { text: 'सूची में शहर जोड़ें', name: 'रमेश', mobile: '+919821012345', email: 'r@example.com', sent_at: '2026-12-08T10:00:00Z' };
+const FROM_GUEST: Suggestion = { id: 'g', text: 'रविवार को भी सेवा हो', name: '', mobile: '', email: '', sent_at: '2026-12-09T10:00:00Z', status: 'new', comments: [] };
+const FROM_RAMESH: Suggestion = { id: 'r', text: 'सूची में शहर जोड़ें', name: 'रमेश', mobile: '+919821012345', email: 'r@example.com', sent_at: '2026-12-08T10:00:00Z', status: 'new', comments: [] };
 
 beforeEach(() => jest.clearAllMocks());
 

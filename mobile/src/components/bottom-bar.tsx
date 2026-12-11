@@ -3,7 +3,7 @@ import { useRouter, type Href } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { isRequestAdmin, type Role } from '@/api/auth';
+import { isAdmin, ROLE_NAMES } from '@/data/admin';
 import { CATEGORIES, requestPathFor } from '@/data/categories';
 import { useSession } from '@/session/session';
 import { colors } from '@/theme';
@@ -17,12 +17,6 @@ const TABS: { label: string; icon: IconName; to: Href; pages: string[] }[] = [
 ];
 const REQUEST_PAGES = ['request', 'request-medicine', 'my-requests', 'requests/[id]'];
 const INNER_PAGES = ['sadhu/[id]', 'request-medicine', 'my-requests', 'requests/[id]', 'my-details'];
-
-const ROLE_NAMES: Record<Role, string> = {
-  platform_admin: 'प्लेटफ़ॉर्म एडमिन',
-  sadhu_pratinidhi: 'साधु प्रतिनिधि',
-  aushadhi_admin: 'औषधि एडमिन',
-};
 
 type MenuName = 'request' | 'profile';
 
@@ -128,9 +122,8 @@ function ProfileMenu({ close }: { close: () => void }) {
       {role ? <AppText style={styles.role}>{ROLE_NAMES[role]}</AppText> : null}
       <MenuItem label="मेरे अनुरोध" color={colors.text} onPress={go('/my-requests')} />
       <MenuItem label="मेरी जानकारी" color={colors.text} onPress={go('/my-details')} />
-      {isRequestAdmin(role) ? <MenuItem label="औषधि अनुरोध (एडमिन)" color={colors.green} onPress={go('/aushadhi')} /> : null}
-      {role === 'platform_admin' ? <MenuItem label="जुड़े हुए लोग (एडमिन)" color={colors.green} onPress={go('/volunteers')} /> : null}
-      {role === 'platform_admin' ? <MenuItem label="आए हुए सुझाव (एडमिन)" color={colors.green} onPress={go('/all-suggestions')} /> : null}
+      {/* One way in for every admin; the admin home shows the pages this role may open */}
+      {isAdmin(role) ? <MenuItem label="एडमिन" color={colors.green} onPress={go('/admin')} /> : null}
       <View style={styles.line}>
         <MenuItem label="लॉग आउट" color={colors.errorText} onPress={() => { close(); void signOut(); }} />
         <MenuItem label="खाता हटाएँ" color={colors.errorText} onPress={go('/delete-account')} />

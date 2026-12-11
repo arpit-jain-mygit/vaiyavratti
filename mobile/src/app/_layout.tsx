@@ -21,6 +21,8 @@ void SplashScreen.preventAutoHideAsync();
 export const unstable_settings = { anchor: '(tabs)' };
 
 const HOME = { label: 'होम', to: '/' } as const;
+// The admin pages lead back to the admin home
+const ADMIN = { label: 'एडमिन', to: '/admin' } as const;
 // A browser window wider than this is on a computer. The app is then shown as a phone in the middle.
 const PHONE_MAX_WIDTH = 480;
 const LOGIN_PAGES = ['/login', '/signup'];
@@ -89,9 +91,10 @@ function Screens() {
           <Stack.Screen name="(tabs)" options={{ headerShown: false, title: 'होम' }} />
           {/* Signed out, these pages go to login */}
           <Stack.Protected guard={signedIn} redirectTo="/login">
-            <Stack.Screen name="aushadhi" options={{ title: 'औषधि अनुरोध', header: () => <TopBar title="औषधि अनुरोध" back={HOME} /> }} />
-            <Stack.Screen name="volunteers" options={{ title: 'जुड़े हुए लोग', header: () => <TopBar title="जुड़े हुए लोग" back={HOME} /> }} />
-            <Stack.Screen name="all-suggestions" options={{ title: 'आए हुए सुझाव', header: () => <TopBar title="आए हुए सुझाव" back={HOME} /> }} />
+            <Stack.Screen name="admin" options={{ title: 'एडमिन', header: () => <TopBar title="एडमिन" back={HOME} /> }} />
+            <Stack.Screen name="aushadhi" options={{ title: 'औषधि अनुरोध', header: () => <TopBar title="औषधि अनुरोध" back={ADMIN} /> }} />
+            <Stack.Screen name="volunteers" options={{ title: 'जुड़े हुए लोग', header: () => <TopBar title="जुड़े हुए लोग" back={ADMIN} /> }} />
+            <Stack.Screen name="all-suggestions" options={{ title: 'आए हुए सुझाव', header: () => <TopBar title="आए हुए सुझाव" back={ADMIN} /> }} />
             <Stack.Screen name="delete-account" options={{ title: 'खाता हटाएँ', header: () => <TopBar title="खाता हटाएँ" back={HOME} /> }} />
           </Stack.Protected>
           <Stack.Protected guard={!signedIn}>
