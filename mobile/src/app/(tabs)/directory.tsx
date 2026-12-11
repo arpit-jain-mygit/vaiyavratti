@@ -1,20 +1,20 @@
 // The sadhu and sadhvi directory, with search and filters
 import { useRouter } from 'expo-router';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { FlatList, Linking, Pressable, StyleSheet, View } from 'react-native';
 import { Avatar } from '@/components/avatar';
 import { Icon } from '@/components/icon';
 import { card, EmptyState, Reveal } from '@/components/rich';
 import { Select } from '@/components/select';
 import { AppText, Field } from '@/components/ui';
-import { SADHUS, TEMPLE, titleLetter, travelLabel, UNCONFIRMED, type Sadhu } from '@/data/sadhus';
+import { TEMPLE, useSadhus, titleLetter, travelLabel, UNCONFIRMED, type Sadhu } from '@/data/sadhus';
 import { textMatches } from '@/data/search';
 import { colors } from '@/theme';
 
 const KINDS = [{ key: 'sadhu', label: 'साधु' }, { key: 'sadhvi', label: 'साध्वी' }] as const;
-const CITIES = [
+const citiesOf = (list: Sadhu[]) => [
   { key: 'all', label: 'सभी शहर' },
-  ...[...new Set(SADHUS.flatMap((s) => s.city ?? []))].sort((a, b) => a.localeCompare(b, 'hi')).map((city) => ({ key: city, label: city })),
+  ...[...new Set(list.flatMap((s) => s.city ?? []))].sort((a, b) => a.localeCompare(b, 'hi')).map((city) => ({ key: city, label: city })),
 ];
 const TRAVEL = [{ key: 'all', label: 'सभी स्थिति' }, { key: 'moving', label: 'विहार में' }, { key: 'staying', label: 'ठहराव पर' }] as const;
 
@@ -23,8 +23,10 @@ export default function DirectoryScreen() {
   const [kind, setKind] = useState<Sadhu['kind']>('sadhu');
   const [city, setCity] = useState('all');
   const [travel, setTravel] = useState<(typeof TRAVEL)[number]['key']>('all');
+  const all = useSadhus();
+  const CITIES = useMemo(() => citiesOf(all), [all]);
 
-  const found = SADHUS.filter(
+  const found = all.filter(
     (s) =>
       s.kind === kind &&
       (city === 'all' || s.city === city) &&

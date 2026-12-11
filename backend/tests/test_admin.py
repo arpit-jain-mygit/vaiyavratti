@@ -137,7 +137,7 @@ def test_the_overview_counts_each_area(aws):
 def test_the_aushadhi_admin_gets_request_counts_only(aws):
     client = TestClient(app)
     body = client.get("/admin/overview", headers=_as("a@example.com", AUSHADHI_ADMIN)).json()
-    assert list(body["counts"]) == ["requests"] and body["areas"] == ["requests"]
+    assert list(body["counts"]) == ["requests"] and body["areas"] == ["requests", "content"]
 
 
 # --- suggestions ----------------------------------------------------------------------------

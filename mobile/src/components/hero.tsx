@@ -9,7 +9,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Circle, Defs, Ellipse, Path, RadialGradient, Rect, Stop } from 'react-native-svg';
 import { myRegistration } from '@/api/volunteers';
 import { respectfulName } from '@/data/respectful-name';
-import { QUOTES } from '@/data/quotes';
+import { useQuotes } from '@/data/quotes';
 import { useSession } from '@/session/session';
 import { colors } from '@/theme';
 import { AppText } from './ui';
@@ -89,13 +89,16 @@ function Mote({ order }: { order: number }) {
 
 function Quotes() {
   const reduced = useReducedMotion();
-  const [index, setIndex] = useState(0);
+  const list = useQuotes();
+  const [step, setStep] = useState(0);
   useEffect(() => {
     if (reduced) return;
-    const timer = setInterval(() => setIndex((i) => (i + 1) % QUOTES.length), QUOTE_MS);
+    const timer = setInterval(() => setStep((i) => i + 1), QUOTE_MS);
     return () => clearInterval(timer);
   }, [reduced]);
-  return <View style={styles.quote}><Quote key={index} {...QUOTES[index]} still={reduced} /></View>;
+  // The list can change while the app is open, so the place in it is taken each time
+  const index = step % list.length;
+  return <View style={styles.quote}><Quote key={step} {...list[index]} still={reduced} /></View>;
 }
 
 function Quote({ text, meaning, still }: { text: string; meaning: string; still: boolean }) {

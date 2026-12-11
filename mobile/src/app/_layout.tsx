@@ -8,6 +8,7 @@ import { SplashScreen, Stack, usePathname, useRouter, useSegments } from 'expo-r
 import { StatusBar } from 'expo-status-bar';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Platform, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { loadContent } from '@/api/content';
 import { BottomBar } from '@/components/bottom-bar';
 import { LaunchSplash } from '@/components/launch-splash';
 import { TopBar } from '@/components/top-bar';
@@ -50,6 +51,11 @@ function Screens() {
   useEffect(() => {
     if (ready) void SplashScreen.hideAsync();
   }, [ready]);
+
+  // The lists admins keep (medicines, sadhus, categories, quotes). Until they arrive, the built-in ones show.
+  useEffect(() => {
+    void loadContent();
+  }, []);
 
 
   // Guests may look around, so logging out leaves the page open. It goes to login instead, as people expect.
@@ -95,6 +101,10 @@ function Screens() {
             <Stack.Screen name="aushadhi" options={{ title: 'औषधि अनुरोध', header: () => <TopBar title="औषधि अनुरोध" back={ADMIN} /> }} />
             <Stack.Screen name="volunteers" options={{ title: 'जुड़े हुए लोग', header: () => <TopBar title="जुड़े हुए लोग" back={ADMIN} /> }} />
             <Stack.Screen name="all-suggestions" options={{ title: 'आए हुए सुझाव', header: () => <TopBar title="आए हुए सुझाव" back={ADMIN} /> }} />
+            <Stack.Screen name="edit-medicines" options={{ title: 'दवाओं की सूची', header: () => <TopBar title="दवाओं की सूची" back={ADMIN} /> }} />
+            <Stack.Screen name="edit-sadhus" options={{ title: 'साधु सूची बदलें', header: () => <TopBar title="साधु सूची बदलें" back={ADMIN} /> }} />
+            <Stack.Screen name="edit-categories" options={{ title: 'सेवा के नाम', header: () => <TopBar title="सेवा के नाम" back={ADMIN} /> }} />
+            <Stack.Screen name="edit-quotes" options={{ title: 'सुविचार', header: () => <TopBar title="सुविचार" back={ADMIN} /> }} />
             <Stack.Screen name="delete-account" options={{ title: 'खाता हटाएँ', header: () => <TopBar title="खाता हटाएँ" back={HOME} /> }} />
           </Stack.Protected>
           <Stack.Protected guard={!signedIn}>

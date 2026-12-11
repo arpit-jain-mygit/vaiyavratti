@@ -16,6 +16,7 @@ const SHAPES = {
   map: <><Path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0c0 5.3-7 11.5-7 11.5z" /><Circle cx="12" cy="9.5" r="2.5" /></>,
   next: <Path d="M9 6l6 6-6 6" />,
   down: <Path d="M6 9l6 6 6-6" />,
+  up: <Path d="M6 15l6-6 6 6" />,
   clear: <Path d="M6 6l12 12M18 6L6 18" />,
   check: <Path d="M5 12l5 5L20 7" />,
   alert: <><Path d="M12 3l10 18H2z" /><Path d="M12 10v5M12 18h.01" /></>,

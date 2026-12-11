@@ -44,6 +44,10 @@ it('shows a tile for each area with what needs attention, and opens its page', a
   await fireEvent.press(screen.getByRole('link', { name: 'जुड़े हुए लोग: 12 कुल' }));
   expect(mockNavigate).toHaveBeenCalledWith('/volunteers');
   expect(screen.getByText('अभी कोई गतिविधि नहीं है।')).toBeTruthy();
+  // Every list for the platform admin
+  for (const list of ['दवाओं की सूची', 'साधु सूची', 'सेवा के नाम', 'सुविचार']) expect(screen.getByRole('link', { name: list })).toBeTruthy();
+  await fireEvent.press(screen.getByRole('link', { name: 'साधु सूची' }));
+  expect(mockNavigate).toHaveBeenCalledWith('/edit-sadhus');
 });
 
 it('shows only requests to the aushadhi admin', async () => {
@@ -52,7 +56,8 @@ it('shows only requests to the aushadhi admin', async () => {
   activity.mockResolvedValue({ items: [], nextCursor: null });
   await render(<AdminScreen />);
   expect(await screen.findByText('औषधि एडमिन')).toBeTruthy();
-  expect(screen.getAllByRole('link')).toHaveLength(1);
+  // The requests tile, and of the lists only the medicines
+  expect(screen.getAllByRole('link').map((l) => l.props.accessibilityLabel)).toEqual(['औषधि अनुरोध: 4 जाँच बाकी', 'दवाओं की सूची']);
 });
 
 it('lists the timeline and loads more pages', async () => {
@@ -99,6 +104,7 @@ describe('timeline lines', () => {
     expect(describeActivity({ ...base, kind: 'suggestion.comment', comment: 'फ़ोन किया' }).title).toBe('सुझाव पर टिप्पणी: फ़ोन किया');
     expect(describeActivity({ ...base, kind: 'role.changed', person: 'r@x.com', role: 'aushadhi_admin' }).title).toBe('r@x.com को औषधि एडमिन बनाया');
     expect(describeActivity({ ...base, kind: 'role.changed', person: 'r@x.com', before: 'platform_admin' }).title).toBe('r@x.com की भूमिका हटाई (प्लेटफ़ॉर्म एडमिन)');
+    expect(describeActivity({ ...base, kind: 'content.updated', list: 'sadhus' }).title).toBe('साधु सूची बदली गई');
     expect(describeActivity({ ...base, kind: 'something.new' }).title).toBe('something.new');
   });
   it('says how long ago', () => {

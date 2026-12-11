@@ -27,6 +27,10 @@ export const SUGGESTION_STAGES: { key: SuggestionStatus; label: string; bg: stri
 export const suggestionStage = (status: SuggestionStatus | undefined) =>
   SUGGESTION_STAGES.find((s) => s.key === status) ?? SUGGESTION_STAGES[0];
 
+const LIST_NAMES: Record<string, string> = {
+  medicines: 'दवाओं की सूची', sadhus: 'साधु सूची', categories: 'सेवा के नाम', quotes: 'सुविचारों की सूची',
+};
+
 export interface ActivityLine {
   icon: IconName;
   tone: 'green' | 'gold' | 'red';
@@ -62,6 +66,8 @@ export function describeActivity(a: Activity): ActivityLine {
       return a.role
         ? { icon: 'person', tone: 'green', title: `${a.person ?? ''} को ${ROLE_NAMES[a.role as Role] ?? a.role} बनाया` }
         : { icon: 'person', tone: 'red', title: `${a.person ?? ''} की भूमिका हटाई${a.before ? ` (${ROLE_NAMES[a.before as Role] ?? a.before})` : ''}` };
+    case 'content.updated':
+      return { icon: 'list', tone: 'gold', title: `${LIST_NAMES[a.list ?? ''] ?? a.list ?? 'सूची'} बदली गई` };
     default:
       return { icon: 'list', tone: 'green', title: a.kind };
   }

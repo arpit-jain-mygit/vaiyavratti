@@ -1,6 +1,6 @@
 // Ask for a medicine. /request-medicine?sadhu=... opens with that sadhu chosen.
 import { useIsFocused, useLocalSearchParams, useRouter } from 'expo-router';
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { useSendRequest } from '@/api/use-send-request';
 import { myRegistration } from '@/api/volunteers';
@@ -8,17 +8,14 @@ import { FormPage } from '@/components/form-page';
 import { Card, KindBanner } from '@/components/rich';
 import { SuggestField } from '@/components/suggest-field';
 import { AppText, Button, Field, Notice } from '@/components/ui';
-import { DEFAULT_PLACE, MEDICINES, OTHER_MEDICINE, QUANTITIES } from '@/data/medicines';
+import { OTHER_MEDICINE, useMedicineList } from '@/data/medicines';
 import { formatMobile, parseMobile } from '@/data/mobile-number';
-import { SADHUS, titleOf } from '@/data/sadhus';
-import { CATEGORIES } from '@/data/categories';
+import { titleOf, useSadhus } from '@/data/sadhus';
+import { useCategories } from '@/data/categories';
 import { loginFirst, takeDraft } from '@/session/login-gate';
 import { useSession } from '@/session/session';
 import { colors } from '@/theme';
 
-const SADHU_OPTIONS = SADHUS.map((s) => ({ name: s.name, details: { photo: s.photo, letter: s.name.split(' श्री ')[1]?.[0] ?? '', note: titleOf(s) } }));
-const MEDICINE_OPTIONS = MEDICINES.map((name) => ({ name }));
-const MEDICINE_KIND = CATEGORIES.find((c) => c.key === 'medicine')!;
 const DRAFT_KEY = 'request-medicine';
 
 // Each visit starts with an empty form, except the return from login
@@ -32,10 +29,19 @@ function MedicineForm() {
   const router = useRouter();
   const signedIn = useSession().status === 'signedIn';
   const params = useLocalSearchParams<{ sadhu?: string }>();
+  // The lists the admins keep, or the ones built into the app
+  const sadhuList = useSadhus();
+  const { medicines, quantities, defaultPlace } = useMedicineList();
+  const MEDICINE_KIND = useCategories().find((c) => c.key === 'medicine')!;
+  const SADHU_OPTIONS = useMemo(
+    () => sadhuList.map((s) => ({ name: s.name, details: { photo: s.photo, letter: s.name.split(' श्री ')[1]?.[0] ?? '', note: titleOf(s) } })),
+    [sadhuList],
+  );
+  const MEDICINE_OPTIONS = useMemo(() => [...medicines, OTHER_MEDICINE].map((name) => ({ name })), [medicines]);
   // A guest who went to log in comes back to what they typed
   const [draft] = useState(() => takeDraft<Draft>(DRAFT_KEY));
   const [sadhuFixed, setSadhuFixed] = useState(draft?.sadhuFixed ?? !!params.sadhu);
-  const [form, setForm] = useState(draft?.form ?? { sadhu: params.sadhu ?? '', med: '', qty: '', place: DEFAULT_PLACE, name: '', mobile: '' });
+  const [form, setForm] = useState(draft?.form ?? { sadhu: params.sadhu ?? '', med: '', qty: '', place: defaultPlace, name: '', mobile: '' });
   // The person's own name and number, known when they have joined the seva
   const [own, setOwn] = useState({ name: '', mobile: '' });
   const [forOther, setForOther] = useState(draft?.forOther ?? false);
@@ -107,7 +113,7 @@ function MedicineForm() {
       <View>
         <Field label="मात्रा" hideLabel placeholder="मात्रा (वैकल्पिक)" value={form.qty} onChangeText={set('qty')} maxLength={50} />
         <View style={styles.quantities}>
-          {QUANTITIES.map((q) => {
+          {quantities.map((q) => {
             const on = form.qty === q;
             return (
               <Pressable

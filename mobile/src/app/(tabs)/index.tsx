@@ -10,14 +10,19 @@ import { IconBadge } from '@/components/rich';
 import { ServiceTile } from '@/components/service-tile';
 import { AppText } from '@/components/ui';
 import { useLoop } from '@/components/use-loop';
-import { CATEGORIES, requestPathFor } from '@/data/categories';
-import { SADHUS, titleLetter } from '@/data/sadhus';
+import { requestPathFor, useCategories } from '@/data/categories';
+import { titleLetter, useSadhus } from '@/data/sadhus';
 import { colors } from '@/theme';
 
-const FACES = ['1', '2', '11'].flatMap((id) => SADHUS.filter((s) => s.id === id));
+const FACE_IDS = ['1', '2', '11'];
 
 export default function HomeScreen() {
   const router = useRouter();
+  const kinds = useCategories();
+  const all = useSadhus();
+  // These three when they are still listed; otherwise the first ones with a photo
+  const chosen = FACE_IDS.flatMap((id) => all.filter((s) => s.id === id));
+  const faces = (chosen.length === FACE_IDS.length ? chosen : all.filter((s) => s.photo)).slice(0, 3);
   return (
     <ScrollView contentContainerStyle={styles.page} bounces={false} showsVerticalScrollIndicator={false}>
       <Hero />
@@ -27,7 +32,7 @@ export default function HomeScreen() {
       </Pressable>
       <View style={styles.section}>
         <View style={styles.grid}>
-          {CATEGORIES.map(({ key, ...tile }, order) => (
+          {kinds.map(({ key, ...tile }, order) => (
             <ServiceTile
               key={key} {...tile} order={order} featured={key === 'medicine'}
               onPress={() => router.navigate(requestPathFor(key))}
@@ -36,7 +41,7 @@ export default function HomeScreen() {
         </View>
         <Pressable accessibilityRole="link" accessibilityLabel="साधु-साध्वी निर्देशिका" onPress={() => router.navigate('/directory')} style={styles.directory}>
           <View style={styles.faces}>
-            {FACES.map((s, i) => (
+            {faces.map((s, i) => (
               <View key={s.id} style={[styles.face, { zIndex: 3 - i, marginLeft: i ? -10 : 0 }]}><Avatar letter={titleLetter(s)} photo={s.photo} size={34} /></View>
             ))}
           </View>

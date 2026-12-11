@@ -8,6 +8,7 @@ from app.config import settings
 from app.db import get_table
 from app.account_api import router as account_router
 from app.admin_api import router as admin_router
+from app.content_api import router as content_router
 from app.auth_api import router as auth_router, session_router
 from app.requests_api import router as requests_router
 from app.suggestions_api import router as suggestions_router
@@ -27,6 +28,7 @@ app.include_router(volunteers_router)
 app.include_router(account_router)
 app.include_router(suggestions_router)
 app.include_router(admin_router)
+app.include_router(content_router)
 
 
 @app.get("/health")

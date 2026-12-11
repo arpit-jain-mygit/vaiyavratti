@@ -10,7 +10,7 @@ import { Card, IconBadge, Mandala, Reveal } from '@/components/rich';
 import { TopBar } from '@/components/top-bar';
 import { AppText, Notice } from '@/components/ui';
 import { formatMobile } from '@/data/mobile-number';
-import { SADHUS, TEMPLE, titleLetter, travelLabel, UNCONFIRMED, type Sadhu } from '@/data/sadhus';
+import { TEMPLE, useSadhus, titleLetter, travelLabel, UNCONFIRMED, type Sadhu } from '@/data/sadhus';
 import { colors } from '@/theme';
 
 const BACK = { label: 'सूची पर वापस', to: '/directory' } as const;
@@ -19,7 +19,7 @@ const openMap = () => void Linking.openURL(TEMPLE.mapUrl);
 export default function SadhuScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
-  const sadhu = SADHUS.find((s) => s.id === id);
+  const sadhu = useSadhus().find((s) => s.id === id);
   if (!sadhu) {
     return (
       <>

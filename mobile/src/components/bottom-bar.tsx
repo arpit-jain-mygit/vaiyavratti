@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { isAdmin, ROLE_NAMES } from '@/data/admin';
-import { CATEGORIES, requestPathFor } from '@/data/categories';
+import { requestPathFor, useCategories } from '@/data/categories';
 import { useSession } from '@/session/session';
 import { colors } from '@/theme';
 import { Icon, type IconName } from './icon';
@@ -83,10 +83,11 @@ export function BottomBar({ page }: { page: string }) {
 // The four kinds of seva. Each opens its own form, the same as the tiles on the home screen.
 function RequestMenu({ close }: { close: () => void }) {
   const router = useRouter();
+  const kinds = useCategories();
   return (
     <View style={[styles.menu, styles.requestMenu]}>
       <AppText style={styles.role}>किस प्रकार की वैयावृत्य</AppText>
-      {CATEGORIES.map(({ key, title, icon, gradient }) => (
+      {kinds.map(({ key, title, icon, gradient }) => (
         <Pressable
           key={key} accessibilityRole="button" accessibilityLabel={title}
           onPress={() => { close(); router.navigate(requestPathFor(key)); }} style={[styles.item, styles.kind]}

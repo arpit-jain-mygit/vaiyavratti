@@ -22,7 +22,8 @@ export function setExpiredHandler(handler: () => void): void {
   onExpired = handler;
 }
 
-export async function callApi<T>(path: string, init: { method?: string; body?: unknown } = {}): Promise<T> {
+// fresh: skip any copy the browser kept, for a page that is about to change what it reads
+export async function callApi<T>(path: string, init: { method?: string; body?: unknown; fresh?: boolean } = {}): Promise<T> {
   const sentToken = token;
   const url = `${apiBase()}${path}`;
   const abort = new AbortController();
@@ -36,6 +37,7 @@ export async function callApi<T>(path: string, init: { method?: string; body?: u
       },
       body: init.body === undefined ? undefined : JSON.stringify(init.body),
       signal: abort.signal,
+      ...(init.fresh ? { cache: 'no-store' as const } : {}),
     });
     if (!res.ok) {
       // A 401 without a token is a wrong login code, not an ended session.

@@ -6,6 +6,7 @@ from fastapi import APIRouter, Header
 from fastapi.responses import JSONResponse
 
 from app import activity
+from app.content_api import forget_editor
 from app.otp import forget_code
 from app.requests_api import delete_requests_of
 from app.roles import remove_role
@@ -26,6 +27,7 @@ def delete_account(authorization: str | None = Header(default=None)):
     remove_role(email)
     forget_code(email)
     activity.forget_person(email)
+    forget_editor(email)
     # Last: if a step above fails, the person is still signed in and can try again
     end_all_sessions(email)
     return {"deleted": True}

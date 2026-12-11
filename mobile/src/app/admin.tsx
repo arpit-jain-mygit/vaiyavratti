@@ -105,8 +105,34 @@ function Header({ overview }: { overview: Overview }) {
     <View style={styles.header}>
       <AppText style={styles.muted}>{ROLE_NAMES[overview.role]}</AppText>
       {tiles.map((tile, i) => <Tile key={tile.title} {...tile} order={i} />)}
+      <SectionTitle>सूचियाँ बदलें</SectionTitle>
+      <Card style={styles.lists}>
+        {LISTS.filter((l) => l.roles.includes(overview.role)).map((l) => <ListLink key={l.title} {...l} />)}
+      </Card>
       <SectionTitle>हाल की गतिविधि</SectionTitle>
     </View>
+  );
+}
+
+// The lists admins keep, and which role may change each. The server checks the role again on saving.
+const LISTS: { icon: IconName; title: string; note: string; to: Href; roles: string[] }[] = [
+  { icon: 'leaf', title: 'दवाओं की सूची', note: 'दवाएँ, मात्राएँ और पहुँचाने का स्थान', to: '/edit-medicines', roles: ['platform_admin', 'aushadhi_admin'] },
+  { icon: 'people', title: 'साधु सूची', note: 'नाम, शहर, विहार और संपर्क', to: '/edit-sadhus', roles: ['platform_admin'] },
+  { icon: 'heart', title: 'सेवा के नाम', note: 'होम पेज की चार सेवाएँ', to: '/edit-categories', roles: ['platform_admin'] },
+  { icon: 'book', title: 'सुविचार', note: 'होम पेज के हरे हिस्से में', to: '/edit-quotes', roles: ['platform_admin'] },
+];
+
+function ListLink({ icon, title, note, to }: { icon: IconName; title: string; note: string; to: Href }) {
+  const router = useRouter();
+  return (
+    <Pressable accessibilityRole="link" accessibilityLabel={title} onPress={() => router.navigate(to)} style={({ pressed }) => [styles.listLink, pressed && styles.pressed]}>
+      <IconBadge name={icon} tone="gold" size={32} />
+      <View style={styles.fill}>
+        <AppText weight="semibold" style={styles.rowTitle}>{title}</AppText>
+        <AppText style={styles.small}>{note}</AppText>
+      </View>
+      <Icon name="next" color={colors.muted} size={18} />
+    </Pressable>
   );
 }
 
@@ -181,4 +207,6 @@ const styles = StyleSheet.create({
   rowTitle: { fontSize: 14, color: colors.text },
   rowDetail: { fontSize: 13, color: colors.muted },
   footer: { gap: 8, marginTop: 6 },
+  lists: { paddingVertical: 4 },
+  listLink: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 10 },
 });

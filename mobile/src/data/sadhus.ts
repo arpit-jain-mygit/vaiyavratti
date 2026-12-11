@@ -1,5 +1,7 @@
-// The sadhu directory. Temporary: copied from the prototype until the directory comes from the API.
-// The trust still has to confirm the cities, contacts and phone numbers.
+// The sadhu directory. The copy below is built into the app; admins can change it (see sadhus()).
+// Photos stay in the app, matched by id.
+import { currentSaved, savedList, useSavedContent, type SavedContent } from './content-store';
+
 export interface Sadhu {
   id: string;
   name: string;
@@ -52,3 +54,40 @@ export const travelLabel = (s: Sadhu) => (s.travelling ? 'विहार मे
 export const titleOf = (s: Sadhu) => s.name.split(' श्री')[0];
 // Shown when there is no photo: the first letter of the title with its vowel sign, "मु"
 export const titleLetter = (s: Sadhu) => s.name.match(/^.\p{M}*/u)?.[0] ?? '';
+
+// One sadhu as the admins edit and save it
+export interface SadhuEntry {
+  id: string;
+  name: string;
+  kind: 'sadhu' | 'sadhvi';
+  // Empty when not known yet
+  city: string;
+  travelling: boolean;
+  contact: { name: string; phone: string } | null;
+  // Left out of the directory, but kept
+  hidden: boolean;
+}
+
+const PHOTOS: Record<string, number | undefined> = Object.fromEntries(SADHUS.map((s) => [s.id, s.photo]));
+
+export const toEntry = (s: Sadhu): SadhuEntry => ({
+  id: s.id, name: s.name, kind: s.kind, city: s.city ?? '', travelling: s.travelling, contact: s.contact ?? null, hidden: false,
+});
+
+const fromEntry = (e: SadhuEntry): Sadhu => ({
+  id: e.id, name: e.name, kind: e.kind, travelling: e.travelling, photo: PHOTOS[e.id],
+  ...(e.city ? { city: e.city } : {}),
+  ...(e.contact ? { contact: e.contact } : {}),
+});
+
+// Every entry, hidden ones too: for the admin page
+export const sadhuEntries = (from: SavedContent = currentSaved()): SadhuEntry[] =>
+  savedList<{ items: SadhuEntry[] }>('sadhus', from)?.data.items ?? SADHUS.map(toEntry);
+
+// The directory people see
+export const sadhus = (from: SavedContent = currentSaved()): Sadhu[] => {
+  const saved = savedList<{ items: SadhuEntry[] }>('sadhus', from)?.data.items;
+  return saved ? saved.filter((e) => !e.hidden).map(fromEntry) : SADHUS;
+};
+
+export const useSadhus = (): Sadhu[] => sadhus(useSavedContent());

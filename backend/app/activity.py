@@ -24,7 +24,8 @@ PARTITION = "ACTIVITY"
 PEOPLE, REQUESTS, SUGGESTIONS, ROLES_AREA, CONTENT = "people", "requests", "suggestions", "roles", "content"
 AREAS_FOR_ROLE = {
     PLATFORM_ADMIN: (PEOPLE, REQUESTS, SUGGESTIONS, ROLES_AREA, CONTENT),
-    AUSHADHI_ADMIN: (REQUESTS,),
+    # Content: the Aushadhi admin edits the medicine list, so sees list changes too
+    AUSHADHI_ADMIN: (REQUESTS, CONTENT),
 }
 ADMIN_ROLES = tuple(AREAS_FOR_ROLE)
 
