@@ -14,6 +14,7 @@ from fastapi import APIRouter, Header
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, EmailStr, Field
 
+from app import activity
 from app.db import get_table, query_all
 from app.otp import normalise_email
 from app.roles import PLATFORM_ADMIN, get_role
@@ -81,6 +82,9 @@ def save_registration(body: VolunteerIn, authorization: str | None = Header(defa
         Key=_key(email), UpdateExpression=update, ExpressionAttributeNames={"#n": "name"},
         ExpressionAttributeValues=values, ReturnValues="ALL_NEW",
     )["Attributes"]
+    # joined_at is only set now on the first save, so this is someone joining
+    if saved["joined_at"] == now:
+        activity.record("person.joined", activity.PEOPLE, email, person=email, name=body.name, city=body.city)
     return {"registration": _public(saved)}
 
 
@@ -119,6 +123,7 @@ def sign_up(body: SignupIn):
         if exc.response["Error"]["Code"] != "ConditionalCheckFailedException":
             raise
         return JSONResponse(status_code=409, content={"detail": "This email has already joined. Log in instead."})
+    activity.record("person.joined", activity.PEOPLE, email, person=email, name=body.name, city=body.city)
     return {"token": create_session(email), "registration": details}
 
 
@@ -133,7 +138,8 @@ def list_volunteers(authorization: str | None = Header(default=None)):
     # The items sort by email, so all are read and then sorted by date. Fine for some thousands of people.
     items = query_all(KeyConditionExpression="PK = :pk", ExpressionAttributeValues={":pk": "VOLUNTEER"})
     people = [
-        {"email": i["SK"], **_public(i), "joined_at": i["joined_at"]}
+        # One read per person for the role: fine for some thousands of people
+        {"email": i["SK"], **_public(i), "joined_at": i["joined_at"], "role": get_role(i["SK"])}
         for i in items
     ]
     return {"items": sorted(people, key=lambda p: p["joined_at"], reverse=True)}

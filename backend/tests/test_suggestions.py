@@ -23,7 +23,7 @@ def test_a_logged_in_person_is_known_by_their_email(aws, signed_in):
     body = {"text": "सूची में शहर जोड़ें", "name": "रमेश", "mobile": "+919000000000"}
     assert client.post("/suggestions", json=body, headers=signed_in).status_code == 201
     [saved] = client.get("/suggestions", headers=_admin()).json()["suggestions"]
-    assert saved | {"sent_at": ""} == {**body, "email": "viewer@example.com", "sent_at": ""}
+    assert saved | {"sent_at": "", "id": ""} == {**body, "email": "viewer@example.com", "sent_at": "", "id": "", "status": "new", "comments": []}
 
 
 def test_newest_first(aws):

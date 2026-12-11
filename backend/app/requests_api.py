@@ -18,6 +18,7 @@ from fastapi import APIRouter, Header, HTTPException, Query
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 
+from app import activity
 from app.db import get_table, query_all
 from app.roles import AUSHADHI_ADMIN, PLATFORM_ADMIN, get_role
 from app.session import email_from_header
@@ -95,6 +96,7 @@ def create_request(body: RequestIn, authorization: str | None = Header(default=N
         return JSONResponse(status_code=401, content={"detail": "Not signed in."})
     item = _to_item(body, owner=email)
     get_table().put_item(Item=item)
+    activity.record("request.created", activity.REQUESTS, email, request=body.id, category=body.category, sadhu=body.sadhu, what=body.med)
     return _to_public(item)
 
 
@@ -243,7 +245,9 @@ def update_status(
         )
     except get_table().meta.client.exceptions.ConditionalCheckFailedException:
         return JSONResponse(status_code=409, content={"detail": "This request was cancelled."})
-    return _to_public(updated["Attributes"])
+    saved = updated["Attributes"]
+    activity.record("request.status", activity.REQUESTS, email, request=request_id, status=body.status, sadhu=saved.get("sadhu"))
+    return _to_public(saved)
 
 
 
@@ -273,4 +277,6 @@ def cancel_request(request_id: str, authorization: str | None = Header(default=N
             # Someone else's request: answer as if it did not exist, so ids cannot be probed
             raise HTTPException(status_code=404, detail="Request not found")
         return JSONResponse(status_code=409, content={"detail": "This request can no longer be cancelled."})
-    return _to_public(updated["Attributes"])
+    saved = updated["Attributes"]
+    activity.record("request.cancelled", activity.REQUESTS, email, request=request_id, sadhu=saved.get("sadhu"))
+    return _to_public(saved)
