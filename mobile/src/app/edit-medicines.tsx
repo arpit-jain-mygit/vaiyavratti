@@ -2,9 +2,11 @@
 // "अन्य (खुद लिखें)" always stays last in the form and is not part of this list.
 import { View, StyleSheet } from 'react-native';
 import { SectionTitle } from '@/components/rich';
+import { FileImport } from '@/components/file-import';
 import { checkTexts, EditorPage, TextRows, useEditableList } from '@/components/list-editor';
 import { Field } from '@/components/ui';
 import { medicineList, type MedicineList } from '@/data/medicines';
+import { MEDICINE_COLUMNS, mergeMedicines, readMedicines } from '@/data/table-file';
 
 const check = (d: MedicineList) => checkTexts(d.medicines, 'दवा') || checkTexts(d.quantities, 'मात्रा');
 const tidy = (d: MedicineList): MedicineList => ({
@@ -18,6 +20,11 @@ export default function EditMedicinesScreen() {
     <EditorPage editor={editor} check={check} prepare={tidy} intro="औषधि अनुरोध के फ़ॉर्म में यही दवाएँ और मात्राएँ सुझाई जाती हैं। लोग इनके अलावा कोई और नाम भी लिख सकते हैं।">
       {(d) => (
         <View style={styles.body}>
+          <FileImport
+            columns={MEDICINE_COLUMNS} sampleName="dawaiyan-namuna.csv" read={readMedicines}
+            addNote="जोड़ें: नई दवाएँ सूची के अंत में आएँगी, जो पहले से हैं वे दोबारा नहीं। बदलें: सूची में केवल फ़ाइल वाली दवाएँ रहेंगी।"
+            apply={(items, mode) => change((old) => ({ ...old, medicines: mergeMedicines(old.medicines, items, mode) }))}
+          />
           <SectionTitle>दवाएँ</SectionTitle>
           <TextRows name="दवा" values={d.medicines} maxLength={100} placeholder="नई दवा का नाम" onChange={(medicines) => change((old) => ({ ...old, medicines }))} />
           <SectionTitle>मात्राएँ</SectionTitle>

@@ -6,11 +6,13 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { Avatar } from '@/components/avatar';
 import { ChoiceRow, FilterChips } from '@/components/chips';
 import { Icon } from '@/components/icon';
+import { FileImport } from '@/components/file-import';
 import { EditorPage, useEditableList } from '@/components/list-editor';
 import { Card } from '@/components/rich';
 import { AppText, Button, Field } from '@/components/ui';
 import { textMatches } from '@/data/search';
 import { sadhuEntries, SADHUS, type SadhuEntry } from '@/data/sadhus';
+import { mergeSadhus, readSadhus, SADHU_COLUMNS } from '@/data/table-file';
 import { colors } from '@/theme';
 
 type Directory = { items: SadhuEntry[] };
@@ -75,6 +77,16 @@ export default function EditSadhusScreen() {
         return (
           <View style={styles.body}>
             <Button label="नया नाम जोड़ें" kind="outline" onPress={addNew} />
+            <FileImport
+              columns={SADHU_COLUMNS} sampleName="sadhu-suchi-namuna.csv" read={readSadhus}
+              addNote="जोड़ें: जिस नाम वाले साधु पहले से हैं, उनकी जानकारी फ़ाइल से बदलेगी; बाकी नए जुड़ेंगे। बदलें: सूची में केवल फ़ाइल वाले नाम रहेंगे।"
+              apply={(rows, mode) => {
+                const stamp = Date.now().toString(36);
+                change((old) => ({ items: mergeSadhus(old.items, rows, mode, (i) => `n${stamp}${i.toString(36)}`) }));
+                setShow('all');
+                setQuery('');
+              }}
+            />
             <Field label="खोजें" hideLabel placeholder="नाम, शहर या संपर्क से खोजें" value={query} onChangeText={setQuery} autoCorrect={false} />
             <FilterChips
               label="कौन से दिखाएँ" value={show} onChange={setShow}
